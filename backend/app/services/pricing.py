@@ -15,8 +15,12 @@ def compute_quote(
     quality_ok: bool,
     heat_level: str,
     cfg: dict[str, Any],
+    min_total: float | Decimal | None = None,
 ) -> dict[str, Any]:
     """Return {lines, subtotal, bonus, total, worker_share, social, equipment, platform, floor, floor_applied}.
+
+    min_total: the estimate the worker accepted (decision #47): the final price is never below it; if the real
+    weighing gives less, an `estimate_guarantee` line tops it up (paid by the platform's risk, not the worker).
 
     Every line has {label, amount, explanation_key, detail} so Rafiq can explain it in Darija.
     """
@@ -77,6 +81,13 @@ def compute_quote(
                       "amount": money(new_total - total), "explanation_key": "minimum_guarantee",
                       "detail": {"floor_worker_share": floor}})
         total = new_total
+
+    if min_total is not None and total < money(d(min_total)):
+        top_up = money(d(min_total) - total)
+        lines.append({"label": "accepted estimate guaranteed (never less than the price accepted)",
+                      "amount": top_up, "explanation_key": "estimate_guarantee",
+                      "detail": {"accepted_total": money(d(min_total))}})
+        total = money(d(min_total))
 
     parts = apply_split(total, split)
     if floor_applied:

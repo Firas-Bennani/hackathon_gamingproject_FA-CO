@@ -85,7 +85,9 @@ def decide_contest(contest_id: str, body: ContestDecisionIn, db: Session = Depen
         old = ops.current_quote(db, m)
         inputs = old.inputs if old else {}
         pq = ops.save_quote(db, m, "final" if m.status == "completed" else "estimate", body.adjusted_kg,
-                            bool(inputs.get("quality_ok")), inputs.get("heat_level", "normal"), conf, actor="admin")
+                            bool(inputs.get("quality_ok")), inputs.get("heat_level", "normal"), conf, actor="admin",
+                            # a contest the worker wins never lowers an accepted price (decision #47)
+                            min_total=old.total if old and m.status != "offered" else None)
         adjustment = {"new_quote_id": pq.id, "new_total": pq.total}
         if m.status == "completed" and old:
             delta = round(pq.worker_share - old.worker_share, 3)

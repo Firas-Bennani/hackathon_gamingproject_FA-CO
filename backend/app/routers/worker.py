@@ -66,6 +66,10 @@ def available_missions(db: Session, w: Worker, conf: dict) -> dict[str, Any]:
         ms = [m for m in ms if not (m.scheduled_start and overlaps(
             m.scheduled_start, m.scheduled_end, datetime.combine(m.scheduled_start.date(), p0),
             datetime.combine(m.scheduled_start.date(), p1)))]
+    from ..services.mission_ops import refresh_offer_quote
+    for m in ms:  # the price shown is the price accepted (warm bonus already included when warm)
+        refresh_offer_quote(db, m, heat["level"], conf)
+    db.commit()
     return {"heat_level": heat["level"], "rule_text_key": heat["rules"]["rule_text_key"],
             "missions": [mission_public(db, m, conf) for m in ms]}
 

@@ -56,7 +56,8 @@ def test_rafiq_tools_small_answers(client):
     assert t("set_availability", worker_id="w-am-salah", available=True, area="Bab Souika")["area"] == "bab-souika"
     assert t("get_heat_status", area="bab-souika")["level"] == "normal"
     ms = t("list_available_missions", worker_id="w-am-salah")["missions"]
-    assert len(ms) == 1 and set(ms[0]) == {"mission_id", "area", "homes", "window", "total_tnd"}
+    assert len(ms) == 1 and set(ms[0]) == {"mission_id", "area", "homes", "window", "total_tnd", "total", "price_kind",
+                                           "guaranteed_min_tnd", "guaranteed_min", "after_weighing"}
     mid = ms[0]["mission_id"]
     p = t("get_price_breakdown", mission_id=mid)
     assert p["lines"][0]["key"] == "base_material" and p["total"] == ms[0]["total_tnd"]

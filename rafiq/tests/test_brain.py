@@ -203,3 +203,16 @@ def test_fallback_against_real_backend_app():
     res, route, price = run(go())
     assert route == "direct" and res["missions"][0]["homes"] == 14
     assert price["total"] == res["missions"][0]["total_tnd"]
+
+
+def test_prompt_has_tunisian_numbers_and_price_promise():
+    from brain import load_system_prompt
+    raw = (RAFIQ / "prompts" / "system_rafiq.md").read_text(encoding="utf-8")
+    assert "NUMBERS AND MONEY (TO REVIEW BY NATIVE SPEAKER)" in raw
+    p = load_system_prompt()
+    for w in ["واحد", "زوز", "ثلاثة", "أربعة", "خمسة", "ستة", "سبعة", "ثمنية", "تسعة", "عشرة", "حداش", "طناش",
+              "ثلطاش", "أربعطاش", "خمسطاش", "سطاش", "سبعطاش", "ثمنطاش", "تسعطاش", "عشرين", "دينار", "مليم"]:
+        assert w in p, w
+    assert 'never "إحدى عشر"' in p and '"اثنا عشر"' in p                  # MSA forms named as forbidden
+    assert "can only go up after weighing" in p and "Never announce a new" in p
+    assert "estimate_guarantee" in p

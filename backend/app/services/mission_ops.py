@@ -25,14 +25,15 @@ class FlowError(Exception):
 # ---------- quotes ----------
 
 def save_quote(db: Session, m: Mission, kind: str, kg: dict[str, float], quality_ok: bool, heat_level: str,
-               cfg: dict[str, Any], actor: str) -> PriceQuote:
-    q = jsonable_quote(compute_quote(kg, m.route_km, m.stops, m.medina_flag, quality_ok, heat_level, cfg))
+               cfg: dict[str, Any], actor: str, min_total: float | None = None) -> PriceQuote:
+    q = jsonable_quote(compute_quote(kg, m.route_km, m.stops, m.medina_flag, quality_ok, heat_level, cfg,
+                                     min_total=min_total))
     pq = PriceQuote(mission_id=m.id, kind=kind, breakdown=q["lines"], total=q["total"],
                     worker_share=q["worker_share"], social=q["social"], equipment=q["equipment"],
                     platform=q["platform"], floor_applied=q["floor_applied"],
                     inputs={"kg": kg, "route_km": m.route_km, "stops": m.stops, "medina_flag": m.medina_flag,
                             "quality_ok": quality_ok, "heat_level": heat_level, "floor": q["floor"],
-                            "subtotal": q["subtotal"], "bonus": q["bonus"]})
+                            "subtotal": q["subtotal"], "bonus": q["bonus"], "guaranteed_min": min_total})
     db.add(pq)
     db.flush()
     m.price_quote_id = pq.id
@@ -56,6 +57,24 @@ def quote_public(pq: PriceQuote, cfg: dict[str, Any]) -> dict[str, Any]:
 
 def current_quote(db: Session, m: Mission) -> PriceQuote | None:
     return db.get(PriceQuote, m.price_quote_id) if m.price_quote_id else None
+
+
+def refresh_offer_quote(db: Session, m: Mission, heat_level: str, cfg: dict[str, Any]) -> PriceQuote | None:
+    """Before an OFFER is shown or explained, its estimate must already contain the warm-weather bonus if the heat
+    is 'warm' now, so the price the worker hears is the price they accept (decision #47). Only 'offered' missions;
+    an accepted mission's price never changes before weighing."""
+    pq = current_quote(db, m)
+    if m.status != "offered" or not pq or pq.kind != "estimate":
+        return pq
+    if (pq.inputs.get("heat_level") == "warm") != (heat_level == "warm"):
+        pq = save_quote(db, m, "estimate", m.est_kg or {}, False, heat_level, cfg, actor="system")
+    return pq
+
+
+def accepted_estimate_total(db: Session, m: Mission) -> float | None:
+    """The estimate the worker accepted = guaranteed minimum of the final price."""
+    pq = current_quote(db, m)
+    return pq.total if pq and pq.kind == "estimate" else None
 
 
 def mission_public(db: Session, m: Mission, cfg: dict[str, Any]) -> dict[str, Any]:
@@ -145,10 +164,10 @@ def accept(db: Session, m: Mission, worker_id: str | None, cfg: dict[str, Any]) 
     if not m.worker_id:
         raise FlowError(400, "worker_id_required")
     m.status = "accepted"
-    # warm-weather bonus applies when accepted at "warm" level
-    if heat["level"] == "warm":
-        save_quote(db, m, "estimate", m.est_kg, False, "warm", cfg, actor=m.worker_id)
-    audit.log(db, m.worker_id, "mission_accepted", "mission", m.id, {"heat": heat["level"]})
+    # The price is NOT recomputed here: the worker accepts exactly the estimate they heard (the warm bonus was
+    # added to the offer by refresh_offer_quote). It becomes the guaranteed minimum of the final price.
+    audit.log(db, m.worker_id, "mission_accepted", "mission", m.id,
+              {"heat": heat["level"], "accepted_total": accepted_estimate_total(db, m)})
     return m
 
 
@@ -177,7 +196,8 @@ def complete(db: Session, m: Mission, cfg: dict[str, Any], effects, actor: str |
     est_quote = current_quote(db, m)
     heat_level = (est_quote.inputs.get("heat_level") if est_quote else None) or "normal"
     fraud.check_weights(db, m.id, m.est_kg or {}, real, cfg, effects)
-    pq = save_quote(db, m, "final", real, quality_ok, heat_level, cfg, actor=actor or "system")
+    accepted = est_quote.total if est_quote and est_quote.kind == "estimate" else None
+    pq = save_quote(db, m, "final", real, quality_ok, heat_level, cfg, actor=actor or "system", min_total=accepted)
     worker = db.get(Worker, m.worker_id)
     pay = Payment(mission_id=m.id, worker_id=m.worker_id, amount=pq.worker_share, method="cash", status="simulated")
     db.add(pay)

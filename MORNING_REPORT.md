@@ -12,6 +12,18 @@ copy .env.example .env        # then fill in (see "Tasks that need you")
 
 ---
 
+## 000. Update (15 Dec, ~20:00): price promise + Tunisian numbers (decisions #47–#48)
+
+- **"Small correction" after acceptance:** the backend never changed the price. Rafiq added up 4 separate material lines itself, got one wrong and corrected it after the worker said yes. Fixes:
+  - Breakdown lines now come pre-summed, one per key, and the totals come as `{dinars, millimes}`.
+  - `accept` never re-prices. The warm-weather bonus is now included in the offer itself.
+  - **The accepted estimate is a guaranteed minimum**: if the real weighing gives less, an `estimate_guarantee` line tops it up. A contest the worker wins never lowers it.
+  - The prompt now makes Rafiq say "estimate, can only go up after weighing, never below X" before acceptance, and never announce a new price after it.
+  - Test: `backend/tests/test_price_promise.py`.
+- **MSA numbers ("إحدى عشر"):** the prompt now has a Tunisian numbers and money list, with MSA forms forbidden. **TO REVIEW BY NATIVE SPEAKER**, especially how money is said.
+- Rafiq tool answers have new fields (additive). The fixtures and `docs/API_CONTRACT.md` were regenerated. Tests: 132 passed in `.venv` and 71 in `.venv-voice`.
+- Restart the backend to pick this up.
+
 ## 00. Update (15 Dec, ~19:30): fixes from the first real Rafiq test
 
 Decisions #43–#46. Tests: **125 passed** in `.venv` and **70 passed** in `.venv-voice`. `scripts/run_demo.py` gave **14/14** against a fresh server at ~19:30 real time; the mission window was **07:30–09:00**.

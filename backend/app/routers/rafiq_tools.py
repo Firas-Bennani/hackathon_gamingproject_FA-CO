@@ -29,6 +29,32 @@ TOOLS = ["get_worker_profile", "set_availability", "get_heat_status", "list_avai
          "find_shade", "end_call"]
 
 
+def money_words(total: float | None) -> dict[str, int] | None:
+    """17.021 -> {dinars: 17, millimes: 21}: Rafiq says the two integers, never adds or rounds them itself."""
+    if total is None:
+        return None
+    millimes = int(round(float(total) * 1000))
+    return {"dinars": millimes // 1000, "millimes": millimes % 1000}
+
+
+def price_terms(pq) -> dict[str, Any]:
+    """What Rafiq must say about a price BEFORE acceptance (decision #47)."""
+    if pq is None:
+        return {}
+    if pq.kind == "estimate":
+        return {"price_kind": "estimate", "guaranteed_min_tnd": pq.total, "guaranteed_min": money_words(pq.total),
+                "after_weighing": "can_only_go_up"}  # more kg / quality bonus raise it; never below the minimum
+    return {"price_kind": "final"}
+
+
+def grouped_lines(pq) -> list[dict[str, Any]]:
+    """One line per explanation_key with the amounts already summed (Rafiq never does arithmetic)."""
+    out: dict[str, float] = {}
+    for ln in pq.breakdown:
+        out[ln["explanation_key"]] = round(out.get(ln["explanation_key"], 0.0) + float(ln["amount"]), 3)
+    return [{"key": k, "amount": v, "amount_words": money_words(v)} for k, v in out.items()]
+
+
 def parse_place(v: Any, conf: dict) -> tuple[float | None, float | None, str | None]:
     """area_or_coords: 'bab-souika' | 'Bab Souika' | '36.80,10.16' | {lat, lon} | {area}."""
     if isinstance(v, dict):
@@ -91,21 +117,28 @@ def _dispatch(tool: str, a: dict[str, Any], db: Session, conf: dict, fx: Effects
     if tool == "list_available_missions":
         w = _worker(db, a.get("worker_id"))
         res = available_missions(db, w, conf)
-        return {"heat_level": res["heat_level"], "missions": [
-            {"mission_id": m["mission_id"], "area": m["area"], "homes": m["homes"], "window": m["window"],
-             "total_tnd": m["total_tnd"]} for m in res["missions"][:2]]}
+        out = []
+        for m in res["missions"][:2]:
+            pq = ops.current_quote(db, ops.get_mission(db, m["mission_id"]))
+            out.append({"mission_id": m["mission_id"], "area": m["area"], "homes": m["homes"], "window": m["window"],
+                        "total_tnd": m["total_tnd"], "total": money_words(m["total_tnd"]), **price_terms(pq)})
+        return {"heat_level": res["heat_level"], "missions": out}
     if tool == "get_price_breakdown":
         m = ops.get_mission(db, a.get("mission_id", ""))
-        pq = ops.current_quote(db, m)
+        heat = current_status(db, m.area or conf["default_area"], conf)
+        pq = ops.refresh_offer_quote(db, m, heat["level"], conf)  # same price as the offer, warm bonus included
         if not pq:
             return {"ok": False, "error": "no_quote"}
-        return {"mission_id": m.id, "total": pq.total, "worker_share": pq.worker_share,
-                "lines": [{"key": ln["explanation_key"], "amount": ln["amount"]} for ln in pq.breakdown],
-                "floor_applied": pq.floor_applied, "kind": pq.kind}
+        return {"mission_id": m.id, "total": pq.total, "total_words": money_words(pq.total),
+                "worker_share": pq.worker_share, "lines": grouped_lines(pq),
+                "floor_applied": pq.floor_applied, "kind": pq.kind, **price_terms(pq)}
     if tool == "accept_mission":
         m = ops.get_mission(db, a.get("mission_id", ""))
         ops.accept(db, m, a.get("worker_id"), conf)
-        return {"ok": True, "mission_id": m.id, "window": ops.mission_public(db, m, conf)["window"]}
+        pq = ops.current_quote(db, m)
+        return {"ok": True, "mission_id": m.id, "window": ops.mission_public(db, m, conf)["window"],
+                "accepted_total_tnd": pq.total if pq else None, "accepted_total": money_words(pq.total if pq else None),
+                **price_terms(pq)}
     if tool == "decline_mission":
         m = ops.get_mission(db, a.get("mission_id", ""))
         ops.decline(db, m, a.get("worker_id"))
