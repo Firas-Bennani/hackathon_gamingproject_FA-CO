@@ -1,0 +1,4 @@
+# Voice venv (separate from the backend venv): python -m venv .venv-voice && .venv-voice/Scripts/pip install -r rafiq/requirements-voice.txt
+pipecat-ai[webrtc,silero,groq,anthropic,azure,runner]==1.18.0
+httpx
+pyyaml
