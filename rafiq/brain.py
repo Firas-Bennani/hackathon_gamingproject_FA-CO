@@ -68,7 +68,9 @@ class RafiqConfig:
     backend_url: str = field(default_factory=lambda: os.environ.get("BACKEND_URL", "http://localhost:8000/api/v1"))
     tools_via: str = field(default_factory=lambda: (os.environ.get("RAFIQ_TOOLS_VIA") or "auto").strip().lower())
     health_timeout_s: float = 1.0  # startup n8n health check
-    max_tokens: int = 400          # voice: 1-2 short sentences per turn
+    # Haiku 5.5 thinks adaptively and thinking counts in max_tokens: 400 cut replies mid-word (report 22-30,
+    # work_nearby / confused_who). Replies stay short because of the prompt, not because of this cap.
+    max_tokens: int = 1500
     effort: str = "low"            # latency first (Haiku 5.5 default is medium)
     max_tool_rounds: int = 6
     router_timeout_s: float = 1.5
@@ -547,7 +549,14 @@ class RafiqBrain:
             said = await self._deliberate(user_text, route, on_text, on_line)
         else:
             said = await self._fast(user_text, on_text)
+            if not [s for s in said if s.strip()]:  # nothing usable came out (cut / empty): never leave silence
+                self.events.append({"type": "empty_fast_turn", "rerouted": "deliberate"})
+                self.routes[-1]["route"] = "deliberate (after empty fast turn)"
+                said = await self._deliberate(user_text, route, on_text, on_line)
+        asked = any(s.strip().endswith(("?", "؟")) for s in said)
         for tool in [t for t in LINES_AFTER_TOOL if t in self._turn_tools and self._tool_ok(t)]:
+            if tool == "decline_mission" and asked:  # Rafiq already asked the next question (e.g. a 2nd offer)
+                continue
             for line_id in LINES_AFTER_TOOL[tool]:
                 said.append(await self._say_line(line_id, on_text, on_line, history=True))
         text = " ".join(s.strip() for s in said if s and s.strip())
@@ -620,8 +629,11 @@ class RafiqBrain:
             for s in done:
                 await emit(s)
 
-        async def flush() -> None:  # end of each model response (before tools run)
+        async def flush(truncated: bool = False) -> None:  # end of each model response (before tools run)
             rest, buf["text"] = buf["text"], ""
+            if truncated and rest.strip():
+                self.events.append({"type": "truncated_fragment_dropped", "fragment": rest.strip()})
+                return
             await emit(rest)
 
         await self._stream_loop(user_text, on_token, flush)
@@ -664,8 +676,8 @@ class RafiqBrain:
                 if json_retries > 2:
                     raise
                 continue
-            await flush()
             tool_uses = [b for b in response.content if b.type == "tool_use"]
+            await flush(response.stop_reason == "max_tokens")  # a cut sentence is never spoken
             if response.stop_reason == "refusal":
                 log.warning("LLM refusal; turn dropped")
                 break

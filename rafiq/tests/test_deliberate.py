@@ -615,3 +615,40 @@ def test_french_speaker_answers_request_in_french_same_turn():
     assert b.wellbeing_asked  # the French greeting asks "Comment ça va ?"
     said = run(b.turn("Bonjour, je cherche du travail aujourd'hui près de Bab Souika.", None))
     assert said == reply and "comment allez-vous" not in said.lower()
+
+
+# ---------------------------------------------------------------- report 22-30: cut / empty fast turns, 2 questions
+def test_fast_turn_cut_by_max_tokens_never_speaks_the_fragment():
+    from types import SimpleNamespace as NS
+    fake = FakeClient([[text("ما فماش ميسيون في باب سويقة توا. أما فما خ")]])
+    orig = fake._stream
+
+    def stream(**kw):  # same reply but stop_reason max_tokens
+        s = orig(**kw)
+        s.msg = NS(content=s.msg.content, stop_reason="max_tokens")
+        return s
+    fake.messages.stream = stream
+    out = []
+    b = make(fake)
+    said = run(b.turn("win fama khedma 9rib?", out.append))
+    assert "أما فما خ" not in said and "ما فماش ميسيون في باب سويقة توا." in said
+    assert any(e["type"] == "truncated_fragment_dropped" for e in b.events)
+    assert b.cfg.max_tokens >= 1000 or RafiqConfig().max_tokens >= 1000
+
+
+def test_empty_fast_turn_goes_to_deliberate_path():
+    reply = "أنا رفيق من ReMedina، نعاونك تلقى خدمة قريبة وتتخلص نفس النهار."
+    fake = FakeClient([[], []], think=[answer(reply, [("daily", "kb:daily_payment")])], route="scripted")
+    b = make(fake)
+    said = run(b.turn("chkoun enti? chnowa hedha?", None))
+    assert reply in said and b.routes[-1]["route"].startswith("deliberate")
+    assert any(e["type"] == "empty_fast_turn" for e in b.events)
+
+
+def test_after_decline_line_skipped_when_reply_already_asks():
+    second = "باهي، فما وحدة أخرى في باب بنات. تحبها؟"
+    fake = FakeClient([[tool("decline_mission", {"mission_id": "m-hal"}, "d")], [text(second)]])
+    lines = []
+    b = make(fake, replies={"decline_mission": {"ok": True, "penalty": 0}})
+    said = run(b.turn("le, mouch hedhi", None, lambda i, t: lines.append(i)))
+    assert said == second and lines == []
