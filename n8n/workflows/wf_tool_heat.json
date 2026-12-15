@@ -1,0 +1,211 @@
+{
+  "name": "wf_tool_heat",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## wf_tool_heat  (TO VERIFY IN EDITOR)\nWebhook `POST /webhook/rafiq/heat` -> check X-ReLoop-Key + input -> backend `POST /rafiq/tools/get_heat_status` -> respond small JSON.\nNo LLM here (speed, determinism). Error branch returns 502 so Rafiq falls back to the backend directly.\nNeeds env: RELOOP_BACKEND_URL, RELOOP_SHARED_SECRET (docker-compose).",
+        "height": 300,
+        "width": 420
+      },
+      "id": "c986236c-2811-5748-92f6-a7b488103312",
+      "name": "README",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "rafiq/heat",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "ce5f7ef2-efa7-5c92-87ff-da87541ba360",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "3ad86b0e-2475-50af-b9bc-fd3e4dd9774f"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "23b0ab41-535a-531d-bf7b-eb71bf7cd133",
+              "leftValue": "={{ $json.headers['x-reloop-key'] }}",
+              "rightValue": "={{ $env.RELOOP_SHARED_SECRET }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f21329fd-48a9-5102-af15-721e8243a971",
+      "name": "Secret + input OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.RELOOP_BACKEND_URL }}/rafiq/tools/get_heat_status",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-ReLoop-Key",
+              "value": "={{ $env.RELOOP_SHARED_SECRET }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 1500
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}"
+      },
+      "id": "970fbc19-80f8-5690-ad22-cf463f48692c",
+      "name": "Backend tool",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        -100
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "b887a170-1e46-5044-8b47-194128cc0c1d",
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"ok\": false, \"error\": \"backend_unavailable\", \"fallback\": \"call_backend_directly\"}",
+        "options": {
+          "responseCode": 502
+        }
+      },
+      "id": "acb9666d-3a63-5df7-b2c7-cc18867c4bb2",
+      "name": "Respond fallback",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"ok\": false, \"error\": \"unauthorized_or_bad_input\"}",
+        "options": {
+          "responseCode": 401
+        }
+      },
+      "id": "4171fbf8-4ca5-54f1-89bc-cf776ebf0da2",
+      "name": "Respond 401",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        460,
+        140
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Secret + input OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Secret + input OK?": {
+      "main": [
+        [
+          {
+            "node": "Backend tool",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 401",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Backend tool": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond fallback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "reloop": {
+      "status": "TO VERIFY IN EDITOR",
+      "note": "Rafiq tool get_heat_status",
+      "generated_by": "scripts/gen_n8n_workflows.py"
+    }
+  },
+  "tags": []
+}

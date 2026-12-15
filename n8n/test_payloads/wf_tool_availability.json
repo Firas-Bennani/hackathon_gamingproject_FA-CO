@@ -1,0 +1,8 @@
+{
+  "path": "/webhook/rafiq/availability",
+  "body": {
+    "worker_id": "w-am-salah",
+    "available": true,
+    "area": "bab-souika"
+  }
+}

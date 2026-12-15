@@ -1,0 +1,8 @@
+{
+  "path": "/webhook/rafiq/contest",
+  "body": {
+    "mission_id": "REPLACE_WITH_MISSION_ID",
+    "worker_id": "w-am-salah",
+    "reason_text": "el mizen kan akther"
+  }
+}

@@ -1,0 +1,489 @@
+{
+  "name": "wf_agent_heat_guardian",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## wf_agent_heat_guardian  (TO VERIFY IN EDITOR)\n1. Every 30 min: Open-Meteo apparent temperature (Bab Souika) -> backend `POST /heat/evaluate` (backend decides level + pauses/moves missions + emits the game event).\n2. Demo override: backend posts `events/heat_overridden` -> same alert branch.\n3. If changed: short Darija alert (Claude Haiku, with a fixed fallback text) -> start a Rafiq call per affected worker (Pipecat /calls/start) + SMS (TODO provider).\nCredential to create: Anthropic API key (TEAM).",
+        "height": 340,
+        "width": 520
+      },
+      "id": "f8e587b7-da6f-5b29-afea-cb4b1d9c3bc1",
+      "name": "README",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 30
+            }
+          ]
+        }
+      },
+      "id": "672dfc6b-100a-5990-951b-8dce48e1af59",
+      "name": "Every 30 min",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "agents/heat-guardian",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "428c0fba-15c6-5eb5-a3fe-482275a3ef2f",
+      "name": "Manual run (demo)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        160
+      ],
+      "webhookId": "b93e4831-5022-5a21-872e-3b25c0b38b9a"
+    },
+    {
+      "parameters": {
+        "url": "https://api.open-meteo.com/v1/forecast",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "latitude",
+              "value": "36.8046"
+            },
+            {
+              "name": "longitude",
+              "value": "10.1690"
+            },
+            {
+              "name": "current",
+              "value": "apparent_temperature"
+            },
+            {
+              "name": "timezone",
+              "value": "auto"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 5000
+        }
+      },
+      "id": "e13c6b36-4d72-5d8e-9055-44201a460f61",
+      "name": "Open-Meteo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        60
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.RELOOP_BACKEND_URL }}/heat/evaluate",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-ReLoop-Key",
+              "value": "={{ $env.RELOOP_SHARED_SECRET }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 5000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ area: 'bab-souika', apparent_temp: $json.current.apparent_temperature }) }}"
+      },
+      "id": "2073ceb9-24b5-5f1b-ae5f-918064ee1e99",
+      "name": "Backend heat/evaluate",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        0
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {},
+      "id": "a69ed126-d10b-5caa-be29-a504b224b57e",
+      "name": "Open-Meteo down (log)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        480,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "027a9cd7-ecb3-5e28-b6b9-9d3f6597fc86",
+              "leftValue": "={{ $json.changed }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "200158d5-5f8c-52e8-bba5-9bb5acfe66d0",
+      "name": "Level changed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "events/heat_overridden",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "e074b705-cc2d-5ab2-9f86-77bcbb3889f0",
+      "name": "Event heat_overridden",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        480,
+        380
+      ],
+      "webhookId": "b0179ee7-1533-59b0-b15c-205df05b08ec"
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4294a43d-cbf9-5c3c-aef8-2637a8149f81",
+              "name": "level",
+              "value": "={{ $json.body.level }}",
+              "type": "string"
+            },
+            {
+              "id": "4b11fccc-7740-550b-9e8d-6df0647c5fb3",
+              "name": "affected_workers",
+              "value": "={{ $json.body.affected_workers }}",
+              "type": "array"
+            },
+            {
+              "id": "82fa33a0-895b-5f2f-bf21-b63f816ffa1c",
+              "name": "area",
+              "value": "={{ $json.body.area }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "25bd3a2e-a14c-56d4-affb-4991d9a72295",
+      "name": "Normalise override",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        720,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Heat level: {{ $json.level }}. Write ONE short sentence in Tunisian Darija (Arabic script, numbers as words) telling informal waste collectors the heat level, that missions are adjusted, and that refusing has no penalty. No price, no place, no time that is not given here.",
+        "hasOutputParser": false
+      },
+      "id": "0b64d220-80f9-57d4-9604-a990b9442766",
+      "name": "Darija alert (Haiku)",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        980,
+        100
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-haiku-5-5"
+        },
+        "options": {
+          "maxTokensToSample": 120,
+          "temperature": 0.3
+        }
+      },
+      "id": "1c9694b0-1e86-5cd6-9e3c-aa1157a5bdc4",
+      "name": "Claude Haiku",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        980,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const msgs = {\"extreme\": \"رفيق معاك: السخانة برشة اليوم، الخدمة الكل موقوفة. ارتاح في الظل واشرب الماء. ما فما حتى عقوبة.\", \"dangerous\": \"رفيق معاك: السخانة خطيرة بين الثناش والأربعة. ما تخدمش في الوقت هذا، واشرب الماء.\", \"warm\": \"رفيق معاك: الطقس سخون شوية اليوم. هز معاك الماء والكاسكيت.\", \"normal\": \"رفيق معاك: الطقس باهي اليوم.\"};\nconst level = $('Level changed?').first()?.json.level ?? $('Normalise override').first()?.json.level ?? 'normal';\nreturn [{ json: { level, text: msgs[level] || msgs.normal, source: 'fallback' } }];"
+      },
+      "id": "aaa9ee25-3c5d-5333-9123-962ae4233096",
+      "name": "Fallback text",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1220,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// TO VERIFY: affected_workers comes from /heat/evaluate or the heat_overridden event\nlet src;\ntry { src = $('Level changed?').first().json; } catch (e) { src = $('Normalise override').first().json; }\nconst text = $json.text || $json.response || '';\nreturn (src.affected_workers || []).map(w => ({ json: { worker_id: w, reason: 'heat_alert', level: src.level, text } }));"
+      },
+      "id": "fc6a6f13-b43b-5804-a3d7-c65f411e289a",
+      "name": "Workers to alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1460,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.PIPECAT_CALLS_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ worker_id: $json.worker_id, reason: 'heat_alert', level: $json.level }) }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-ReLoop-Key",
+              "value": "={{ $env.RELOOP_SHARED_SECRET }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 3000
+        }
+      },
+      "id": "67e8c9aa-cdf1-594c-931e-8a1b1cb3c01e",
+      "name": "Start Rafiq call",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1700,
+        100
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {},
+      "id": "d930577b-887b-5a6c-8511-95b7eed19d90",
+      "name": "SMS (TODO provider)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1940,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "Every 30 min": {
+      "main": [
+        [
+          {
+            "node": "Open-Meteo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual run (demo)": {
+      "main": [
+        [
+          {
+            "node": "Open-Meteo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Open-Meteo": {
+      "main": [
+        [
+          {
+            "node": "Backend heat/evaluate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Open-Meteo down (log)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Backend heat/evaluate": {
+      "main": [
+        [
+          {
+            "node": "Level changed?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Level changed?": {
+      "main": [
+        [
+          {
+            "node": "Darija alert (Haiku)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Event heat_overridden": {
+      "main": [
+        [
+          {
+            "node": "Normalise override",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalise override": {
+      "main": [
+        [
+          {
+            "node": "Darija alert (Haiku)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Darija alert (Haiku)": {
+      "main": [
+        [
+          {
+            "node": "Workers to alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fallback text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fallback text": {
+      "main": [
+        [
+          {
+            "node": "Workers to alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude Haiku": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Darija alert (Haiku)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workers to alert": {
+      "main": [
+        [
+          {
+            "node": "Start Rafiq call",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Rafiq call": {
+      "main": [
+        [
+          {
+            "node": "SMS (TODO provider)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "reloop": {
+      "status": "TO VERIFY IN EDITOR",
+      "note": "Heat guardian (draft)",
+      "generated_by": "scripts/gen_n8n_workflows.py"
+    }
+  },
+  "tags": []
+}
