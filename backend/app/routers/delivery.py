@@ -74,7 +74,7 @@ def delivery_get(mission_id: str, db: Session = Depends(get_db)):
 
 
 @router.post("/missions/{mission_id}/payout",
-             summary="Record that the partner / micro-point paid the worker share (exact amount; ReLoop holds nothing)")
+             summary="Record that the partner / micro-point paid the worker share (exact amount; ReMedina holds nothing)")
 def payout(mission_id: str, body: PayoutIn, bg: BackgroundTasks, db: Session = Depends(get_db)):
     m = _run(lambda: ops.get_mission(db, mission_id))
     fx = Effects()

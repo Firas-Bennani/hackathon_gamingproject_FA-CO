@@ -1,5 +1,6 @@
 {
-  "name": "wf_tool_notify",
+  "id": "rmdn4d227eacd603",
+  "name": "ReMedina - Rafiq tool notify_when_available [wf_tool_notify]",
   "nodes": [
     {
       "parameters": {

@@ -77,7 +77,7 @@ Decisions #43–#46. Tests: **125 passed** in `.venv` and **70 passed** in `.ven
    - New `RAFIQ_TOOLS_VIA=auto|n8n|direct` (default auto). n8n health is checked once (1 s); if it is down, every tool goes direct for the whole session (measured: 16–22 ms per tool).
    - If n8n fails during a session, it switches to direct after the first failure.
 3. **Latin letters in Darija replies.**
-   - Stronger prompt: Arabic script for everything, only "ReLoop" may stay Latin. The Latin transcriptions are hidden from the model.
+   - Stronger prompt: Arabic script for everything, only "ReMedina" may stay Latin. The Latin transcriptions are hidden from the model.
    - Check before output and TTS: one rewrite, then the "holding" line if it still fails. French and English calls are not checked.
    - Still to see with the real model: how often a rewrite is needed, and its latency (one extra short call, only for bad replies).
 4. **Logs.** Each `text_cli` session is saved in UTF-8 to `rafiq/logs/<date-time>.md` (open it in VS Code), and the path is printed at the end.
@@ -125,7 +125,7 @@ Azure is not available, so Rafiq now speaks with **edge-tts** (`TTS_PROVIDER=edg
 |---|---|
 | **Backend M0–M2**: FastAPI, every endpoint in §8 (+ a few additions), SQLAlchemy models (§7), SQLite fallback with automatic seeding | `.venv\Scripts\python -m uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port 8000`, then open http://localhost:8000/docs |
 | Unit tests: pricing, split 80/5/3/12, floor, millime rounding, points, cap, streak, QR expiry (60 s) and tampering, heat levels, override, pause/move, fraud caps and flags, dispatch (clustering, windows, fair order), flows end to end, WebSocket events, mock mode, Rafiq tools | `.venv\Scripts\python -m pytest backend\tests rafiq\tests -q` → 68 passed |
-| **MOCK_MODE=1**: fixtures for 48 endpoints, recorded from the real API (`scripts/gen_fixtures.py`); POSTs also broadcast sample WS events | `$env:MOCK_MODE="1"` then start uvicorn; responses carry `X-ReLoop-Mock: 1` |
+| **MOCK_MODE=1**: fixtures for 48 endpoints, recorded from the real API (`scripts/gen_fixtures.py`); POSTs also broadcast sample WS events | `$env:MOCK_MODE="1"` then start uvicorn; responses carry `X-ReMedina-Mock: 1` |
 | **docs/API_CONTRACT.md** for the game team: curl + JSON for every endpoint and every WS event, generated from real responses | `scripts/gen_api_contract.py` regenerates it |
 | Seed + demo steps `morning / scan_live / collect / heat_extreme / unwell / boss_win / reset` | `.venv\Scripts\python backend\app\seed\seed.py` · `.venv\Scripts\python scripts\run_demo.py` (server running) |
 | Events to n8n (§10.4) with `X-ReLoop-Key`; no-op when `N8N_BASE_URL` is empty; every attempt is visible | `GET /api/v1/admin/n8n-events` |
@@ -191,7 +191,7 @@ Azure is not available, so Rafiq now speaks with **edge-tts** (`TTS_PROVIDER=edg
 
 ## 5. Message for Amal and Oussema
 
-> Salut ! The ReLoop API is ready for you to integrate now.
+> Salut ! The ReMedina API is ready for you to integrate now.
 > **Contract:** `docs/API_CONTRACT.md` in the repo (curl + JSON for every endpoint and every WebSocket event). Interactive docs: `http://<my-laptop-ip>:8000/docs`.
 > **Run it yourselves** (no Docker needed): `python -m venv .venv` → `.venv\Scripts\pip install -r backend\requirements.txt` → `.venv\Scripts\python -m uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port 8000`. It creates and seeds a SQLite DB by itself.
 > **Mock mode** (fixed answers, whatever you send): set `MOCK_MODE=1` before starting.

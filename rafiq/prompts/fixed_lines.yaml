@@ -18,10 +18,10 @@
 
 greeting:
   review: TO REVIEW BY NATIVE SPEAKER
-  darija: "عسلامة، معاك رفيق من ريلوب. لاباس عليك؟"
-  latin: "3aslema, m3ak Rafiq men ReLoop. Labes 3lik?"
-  en: "Hello, this is Rafiq from ReLoop. How are you?"
-  fr: "Bonjour, c'est Rafiq de ReLoop. Comment ça va ?"
+  darija: "عسلامة، معاك رفيق من ReMedina. لاباس عليك؟"
+  latin: "3aslema, m3ak Rafiq men ReMedina. Labes 3lik?"
+  en: "Hello, this is Rafiq from ReMedina. How are you?"
+  fr: "Bonjour, c'est Rafiq de ReMedina. Comment ça va ?"
 
 ask_work:
   review: TO REVIEW BY NATIVE SPEAKER

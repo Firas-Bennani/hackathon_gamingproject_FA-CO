@@ -159,7 +159,7 @@ def _am_salah_mission(db, statuses) -> Mission | None:
 
 def _step_deliver(db, cfg, fx):
     """Am Salah's Bab Souika mission is verified at its partner (sample photo, weights = estimate x 1.0), then the
-    partner pays the exact worker share in cash (recorded, ReLoop holds nothing)."""
+    partner pays the exact worker share in cash (recorded, ReMedina holds nothing)."""
     from .delivery import delivery_summary, verify_delivery
     from .mission_ops import accept
     from .payouts import record_payout

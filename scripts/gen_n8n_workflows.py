@@ -87,8 +87,18 @@ def respond(wf: str, name: str, pos, body: str | None = None, code: int = 200) -
                 {"respondWith": "json", "responseBody": body, "options": {"responseCode": code}})
 
 
+# n8n Anthropic credential created from .env by start_n8n / setup (decision #64): referenced by id, never the key.
+ANTHROPIC_CREDENTIAL = {"id": "rmdnAnthropic0001", "name": "Anthropic (ReMedina n8n, delete after hackathon)"}
+
+
+def workflow_id(fname: str) -> str:
+    """Stable 16-char id so a re-import overwrites the same workflow instead of creating a copy."""
+    return "rmdn" + uuid.uuid5(NS, "workflow/" + fname).hex[:12]
+
+
 def workflow(name: str, nodes: list[dict], connections: dict, tags: list[str], note: str) -> dict:
-    return {"name": name, "nodes": nodes, "connections": connections, "active": False,
+    return {"id": workflow_id(name), "name": f"ReMedina - {note} [{name}]", "nodes": nodes,
+            "connections": connections, "active": False,
             "settings": {"executionOrder": "v1"}, "pinData": {},
             "meta": {"reloop": {"status": VERIFY, "note": note, "generated_by": "scripts/gen_n8n_workflows.py"}},
             "tags": []}
@@ -202,7 +212,8 @@ def heat_guardian() -> dict:
             "hasOutputParser": False}, onError="continueErrorOutput"),
         node(wf, "Claude Haiku", "@n8n/n8n-nodes-langchain.lmChatAnthropic", 1.3, (980, 300), {
             "model": {"__rl": True, "mode": "id", "value": "claude-haiku-5-5"},
-            "options": {"maxTokensToSample": 120, "temperature": 0.3}}),
+            # Haiku 5.5: no temperature (non-default sampling params -> 400); thinking is on, so leave token room
+            "options": {"maxTokensToSample": 600}}, credentials={"anthropicApi": ANTHROPIC_CREDENTIAL}),
         node(wf, "Fallback text", "n8n-nodes-base.code", 2, (1220, 240), {
             "jsCode": "const msgs = " + json.dumps(fallback_msgs, ensure_ascii=False) + ";\n"
                       "const level = $('Level changed?').first()?.json.level ?? $('Normalise override').first()?.json.level ?? 'normal';\n"
@@ -258,7 +269,7 @@ def wellbeing() -> dict:
             "hasOutputParser": False}, onError="continueErrorOutput"),
         node(wf, "Claude Haiku", "@n8n/n8n-nodes-langchain.lmChatAnthropic", 1.3, (460, 160), {
             "model": {"__rl": True, "mode": "id", "value": "claude-haiku-5-5"},
-            "options": {"maxTokensToSample": 5, "temperature": 0}}),
+            "options": {"maxTokensToSample": 400}}, credentials={"anthropicApi": ANTHROPIC_CREDENTIAL}),
         node(wf, "Decide severity", "n8n-nodes-base.code", 2, (720, 0), {
             "jsCode": "const ev = $('Event unwell_reported').first().json.body;\n"
                       "const llm = String($json.text || $json.response || '').toLowerCase();\n"
@@ -267,22 +278,22 @@ def wellbeing() -> dict:
                       "return [{ json: { ...ev, severity_final: severe ? 'severe' : 'mild', llm_raw: llm } }];"}),
         if_node(wf, "Severe?", (960, 0), [cond_equals("={{ $json.severity_final }}", "severe")]),
         node(wf, "URGENT supervisor alert", "n8n-nodes-base.emailSend", 2.1, (1200, -100), {
-            "fromEmail": "={{ $env.RELOOP_ALERT_FROM || 'reloop@example.org' }}",
+            "fromEmail": "={{ $env.RELOOP_ALERT_FROM || 'remedina@example.org' }}",
             "toEmail": "={{ $env.RELOOP_SUPERVISOR_EMAIL || 'supervisor@example.org' }}",
-            "subject": "=URGENT ReLoop: {{ $json.worker_name }} unwell (severe) - call 190",
+            "subject": "=URGENT ReMedina: {{ $json.worker_name }} unwell (severe) - call 190",
             "emailFormat": "text",
             "text": "={{ $json.worker_name }} reported feeling unwell (SEVERE).\nWords: {{ $json.worker_words }}\n"
                     "Nearest shade: {{ $json.shade?.[0]?.name }}\nEmergency contact alerted: {{ $json.contact_alerted }}\n"
                     "ACTION: call the worker now; if no answer or fainting/chest pain: call 190 (SAMU).",
-            "options": {}}, onError="continueRegularOutput"),
+            "options": {}}, onError="continueRegularOutput", disabled=True),  # demo: no SMTP (decision #64)
         node(wf, "Supervisor notification", "n8n-nodes-base.emailSend", 2.1, (1200, 120), {
-            "fromEmail": "={{ $env.RELOOP_ALERT_FROM || 'reloop@example.org' }}",
+            "fromEmail": "={{ $env.RELOOP_ALERT_FROM || 'remedina@example.org' }}",
             "toEmail": "={{ $env.RELOOP_SUPERVISOR_EMAIL || 'supervisor@example.org' }}",
-            "subject": "=ReLoop: {{ $json.worker_name }} unwell (mild)",
+            "subject": "=ReMedina: {{ $json.worker_name }} unwell (mild)",
             "emailFormat": "text",
             "text": "={{ $json.worker_name }} feels unwell (mild). Words: {{ $json.worker_words }}. "
                     "Nearest shade: {{ $json.shade?.[0]?.name }}. Contact alerted: {{ $json.contact_alerted }}.",
-            "options": {}}, onError="continueRegularOutput"),
+            "options": {}}, onError="continueRegularOutput", disabled=True),  # alerts: GET /api/v1/admin/alerts
         node(wf, "Rejected (bad secret)", "n8n-nodes-base.noOp", 1, (460, 300), {}),
     ]
     conns = {
@@ -304,8 +315,8 @@ def main() -> None:
                                                          ensure_ascii=False), encoding="utf-8")
         (PAYLOAD_DIR / f"{fname}.json").write_text(json.dumps({"path": f"/webhook/{path}", "body": payload},
                                                               indent=2, ensure_ascii=False), encoding="utf-8")
-    for wf in (heat_guardian(), wellbeing()):
-        (WF_DIR / f"{wf['name']}.json").write_text(json.dumps(wf, indent=2, ensure_ascii=False), encoding="utf-8")
+    for fname, wf in (("wf_agent_heat_guardian", heat_guardian()), ("wf_agent_wellbeing", wellbeing())):
+        (WF_DIR / f"{fname}.json").write_text(json.dumps(wf, indent=2, ensure_ascii=False), encoding="utf-8")
     (PAYLOAD_DIR / "wf_agent_heat_guardian.json").write_text(json.dumps(
         {"path": "/webhook/agents/heat-guardian", "body": {}}, indent=2), encoding="utf-8")
     (PAYLOAD_DIR / "wf_agent_heat_guardian_override.json").write_text(json.dumps(

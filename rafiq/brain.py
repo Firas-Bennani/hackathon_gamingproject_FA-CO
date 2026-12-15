@@ -382,7 +382,7 @@ def load_system_prompt(include_fewshot: bool = True) -> str:
 
 
 def context_block(worker_id: str | None, language: str, reason: str, memory: list[dict] | None = None,
-                  opening: str = "", call_data: dict | None = None) -> str:
+                  opening: str = "", call_data: dict | None = None, wellbeing_asked: bool = False) -> str:
     out = (f"CALL CONTEXT: worker_id={worker_id or 'unknown'}; preferred language={language}; "
            f"call reason={reason}. Use this worker_id in tools. If worker_id is unknown, ask for the name "
            f"kindly and do not call worker tools.\n"
@@ -394,10 +394,30 @@ def context_block(worker_id: str | None, language: str, reason: str, memory: lis
             f"- {m.get('at')}: {m.get('summary_darija') or ''} / {m.get('summary_en') or ''}" for m in memory)
     if opening:
         out += f"\nYOU ALREADY SAID AT THE START OF THIS CALL: {opening}"
+    out += ("\nWELLBEING QUESTION: ALREADY ASKED in this call -> never ask how the worker is again; answer directly."
+            if wellbeing_asked else
+            "\nWELLBEING QUESTION: not asked yet -> if the worker asks for something, answer it in THIS reply, with at "
+            "most a short warm 'لاباس عليك؟' at the start (never instead of the answer).")
     if call_data:
         out += "\nCALL DATA (from the backend; quote numbers only from here or from tools): " + \
             json.dumps(call_data, ensure_ascii=False, default=str)
     return out
+
+
+# ---------------------------------------------------------------- wellbeing question: once per call (decision #62)
+_WELLBEING = ["لاباس عليك", "لاباس؟", "لاباس ؟", "كيفاش حالك", "شنية أحوالك", "شنوة أحوالك", "تحس روحك",
+              "labes", "comment allez-vous", "comment ça va", "comment vous allez", "vous allez bien",
+              "vous vous sentez", "how are you", "are you ok", "are you feeling", "how do you feel"]
+
+
+def is_wellbeing_question(sentence: str) -> bool:
+    s = (sentence or "").strip().lower()
+    return ("?" in s or "؟" in s) and any(w in s for w in _WELLBEING)
+
+
+ANSWER_NOW_NOTE = ("[NOTE FROM THE SYSTEM, not from the worker: you already asked how the worker is. Answer the "
+                   "worker's last message NOW, in the worker's language, using the tools (missions, nearby missions, "
+                   "price...). Do not ask how they are again.]")
 
 
 # ---------------------------------------------------------------- brain
@@ -452,11 +472,12 @@ class RafiqBrain:
         self.opening_text = ""
         self._prepared = False
         self._summary_saved = False
+        self.wellbeing_asked = False  # set by the opening line ("لاباس عليك؟") or the first reply that asks it
 
     # ------------------------------------------------------------ call start
     def _refresh_context_block(self) -> None:
         self.system[1]["text"] = context_block(self.worker_id, self.language, self.reason, self.memory,
-                                               self.opening_text, self.call_data or None)
+                                               self.opening_text, self.call_data or None, self.wellbeing_asked)
 
     async def prepare(self) -> None:
         """Once per call: load the last 3 call summaries (memory) and, for a confirmation call, the delivery data."""
@@ -498,8 +519,17 @@ class RafiqBrain:
                 said.append(s)
         self.opening_text = " ".join(said)
         self.transcript.append(("Rafiq", self.opening_text))
+        self.wellbeing_asked = any(is_wellbeing_question(s) for s in said)
         self._refresh_context_block()
         return said
+
+    def note_opening(self, text: str) -> None:
+        """bot.py played the fixed opening lines itself (the greeting asks "لاباس عليك؟"): remember it."""
+        self.opening_text = text
+        self.transcript.append(("Rafiq", text))
+        done, rest = script_guard.split_sentences(text + " ")
+        self.wellbeing_asked = self.wellbeing_asked or any(is_wellbeing_question(s) for s in done + [rest])
+        self._refresh_context_block()
 
     # ------------------------------------------------------------ one turn
     async def turn(self, user_text: str, on_text: TextCallback | None = None,
@@ -522,6 +552,9 @@ class RafiqBrain:
                 said.append(await self._say_line(line_id, on_text, on_line, history=True))
         text = " ".join(s.strip() for s in said if s and s.strip())
         self.transcript.append(("Rafiq", text))
+        if any(is_wellbeing_question(s) for s in said):
+            self.wellbeing_asked = True
+        self._refresh_context_block()
         return text
 
     def _tool_ok(self, name: str) -> bool:
@@ -551,9 +584,17 @@ class RafiqBrain:
         said: list[str] = []
         buf = {"text": "", "changed": False, "holding_said": False}
 
+        asked_before = self.wellbeing_asked
+
         async def emit(sentence: str) -> None:
             if not sentence.strip():
                 return
+            if is_wellbeing_question(sentence):  # asked ONCE per call, never twice, never instead of an answer
+                if asked_before or buf.get("wellbeing_in_turn"):
+                    self.events.append({"type": "wellbeing_dropped", "sentence": sentence.strip()})
+                    buf["dropped"] = True
+                    return
+                buf["wellbeing_in_turn"] = True
             if self.check_script:
                 status, final, info = await script_guard.enforce_arabic_script(sentence.strip(), self.rewriter,
                                                                                self.language)
@@ -584,8 +625,14 @@ class RafiqBrain:
             await emit(rest)
 
         await self._stream_loop(user_text, on_token, flush)
-        if buf["changed"]:
+        if buf.get("dropped") and not [s for s in said if not is_wellbeing_question(s)]:
+            # the model only asked "how are you?" again: one more pass that must answer the request (decision #62)
+            await self._stream_loop(ANSWER_NOW_NOTE, on_token, flush)
+            self.events.append({"type": "answer_now_reprompt"})
+        if buf["changed"] or buf.get("dropped"):
             self._replace_last_reply(" ".join(said))
+        if any(is_wellbeing_question(s) for s in said):
+            self.wellbeing_asked = True
         return said
 
     def _replace_last_reply(self, text: str) -> None:
@@ -834,7 +881,12 @@ class RafiqBrain:
                     return None
         done, rest = script_guard.split_sentences(reply)
         out = []
-        for s in done + ([rest] if rest.strip() else []):
+        sentences = done + ([rest] if rest.strip() else [])
+        for s in sentences:
+            if (self.wellbeing_asked and rec.get("topic") != "safety" and is_wellbeing_question(s)
+                    and len(sentences) > 1):  # asked once per call (decision #62); safety topics may ask
+                self.events.append({"type": "wellbeing_dropped", "sentence": s.strip()})
+                continue
             await _call(on_text, s.strip() + " ")
             out.append(s.strip())
         return out

@@ -1,5 +1,6 @@
 {
-  "name": "wf_tool_price",
+  "id": "rmdn14e60f142150",
+  "name": "ReMedina - Rafiq tool get_price_breakdown [wf_tool_price]",
   "nodes": [
     {
       "parameters": {

@@ -37,7 +37,7 @@ RULES = {
     "no_penalty": "Declining, resting, stopping or being unwell never lowers the worker's level or future offers.",
     "protection": "5% of every mission goes to the worker's social protection fund and 3% to the equipment fund.",
     "daily_payment": "The worker's 80% share is paid the same day: in cash by the partner after delivery, or by the "
-                     "micro-point at the end of the day. ReLoop never holds the worker's money.",
+                     "micro-point at the end of the day. ReMedina never holds the worker's money.",
     "adults_only": "Only adults (18+) can register and work; children cannot come on missions.",
     "safety_first": "Unwell: stop, rest, water; severe: call 190, do not walk, the contact and a supervisor are alerted.",
 }

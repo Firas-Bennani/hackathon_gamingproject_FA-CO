@@ -1,5 +1,6 @@
 {
-  "name": "wf_agent_heat_guardian",
+  "id": "rmdne5157cebd4cd",
+  "name": "ReMedina - Heat guardian (draft) [wf_agent_heat_guardian]",
   "nodes": [
     {
       "parameters": {
@@ -242,8 +243,7 @@
           "value": "claude-haiku-5-5"
         },
         "options": {
-          "maxTokensToSample": 120,
-          "temperature": 0.3
+          "maxTokensToSample": 600
         }
       },
       "id": "1c9694b0-1e86-5cd6-9e3c-aa1157a5bdc4",
@@ -253,7 +253,13 @@
       "position": [
         980,
         300
-      ]
+      ],
+      "credentials": {
+        "anthropicApi": {
+          "id": "rmdnAnthropic0001",
+          "name": "Anthropic (ReMedina n8n, delete after hackathon)"
+        }
+      }
     },
     {
       "parameters": {

@@ -22,10 +22,10 @@ def run(c):
 
 
 # ---------------------------------------------------------------- detection
-def test_latin_words_detected_reloop_allowed():
+def test_latin_words_detected_brand_allowed():
     assert sg.latin_words(MIXED) == ["Mazelt", "ma", "fama", "hata", "mission", "mtaa", "Bab", "Souika"]
-    assert sg.latin_words("معاك رفيق من ReLoop، لاباس؟") == []
-    assert sg.latin_words("RELOOP reloop") == []
+    assert sg.latin_words("معاك رفيق من ReMedina، لاباس؟") == []
+    assert sg.latin_words("REMEDINA remedina") == [] and sg.latin_words("ReLoop") == ["ReLoop"]  # old name: no
     assert sg.latin_words("فما ميسيون في bab-souika") == ["bab-souika"]
     assert sg.latin_words("كوبيراتيف coopérative") == ["coopérative"]
     assert sg.latin_words("أربعطاش دار، 14 دار") == []  # digits are not Latin words

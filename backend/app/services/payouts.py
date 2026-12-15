@@ -1,4 +1,4 @@
-"""Daily payment (Part D). ReLoop never holds worker money:
+"""Daily payment (Part D). ReMedina never holds worker money:
 - at verification the worker share is DUE (Payment.status 'due');
 - the partner (cash/wallet at delivery) or the micro-point (end of day, from its cash float) pays it and the
   backend only RECORDS it (Payment.status 'paid', paid_by, payer_id, paid_at);

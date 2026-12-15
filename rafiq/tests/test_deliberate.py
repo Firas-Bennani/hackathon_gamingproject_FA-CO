@@ -549,3 +549,69 @@ def test_scenarios_file_and_router_agree():
         r = classify_rules(s["say"])
         if r is not None:  # when the rules decide, they must match the expectation
             assert r.route == s["expect_route"], (s["id"], r)
+
+
+# ---------------------------------------------------------------- decision #62: wellbeing once, answer the request
+NEARBY = {"origin_area": "bab-souika", "heat_level": "normal", "mode": "walking", "max_km": 2.5, "reason": None,
+          "suggestions": [{"mission_id": "m-hal", "area": "halfaouine", "area_label": "Halfaouine", "distance_km": 0.3,
+                           "minutes": 5, "homes": 4, "window": "07:30-09:00", "total_tnd": 6.2,
+                           "total": {"dinars": 6, "millimes": 200}},
+                          {"mission_id": "m-bnet", "area": "bab-bnet", "area_label": "Bab Bnet", "distance_km": 0.7,
+                           "minutes": 9, "homes": 5, "window": "07:30-09:00", "total_tnd": 7.1,
+                           "total": {"dinars": 7, "millimes": 100}}]}
+HAL = "ما فماش ميسيون في باب سويقة توا، أما فما وحدة في الحلفاوين، قريبة برشة، خمسة دقايق على ساقيك. تحب نعطيهالك؟"
+
+
+def test_no_mission_here_after_greeting_answers_not_labes_again():
+    """no_mission_here: the greeting already asked 'labes?'; the model asks it again -> dropped, re-prompt, answer."""
+    from brain import ANSWER_NOW_NOTE
+    fake = FakeClient([[text("صباح الخير يا عم صالح، لاباس عليك اليوم؟")],
+                       [tool("find_missions_nearby", {"worker_id": "w-am-salah"}, "n1")], [text(HAL)]])
+    seen, out = [], []
+    b = make(fake, seen, replies={"find_missions_nearby": NEARBY})
+    b.note_opening(line_text("greeting"))
+    assert b.wellbeing_asked and "ALREADY ASKED" in b.system[1]["text"]
+    said = run(b.turn("ma fama 7atta khedma fi bab souika?", out.append))
+    assert said == HAL and "لاباس" not in "".join(out) and "find_missions_nearby" in [n for n, _ in seen]
+    assert any(m["role"] == "user" and m["content"] == ANSWER_NOW_NOTE for m in b.messages)
+    assert [e["type"] for e in b.events] == ["wellbeing_dropped", "answer_now_reprompt"]
+
+
+def test_work_nearby_first_turn_wellbeing_and_answer_together():
+    """work_nearby at call start: one short 'labes?' WITH the answer in the same turn is fine (asked once)."""
+    reply = "مرحبا بيك يا عم صالح، لاباس عليك؟ " + HAL
+    fake = FakeClient([[tool("find_missions_nearby", {"worker_id": "w-am-salah"}, "n1")], [text(reply)],
+                       [text("لاباس عليك؟ باهي.")]])
+    b = make(fake, replies={"find_missions_nearby": NEARBY})
+    assert "not asked yet" in b.system[1]["text"]
+    said = run(b.turn("win fama khedma 9rib?", None))
+    assert "لاباس عليك؟" in said and "الحلفاوين" in said and b.wellbeing_asked
+    assert "ALREADY ASKED" in fake.requests[-1]["system"][1]["text"] or "ALREADY ASKED" in b.system[1]["text"]
+    said2 = run(b.turn("ey", None))  # a second 'labes?' later in the call is dropped
+    assert "لاباس" not in said2 and said2 == "باهي."
+
+
+def test_nearby_decline_second_offers_next_not_health_questions():
+    """nearby_decline_second: 'no, not this one' -> second suggestion, not 'do you feel tired?'."""
+    second = "باهي، فما وحدة أخرى في باب بنات، تسعة دقايق على ساقيك. تحبها؟"
+    fake = FakeClient([[tool("find_missions_nearby", {"worker_id": "w-am-salah"}, "n1")], [text(HAL)],
+                       [text("قلّي بصراحة، تحس روحك تعبان؟")], [text(second)]])
+    b = make(fake, replies={"find_missions_nearby": NEARBY})
+    b.note_opening(line_text("greeting"))
+    run(b.turn("ma fama 7atta khedma fi bab souika?", None))
+    said = run(b.turn("le, mouch hedhi", None))
+    assert said == second and b.routes[-1]["route"] == "scripted"
+
+
+def test_french_speaker_answers_request_in_french_same_turn():
+    """french_speaker: answer in French AND address the request (mission + estimate rule) in the same turn."""
+    reply = ("Bonjour Am Salah. Il y a une mission à Bab Souika, 14 maisons, de 7 h 30 à 9 h, 17,021 dinars : "
+             "c'est une estimation qui peut seulement augmenter après la pesée. Vous la voulez ?")
+    fake = FakeClient([[text("Bonjour Am Salah, comment allez-vous aujourd'hui ?")],
+                       [tool("list_available_missions", {"worker_id": "w-am-salah"}, "m1")], [text(reply)]],
+                      route="scripted")  # the real router model picked "scripted" for it (report 21-49)
+    b = make(fake, language="fr")
+    b.note_opening(line_text("greeting", "fr"))
+    assert b.wellbeing_asked  # the French greeting asks "Comment ça va ?"
+    said = run(b.turn("Bonjour, je cherche du travail aujourd'hui près de Bab Souika.", None))
+    assert said == reply and "comment allez-vous" not in said.lower()

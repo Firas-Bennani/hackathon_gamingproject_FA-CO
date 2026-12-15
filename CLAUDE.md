@@ -1,4 +1,4 @@
-# ReLoop TN — project memory (backend + AI)
+# ReMedina — project memory (backend + AI)
 
 **Source of truth:** `docs/SPEC.md`. Deviations go in `docs/DECISIONS.md`. Game-facing API in `docs/API_CONTRACT.md` (keep stable; list changes in MORNING_REPORT.md).
 
@@ -35,7 +35,7 @@ docker compose up -d                                             # postgres + ba
 - Rafiq turns: `turn_router.py` -> fast path (Haiku) or deliberate path (RAFIQ_THINK_MODEL, structured answer checked by
   `fact_check.py` before speaking). Voice (`voice_brain.BrainProcessor`) and text use the SAME `RafiqBrain`.
 - Amounts Rafiq says in code-built sentences use `rafiq/darija_numbers.py`; TTS respellings only in `prompts/pronunciation.yaml`.
-- Money: the worker share is DUE at delivery verification and paid by partner/micro-point (`/payout`); ReLoop never holds it.
+- Money: the worker share is DUE at delivery verification and paid by partner/micro-point (`/payout`); ReMedina never holds it.
 - Commit small, run tests first. No pushes.
 
 ## Current milestone

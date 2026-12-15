@@ -22,7 +22,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PAYLOADS = ROOT / "n8n" / "test_payloads"
 ORDER = ["wf_tool_profile", "wf_tool_availability", "wf_tool_heat", "wf_tool_missions", "wf_tool_price",
          "wf_tool_contest", "wf_tool_accept", "wf_tool_decline", "wf_tool_shade", "wf_tool_unwell", "wf_tool_end",
-         "wf_tool_nearby", "wf_tool_notify", "wf_tool_callback", "wf_tool_context", "wf_tool_earnings"]
+         "wf_tool_nearby", "wf_tool_notify", "wf_tool_callback", "wf_tool_context", "wf_tool_earnings",
+         "wf_tool_pause"]
 AGENTS = ["wf_agent_heat_guardian", "wf_agent_heat_guardian_override", "wf_agent_wellbeing"]
 
 

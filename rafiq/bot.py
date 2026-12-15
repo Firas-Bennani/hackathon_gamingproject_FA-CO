@@ -233,9 +233,7 @@ async def run_call(transport: SmallWebRTCTransport, worker_id: str | None, reaso
         lines = opening_lines(reason, level)
         await task.queue_frames([say(i) for i in lines])
         await brain.prepare()  # call memory (last 3 summaries)
-        brain.opening_text = " ".join(vl.line_text(i, lang["language"]) for i in lines)
-        brain.transcript.append(("Rafiq", brain.opening_text))
-        brain._refresh_context_block()
+        brain.note_opening(" ".join(vl.line_text(i, lang["language"]) for i in lines))  # greeting asked "labes?"
 
     @transport.event_handler("on_client_disconnected")
     async def on_disconnected(_transport, _client):

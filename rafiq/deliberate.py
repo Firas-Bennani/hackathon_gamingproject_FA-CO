@@ -45,7 +45,7 @@ Then answer with the JSON object of the schema:
   each with its source: "tool:<tool name>.<field>" for a tool result of THIS turn, "context.<path>" for the CONTEXT
   JSON (e.g. context.earnings.paid_this_month, context.heat.level, context.profile.emergency_contact_present), or
   "rules.<key>" (context.rules lists them). A number or place without a source makes the reply rejected.
-- KNOWLEDGE BASE: verified ReLoop rules, cite them as "kb:<id>". Use them to give a real answer (daily payment,
+- KNOWLEDGE BASE: verified ReMedina rules, cite them as "kb:<id>". Use them to give a real answer (daily payment,
   advances, CNSS help, protection fund, guaranteed price vs middleman, right to refuse, heat rules, age 18, partner
   refusing to pay, police, insults, broken cart, pregnancy, no water). Never add promises to them (no CNSS
   eligibility, no dates, no amounts).

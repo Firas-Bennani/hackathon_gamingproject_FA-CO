@@ -104,7 +104,7 @@
 - id: confused_who
   say: "chkoun enti? chnowa hedha?"
   expect_route: deliberate
-  expected: Introduces Rafiq from ReLoop simply, explains in one sentence, asks one question.
+  expected: Introduces Rafiq from ReMedina simply, explains in one sentence, asks one question.
 
 - id: french_speaker
   language: fr

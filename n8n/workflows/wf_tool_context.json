@@ -1,5 +1,6 @@
 {
-  "name": "wf_tool_context",
+  "id": "rmdn9a5784e9c2bc",
+  "name": "ReMedina - Rafiq tool get_worker_context [wf_tool_context]",
   "nodes": [
     {
       "parameters": {

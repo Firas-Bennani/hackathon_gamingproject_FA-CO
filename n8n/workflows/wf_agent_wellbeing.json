@@ -1,5 +1,6 @@
 {
-  "name": "wf_agent_wellbeing",
+  "id": "rmdnf56daf1c5eb9",
+  "name": "ReMedina - Wellbeing / emergency (draft) [wf_agent_wellbeing]",
   "nodes": [
     {
       "parameters": {
@@ -89,8 +90,7 @@
           "value": "claude-haiku-5-5"
         },
         "options": {
-          "maxTokensToSample": 5,
-          "temperature": 0
+          "maxTokensToSample": 400
         }
       },
       "id": "f67da07f-d1a5-5713-8df6-b5ddd6a71ae5",
@@ -100,7 +100,13 @@
       "position": [
         460,
         160
-      ]
+      ],
+      "credentials": {
+        "anthropicApi": {
+          "id": "rmdnAnthropic0001",
+          "name": "Anthropic (ReMedina n8n, delete after hackathon)"
+        }
+      }
     },
     {
       "parameters": {
@@ -149,9 +155,9 @@
     },
     {
       "parameters": {
-        "fromEmail": "={{ $env.RELOOP_ALERT_FROM || 'reloop@example.org' }}",
+        "fromEmail": "={{ $env.RELOOP_ALERT_FROM || 'remedina@example.org' }}",
         "toEmail": "={{ $env.RELOOP_SUPERVISOR_EMAIL || 'supervisor@example.org' }}",
-        "subject": "=URGENT ReLoop: {{ $json.worker_name }} unwell (severe) - call 190",
+        "subject": "=URGENT ReMedina: {{ $json.worker_name }} unwell (severe) - call 190",
         "emailFormat": "text",
         "text": "={{ $json.worker_name }} reported feeling unwell (SEVERE).\nWords: {{ $json.worker_words }}\nNearest shade: {{ $json.shade?.[0]?.name }}\nEmergency contact alerted: {{ $json.contact_alerted }}\nACTION: call the worker now; if no answer or fainting/chest pain: call 190 (SAMU).",
         "options": {}
@@ -164,13 +170,14 @@
         1200,
         -100
       ],
-      "onError": "continueRegularOutput"
+      "onError": "continueRegularOutput",
+      "disabled": true
     },
     {
       "parameters": {
-        "fromEmail": "={{ $env.RELOOP_ALERT_FROM || 'reloop@example.org' }}",
+        "fromEmail": "={{ $env.RELOOP_ALERT_FROM || 'remedina@example.org' }}",
         "toEmail": "={{ $env.RELOOP_SUPERVISOR_EMAIL || 'supervisor@example.org' }}",
-        "subject": "=ReLoop: {{ $json.worker_name }} unwell (mild)",
+        "subject": "=ReMedina: {{ $json.worker_name }} unwell (mild)",
         "emailFormat": "text",
         "text": "={{ $json.worker_name }} feels unwell (mild). Words: {{ $json.worker_words }}. Nearest shade: {{ $json.shade?.[0]?.name }}. Contact alerted: {{ $json.contact_alerted }}.",
         "options": {}
@@ -183,7 +190,8 @@
         1200,
         120
       ],
-      "onError": "continueRegularOutput"
+      "onError": "continueRegularOutput",
+      "disabled": true
     },
     {
       "parameters": {},

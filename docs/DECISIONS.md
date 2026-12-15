@@ -118,3 +118,12 @@ Format: **what** — why.
     - "Mission paused" is said only when a tool returned `missions_paused`; otherwise "no penalty if you stop". The fact check also flags a pause claim with nothing paused.
     - `report_unwell` is called by code only for health topics, or to escalate to severe. In the report, an angry price complaint sent false alerts to the contact and the supervisor.
     - Broken cart: new Rafiq tool `pause_my_mission` (no penalty, n8n `rafiq/pause`) plus a callback for repair support (`kb:cart_broken`), also on timeout.
+62. **Wellbeing asked once, never instead of an answer** (report 21-49: no_mission_here, work_nearby, nearby_decline_second and french_speaker scored 0 on helpfulness).
+    - Prompt: a request in the worker's message is answered in the SAME turn, with at most a short warm opening and one question at the end.
+    - Code: `RafiqBrain.wellbeing_asked` is set by the greeting (`note_opening`, bot.py) or by the first reply that asks. The call context tells the model "ALREADY ASKED" / "not asked yet".
+    - A repeated wellbeing question is dropped before TTS. If the turn then has no answer, the fast path re-prompts once with `ANSWER_NOW_NOTE`.
+    - Deliberate replies drop a repeated "labes?" too, except on safety topics. French/English work the same way.
+63. **Product renamed to ReMedina (user-facing only).**
+    - Renamed: system prompt, fixed lines, knowledge base, pages, OpenAPI title, SMS texts, docs (README sections, API_CONTRACT, VOICE_TEST, MORNING_REPORT, CLAUDE.md, the SPEC title), n8n workflow names ("ReMedina - ...").
+    - The only Latin word allowed in Darija text is now "ReMedina" ("ReLoop" is rejected). The TTS reads it as "رِي مْدِينَة" (pronunciation.yaml, TO REVIEW). The greeting now says "رفيق من ReMedina", and the audio cache was regenerated for all 20 lines.
+    - **Not renamed (technical identifiers others depend on):** the `X-ReLoop-Key` header, `RELOOP_*` / `N8N_*` env vars, `reloop.db`, logger names (`reloop.*`), docker/postgres names, Python packages, folders, API paths. Historical decision entries and the old scenario report keep the old name.

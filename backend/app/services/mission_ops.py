@@ -258,7 +258,7 @@ def complete(db: Session, m: Mission, cfg: dict[str, Any], effects, actor: str |
 def settle(db: Session, m: Mission, real: dict[str, float], status: str, cfg: dict[str, Any], effects,
            actor: str | None = None) -> dict[str, Any]:
     """Final price from real kg (never below the accepted estimate, decision #47), split, worker share DUE (daily
-    payment: the partner / micro-point pays it the same day, ReLoop never holds it), funds credited, bags credited,
+    payment: the partner / micro-point pays it the same day, ReMedina never holds it), funds credited, bags credited,
     boss kg, n8n mission_completed. Shared by POST /complete and the partner delivery verification."""
     bags = [db.get(Bag, b) for b in (m.bag_ids or [])]
     bags = [b for b in bags if b]

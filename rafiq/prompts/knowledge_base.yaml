@@ -1,7 +1,7 @@
 # Rafiq knowledge base (decision #58). STATUS: TO REVIEW BY TEAM (rules) AND BY NATIVE SPEAKER (Darija).
 #
 # Short facts Rafiq may state on the deliberate path, cited as "kb:<id>" in facts_used (the fact check accepts
-# them). They are rules of the ReLoop prototype, NOT legal advice: no promise about CNSS eligibility, dates or
+# them). They are rules of the ReMedina prototype, NOT legal advice: no promise about CNSS eligibility, dates or
 # amounts. Amounts and statuses still come only from tools/context.
 #
 # Fields: id | topics (router topics it answers) | keywords (words in the worker's message that point to it) |
@@ -12,14 +12,14 @@ facts:
   - id: daily_payment
     topics: [money]
     keywords: [flous, flousi, wa9tech, khlas, 5alas, فلوس, خلاص, وقتاش, paiement, payé, payer]
-    en: "Your share (80%) is paid the same day: in cash by the partner at delivery, after the photo check, or by the micro-point at the end of the day. ReLoop never keeps your money."
-    darija: "حقك يتخلص نفس النهار: كاش من الشريك كي تسلّم وبعد ما يصوّر ويثبت، ولا من الميكرو بوان في آخر النهار. ReLoop عمرها ما تشدّ فلوسك."
+    en: "Your share (80%) is paid the same day: in cash by the partner at delivery, after the photo check, or by the micro-point at the end of the day. ReMedina never keeps your money."
+    darija: "حقك يتخلص نفس النهار: كاش من الشريك كي تسلّم وبعد ما يصوّر ويثبت، ولا من الميكرو بوان في آخر النهار. ReMedina عمرها ما تشدّ فلوسك."
     callback: false
 
   - id: advance_policy
     topics: [money]
     keywords: [3tini, avance, selfa, sallefni, سلفة, سلفني, اعطيني, prêt, dyoun, ديون, dettes]
-    en: "Rafiq and ReLoop do not give cash advances or loans. You earn per mission and are paid the same day. If you are in a difficult situation, a person from the cooperative can talk with you."
+    en: "Rafiq and ReMedina do not give cash advances or loans. You earn per mission and are paid the same day. If you are in a difficult situation, a person from the cooperative can talk with you."
     darija: "ما نجمش نعطيك سلفة ولا فلوس مسبقة. الفلوس تجي من الميسيونات وتتخلص نفس النهار. كان عندك ظرف صعيب، واحد من الكوبيراتيف باش يعيطلك ويحكي معاك."
     callback: true
 
@@ -47,8 +47,8 @@ facts:
   - id: register_coop
     topics: [rights, other]
     keywords: [nsajjel, sajelni, register, inscri, نتسجل, سجلني, carte]
-    en: "To work with ReLoop you register with a person from the cooperative (at the micro-point or by phone) and receive a worker QR card. You must be 18 or older."
-    darija: "باش تخدم مع ReLoop، تتسجل مع واحد من الكوبيراتيف في الميكرو بوان ولا بالتليفون، وياخذ كارت فيها كود. لازمك تكون عندك ثمنطاش عام ولا أكثر."
+    en: "To work with ReMedina you register with a person from the cooperative (at the micro-point or by phone) and receive a worker QR card. You must be 18 or older."
+    darija: "باش تخدم مع ReMedina، تتسجل مع واحد من الكوبيراتيف في الميكرو بوان ولا بالتليفون، وياخذ كارت فيها كود. لازمك تكون عندك ثمنطاش عام ولا أكثر."
     callback: true
 
   - id: guaranteed_price

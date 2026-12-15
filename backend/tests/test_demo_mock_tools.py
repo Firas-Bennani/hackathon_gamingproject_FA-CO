@@ -34,7 +34,7 @@ def test_mock_mode_returns_fixtures(client, monkeypatch):
     from app.main import FIXTURES_PATH
     fixtures = json.loads(FIXTURES_PATH.read_text(encoding="utf-8"))
     r = client.post(f"{API}/scans", json={"citizen_id": "x", "material": "pet", "confidence": 1})
-    assert r.headers.get("X-ReLoop-Mock") == "1"
+    assert r.headers.get("X-ReMedina-Mock") == "1"
     assert r.json() == fixtures["POST /scans"]["response"]
     r = client.get(f"{API}/neighbourhoods/anything")
     assert r.json() == fixtures["GET /neighbourhoods/{nb_id}"]["response"]

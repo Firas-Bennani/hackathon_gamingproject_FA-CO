@@ -1,5 +1,6 @@
 {
-  "name": "wf_tool_nearby",
+  "id": "rmdn2f8886f1249c",
+  "name": "ReMedina - Rafiq tool find_missions_nearby [wf_tool_nearby]",
   "nodes": [
     {
       "parameters": {

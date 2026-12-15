@@ -16,7 +16,7 @@ from typing import Any, Awaitable, Callable
 
 log = logging.getLogger("rafiq.script_guard")
 
-ALLOWED_LATIN = {"reloop"}  # brand name only (case-insensitive)
+ALLOWED_LATIN = {"remedina"}  # brand name only (case-insensitive); was "reloop" before the rename (decision #63)
 _LATIN_WORD = re.compile(r"[A-Za-zÀ-ÖØ-öø-ÿ]+(?:['’\-][A-Za-zÀ-ÖØ-öø-ÿ]+)*")
 
 REWRITE_SYSTEM = (
@@ -27,7 +27,7 @@ REWRITE_SYSTEM = (
     "- French loanwords in Arabic script: mission -> ميسيون, coopérative -> كوبيراتيف, plastique -> بلاستيك, "
     "canettes -> كانيتات, karton -> كرتون, gants -> قفازات.\n"
     "- Numbers as Tunisian words, with exactly the same value (14 -> أربعطاش, 18.5 -> ثمنطاش ونص).\n"
-    "- Only the word ReLoop may stay in Latin letters. No other Latin letter at all.\n"
+    "- Only the word ReMedina may stay in Latin letters. No other Latin letter at all.\n"
     "- Never add, remove or change a fact, price, time or place. Output only the rewritten reply, nothing else."
 )
 

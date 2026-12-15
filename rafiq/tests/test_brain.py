@@ -218,3 +218,18 @@ def test_prompt_has_tunisian_numbers_and_price_promise():
     assert 'never "إحدى عشر"' in p and '"اثنا عشر"' in p                  # MSA forms named as forbidden
     assert "can only go up after weighing" in p and "Never announce a new" in p
     assert "estimate_guarantee" in p
+
+
+def test_every_tool_has_an_n8n_workflow_named_remedina():
+    """Each Rafiq tool has n8n/workflows/wf_tool_*.json with the same webhook path as brain.WEBHOOKS (decision #64)."""
+    import json as _json
+    wf_dir = Path(__file__).resolve().parents[2] / "n8n" / "workflows"
+    paths = {}
+    for f in wf_dir.glob("wf_tool_*.json"):
+        wf = _json.loads(f.read_text(encoding="utf-8"))
+        assert wf["name"].startswith("ReMedina - ") and wf["id"]
+        hook = next(n for n in wf["nodes"] if n["type"] == "n8n-nodes-base.webhook")
+        paths[hook["parameters"]["path"]] = f.stem
+    assert set(WEBHOOKS.values()) <= set(paths), set(WEBHOOKS.values()) - set(paths)
+    wb = _json.loads((wf_dir / "wf_agent_wellbeing.json").read_text(encoding="utf-8"))
+    assert all(n.get("disabled") for n in wb["nodes"] if n["type"] == "n8n-nodes-base.emailSend")

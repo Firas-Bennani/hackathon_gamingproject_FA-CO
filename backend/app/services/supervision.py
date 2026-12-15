@@ -30,7 +30,7 @@ def create_alert(db: Session, kind: str, worker: Worker | None, topic: str, urge
     db.add(a)
     db.flush()
     who = worker.display_name if worker else "?"
-    sms = send_sms(supervisor_phone(cfg), f"[ReLoop superviseur] {kind} ({urgency}) - {who}: {a.topic[:140]}",
+    sms = send_sms(supervisor_phone(cfg), f"[ReMedina superviseur] {kind} ({urgency}) - {who}: {a.topic[:140]}",
                    f"supervisor_{kind}")
     a.n8n_status = "queued" if event else None
     audit.log(db, worker.id if worker else "rafiq", f"supervisor_alert_{kind}", "supervisor_alert", a.id,

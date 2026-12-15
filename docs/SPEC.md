@@ -1,5 +1,5 @@
 ---
-title: "ReLoop TN: AI and backend specification"
+title: "ReMedina (formerly ReLoop TN): AI and backend specification"
 subtitle: "For Claude Code. Owner: backend and AI lead. Hackathon, Tunis, 15 to 17 December 2026"
 ---
 

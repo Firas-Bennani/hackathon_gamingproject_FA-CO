@@ -32,7 +32,8 @@ entries:
   - {word: "كانيتات", say: "كَانِيتَاتْ", review: TO REVIEW BY NATIVE SPEAKER}
   - {word: "كرتون", say: "كَرْتُونْ", review: TO REVIEW BY NATIVE SPEAKER}
   - {word: "بوتيلات", say: "بُوتِيلَاتْ", review: TO REVIEW BY NATIVE SPEAKER}
-  - {word: "ريلوب", say: "رِي لُوبْ", review: TO REVIEW BY NATIVE SPEAKER}
+  # brand: the only Latin word allowed in Darija text; the voice reads this Arabic-script respelling
+  - {word: "ReMedina", say: "رِي مْدِينَة", review: TO REVIEW BY NATIVE SPEAKER}
   # ---- money and numbers (Tunisian forms the MSA-trained voice may read wrongly)
   - {word: "دينار", say: "دِينَارْ", review: TO REVIEW BY NATIVE SPEAKER}
   - {word: "مليم", say: "مِلِّيمْ", review: TO REVIEW BY NATIVE SPEAKER}

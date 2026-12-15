@@ -158,7 +158,7 @@ def report_unwell(db: Session, w: Worker, body: UnwellIn, conf: dict, fx: Effect
     if w.emergency_contact_phone:
         place = zones[0]["name"] if zones else "?"
         send_sms(w.emergency_contact_phone,
-                 f"[ReLoop] {w.display_name} ne se sent pas bien ({severity}). Point d'ombre: {place}."
+                 f"[ReMedina] {w.display_name} ne se sent pas bien ({severity}). Point d'ombre: {place}."
                  + (" Urgence: appelez le 190 (SAMU)." if severity == "severe" else ""), "unwell_contact")
         contact_alerted = True
     rep.contact_alerted = contact_alerted

@@ -1,5 +1,6 @@
 {
-  "name": "wf_tool_heat",
+  "id": "rmdn28f36369d45d",
+  "name": "ReMedina - Rafiq tool get_heat_status [wf_tool_heat]",
   "nodes": [
     {
       "parameters": {

@@ -41,7 +41,7 @@ def by_id() -> dict[str, dict[str, Any]]:
 
 
 def prompt_block() -> str:
-    lines = ["KNOWLEDGE BASE (verified ReLoop rules; cite as \"kb:<id>\"; say them simply, never add to them):"]
+    lines = ["KNOWLEDGE BASE (verified ReMedina rules; cite as \"kb:<id>\"; say them simply, never add to them):"]
     lines += [f"- kb:{f['id']}: {f['en']}" for f in facts()]
     return "\n".join(lines)
 

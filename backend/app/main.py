@@ -1,4 +1,4 @@
-"""ReLoop TN backend. Run: uvicorn app.main:app --app-dir backend --port 8000"""
+"""ReMedina backend. Run: uvicorn app.main:app --app-dir backend --port 8000"""
 from __future__ import annotations
 
 import json
@@ -49,9 +49,9 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="ReLoop TN API",
+    title="ReMedina API",
     version="0.1.0",
-    description="Backend for ReLoop TN (game, workers, missions, heat, Rafiq tools, collaborators). "
+    description="Backend for ReMedina (game, workers, missions, heat, Rafiq tools, collaborators). "
                 "Human guide: docs/API_CONTRACT.md. Set MOCK_MODE=1 to get fixtures for every endpoint.",
     lifespan=lifespan,
 )
@@ -124,7 +124,7 @@ async def mock_mode(request: Request, call_next):
             await manager.broadcast(ev.get("_room"), {k: v for k, v in ev.items() if k != "_room"})
         if "text" in fx:
             return PlainTextResponse(fx["text"], media_type=fx.get("media_type", "text/plain"))
-        return JSONResponse(fx["response"], status_code=fx.get("status", 200), headers={"X-ReLoop-Mock": "1"})
+        return JSONResponse(fx["response"], status_code=fx.get("status", 200), headers={"X-ReMedina-Mock": "1"})
     return await call_next(request)
 
 

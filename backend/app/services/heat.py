@@ -179,4 +179,4 @@ def _queue_worker_alerts(db: Session, worker_ids: list[str], level: str, effects
     for wid in worker_ids:
         w = db.get(Worker, wid)
         if w:
-            send_sms(w.phone, f"[heat_alert:{level}] ReLoop: missions adjusted for heat. No penalty.", "heat_alert")
+            send_sms(w.phone, f"[heat_alert:{level}] ReMedina: missions adjusted for heat. No penalty.", "heat_alert")
