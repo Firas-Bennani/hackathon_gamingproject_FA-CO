@@ -44,13 +44,40 @@ class MissingKeyError(RuntimeError):
         super().__init__(missing_keys_message(missing, purpose, path))
 
 
+def file_encoding(raw: bytes) -> str:
+    """UTF-16 (Notepad 'Unicode', with BOM) / UTF-8 with or without BOM (decision #66)."""
+    if raw[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        return "utf-16"
+    if len(raw) > 4 and raw[1:2] == b"\x00" and raw[3:4] == b"\x00":
+        return "utf-16-le"  # UTF-16 LE without BOM
+    return "utf-8-sig"
+
+
+def read_env_file(p: Path) -> dict[str, str]:
+    """Parse .env (python-dotenv rules: quotes, spaces, `export`, comments, CRLF). For a key written twice, the LAST
+    NON-EMPTY value wins: a later empty duplicate (`KEY=`) never wipes a real value."""
+    import io
+
+    from dotenv.main import parse_stream
+
+    raw = p.read_bytes()
+    text = raw.decode(file_encoding(raw), errors="replace").lstrip("﻿")
+    out: dict[str, str] = {}
+    for b in parse_stream(io.StringIO(text)):
+        if not b.key or b.value is None:
+            continue
+        if b.value.strip() or b.key not in out:
+            out[b.key] = b.value
+    return out
+
+
 def load_env(path: Path | str | None = None, *, override: bool = False) -> dict[str, str]:
     """Load .env into os.environ. Returns the names (and values) read from the file. Missing file -> {}."""
     global _loaded_from
     p = Path(path) if path else env_path()
     if not p.is_file():
         return {}
-    values = {k: v for k, v in dotenv_values(p, encoding="utf-8-sig").items() if k and v is not None}
+    values = read_env_file(p)
     for k, v in values.items():
         if override or not os.environ.get(k):  # unset OR empty in the process -> take the .env value
             if v != "" or k not in os.environ:

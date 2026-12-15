@@ -141,3 +141,10 @@ Format: **what** — why.
     - Found, and fixed without re-running:
       - the fast path's `max_tokens=400` includes Haiku's adaptive thinking, which cut `work_nearby` mid-word and left `confused_who` empty: now 1500, a cut fragment is never spoken, and an empty fast turn goes to the deliberate path;
       - after a declined nearby suggestion, the after-decline line added a second question: skipped when the reply already asks one.
+66. **"ANTHROPIC_N8N_KEY is missing" although it was in .env: a bug in the setup script, not in .env.**
+    - `scripts/setup_n8n_credential.py` called `envload.is_set(<the key value>)`. `is_set` takes a variable NAME, so it looked for a variable named like the key and always found nothing. Fixed: `is_set("ANTHROPIC_N8N_KEY")`.
+    - The `.env` was fine: UTF-8 without BOM, LF, no quotes or spaces.
+    - The shared loader was hardened anyway (`envload.read_env_file`): UTF-16 files saved by Notepad ("Unicode", with or without BOM) are read correctly; for a key written twice, the last NON-EMPTY value wins.
+    - Tests with a fake key cover: UTF-8, UTF-8 BOM, UTF-16 (BOM / no BOM), CRLF, quotes, spaces, blank/comment lines, `export`, duplicates, and an empty variable in the terminal.
+    - Placeholder secrets used only by our code were replaced with 64-char random values, never printed: `QR_SECRET` and `N8N_SHARED_SECRET`. The latter was back to "change-me", probably from an older .env copy.
+    - After that: the credential was imported, both agents published, and `check_n8n.py --prepare --agents` gave 21/21. The wellbeing and heat guardian executions succeeded with real Haiku answers; heat guardian's call to Pipecat failed with ECONNREFUSED because `bot.py` was not running.

@@ -68,13 +68,13 @@ def import_credential(key: str, cli=n8n_cli) -> bool:
 
 
 def main() -> int:
-    load_env()
+    load_env()  # shared loader rafiq/envload.py (UTF-8 / BOM / UTF-16, quotes, empty shell var, duplicates)
     import os
-    key = os.environ.get("ANTHROPIC_N8N_KEY", "")
-    if not is_set(key):
+    if not is_set("ANTHROPIC_N8N_KEY"):  # is_set takes the variable NAME (bug fixed: it was given the value)
         print("ERROR: ANTHROPIC_N8N_KEY is missing in .env. Add the dedicated n8n key (Anthropic Console, name it "
               "'reloop-n8n-hackathon'), then run this script again.", file=sys.stderr)
         return 2
+    key = os.environ["ANTHROPIC_N8N_KEY"].strip()
     if n8n_running():
         print("ERROR: n8n is running on :5678. Stop it first (close its window / Ctrl+C), then run this again.",
               file=sys.stderr)
