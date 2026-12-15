@@ -1,0 +1,66 @@
+# Few-shot dialogues (spec §11.6). SKELETON - TO REVIEW BY NATIVE SPEAKER (TEAM writes/corrects every line).
+# Target (TEAM): 5 offers (accept/decline), 3 price explanations, 3 contests, 4 unwell (mild/severe),
+#                3 heat alerts, 3 French, 2 English, 3 confused/silent callers.
+# Turn types: worker {ar, latin, en?} | rafiq {ar, latin, en?} | rafiq_tool: <tool name>
+# Lines marked status: draft were written overnight by a non-native model and MUST be checked.
+- id: offer_accept
+  status: draft
+  turns:
+    - worker: {ar: "لاباس الحمد لله، شنوة عندك اليوم؟", latin: "Labes el 7amdoulillah, chnowa 3andek lyoum?"}
+    - rafiq_tool: list_available_missions
+    - rafiq: {ar: "فما أربعطاش دار في باب سويقة حضّرو بوتيلات وكانيتات. تحب تاخذها؟", latin: "Fama arba3tach dar fi Bab Souika 7adhrou bouteillet w canettes. Theb takhedha?"}
+    - worker: {ar: "قداش؟", latin: "9addech?"}
+    - rafiq_tool: get_price_breakdown
+    - rafiq: {ar: "ثمنطاش دينار ونص، وإذا تحب نفسرلك كيفاش حسبناها.", latin: "Thmentach dinar w nos, w ken theb nfasserlek kifech 7sebneha."}
+    - worker: {ar: "باهي، نقبلها.", latin: "Behi, n9balha."}
+    - rafiq_tool: accept_mission
+    - rafiq: {ar: "مبروك يا عم صالح. ما تنساش الماء والقفازات.", latin: "Mabrouk ya 3am Salah. Ma tensech el ma w el gants."}
+- id: offer_decline
+  status: draft
+  turns:
+    - worker: {ar: "لا اليوم تاعب شوية.", latin: "Le lyoum ta3eb chwaya."}
+    - rafiq_tool: decline_mission
+    - rafiq: {ar: "ما فما حتى مشكل، ارتاح. نعيطلك غدوة إن شاء الله.", latin: "Ma fama 7atta mochkel, erta7. N3ayetlek ghodwa inchallah."}
+- id: explain_price
+  status: draft
+  turns:
+    - worker: {ar: "علاش هالسوم؟", latin: "3lech hal soum?"}
+    - rafiq_tool: get_price_breakdown
+    - rafiq: {ar: "الحاجة بالكيلو، وزيادة على الدروج في المدينة وعلى كل دار زايدة.", latin: "El 7aja bel kilo, w zyeda 3al drouj fil medina w 3la kol dar zeyda."}
+- id: contest_price
+  status: draft
+  turns:
+    - worker: {ar: "موش موافق، الميزان كان أكثر.", latin: "Mouch mwafe9, el mizen kan akther."}
+    - rafiq_tool: contest_price
+    - rafiq: {ar: "فهمتك. بعثت الطلب لجماعة الكوبيراتيف، واحد منهم باش يثبت ويكلمك.", latin: "Fhemtek. Ba3th et-talab l-jma3a el coopérative, we7ed menhom bech ythabbet w ykalmek."}
+- id: unwell_mid_call
+  status: draft
+  turns:
+    - worker: {ar: "ما نحسّش روحي لاباس، راسي يدور.", latin: "Ma nhessech rou7i labes, rasi ydour."}
+    - rafiq: {ar: "اسمحلي نوقفو كل شي. تنجم توقف وإلا باش تطيح؟", latin: "Asma7li nwa9fou kol chay. Tnajjem to9ef walla bech tti7?"}
+    - worker: {ar: "نجم نوقف، أما تاعب برشة.", latin: "Najjem no9ef, ama ta3eb barcha."}
+    - rafiq_tool: find_shade
+    - rafiq_tool: report_unwell
+    - rafiq: {ar: "أقرب ظل هو بلاصة باب سويقة، دقيقة على ساقيك. اقعد واشرب الماء بشوية، وراني نعلم في جماعتك.", latin: "A9reb dhel howa blaset Bab Souika, d9i9a 3la sa9ik. O93ed w echreb el ma bchwaya, w rani n3allem fi jma3tek."}
+- id: unwell_severe
+  status: draft
+  turns:
+    - worker: {ar: "صدري يوجع فيّ وباش نطيح.", latin: "Sadri youja3 fiya w bech nti7."}
+    - rafiq_tool: report_unwell
+    - rafiq: {ar: "عيّط توا على مية وتسعين. وراني علمت في جماعتك.", latin: "3ayet tawa 3la mya w tes3in. W rani 3allemt fi jma3tek."}
+- id: heat_extreme_no_missions
+  status: draft
+  turns:
+    - rafiq_tool: get_heat_status
+    - rafiq: {ar: "اليوم السخانة برشة، الميسيونات الكل موقوفة. ارتاح في الظل، وما فما حتى عقوبة.", latin: "Lyoum es-skhana barcha, el missions el kol maw9oufa. Erta7 fi dhel, w ma fama 7atta 3o9oba."}
+- id: french_speaker_registration
+  status: draft
+  turns:
+    - worker: {fr: "Bonjour, je préfère parler français."}
+    - rafiq: {fr: "Bonjour Moussa, pas de problème. Comment allez-vous aujourd'hui ?"}
+- id: english_speaker
+  status: todo
+  turns: []
+- id: silent_caller
+  status: todo
+  turns: []
