@@ -1,0 +1,22 @@
+# Virtual environment & caches
+.venv/
+__pycache__/
+*.py[cod]
+.ultralytics/
+
+# Raw / generated image datasets (too large for Git; regenerate via prepare_dataset_v2.py)
+raw_data/
+datasets/**/images/
+datasets/**/labels/
+*.cache
+*.zip
+
+# Avoid duplicate weights in runs/ (canonical models live in models/)
+runs/**/weights/
+yolo11s.pt
+
+# Local test outputs
+resultat.jpg
+predictions_sample/batch_test/
+predictions_sample/onnx_demo_can.jpg
+samples/

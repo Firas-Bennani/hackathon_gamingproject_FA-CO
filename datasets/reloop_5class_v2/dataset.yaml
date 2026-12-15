@@ -1,0 +1,11 @@
+path: C:\Users\Admin\Desktop\Gaming_Hack\reloop_yolo\datasets\reloop_5class_v2
+train: images/train
+val: images/val
+test: images/test
+nc: 5
+names:
+- pet_plastic
+- can
+- glass
+- cardboard
+- organic
