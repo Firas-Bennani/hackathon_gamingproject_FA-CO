@@ -27,9 +27,9 @@ import yaml
 HERE = Path(__file__).resolve().parent
 RAFIQ = HERE.parent
 sys.path.insert(0, str(RAFIQ))
-from brain import _load_dotenv  # noqa: E402  (loads .env)
+from envload import load_env, require_keys  # noqa: E402  (python-dotenv, repo-root .env)
 
-_load_dotenv()
+load_env()
 UTT = HERE / "utterances"
 REPORTS = HERE / "reports"
 GROQ_URL = "https://api.groq.com/openai/v1/audio/transcriptions"
@@ -132,6 +132,8 @@ def main() -> int:
         ok = sum(keyword_intent(it["expected_transcript"]) == it.get("intent") for it in items)
         print(f"dry run: keyword intent on reference transcripts = {ok}/{len(items)}")
         return 0 if not missing and not bad_intent else 1
+    require_keys(["GROQ_API_KEY"] + (["ANTHROPIC_API_KEY"] if a.llm_intent else []), "the STT eval",
+                 hint="  (no key needed for: run_eval.py --dry-run)")
     hint = "" if a.no_hint else (RAFIQ / "prompts" / "stt_hint.txt").read_text(encoding="utf-8").strip()
     client = None
     if a.llm_intent:

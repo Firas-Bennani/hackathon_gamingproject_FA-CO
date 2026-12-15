@@ -39,6 +39,8 @@ Azure is not available, so Rafiq now speaks with **edge-tts** (`TTS_PROVIDER=edg
 
 **For the teammate who records:** read the `latin` line from `fixed_lines.yaml` (fix the Darija first if it sounds wrong, then update the yaml). Record in a quiet room, phone 20 cm away, one file per id, named `<id>.m4a`. Recordings are committed to git; the raw files and the cache are not.
 
+**`.env` loading fixed (decision #42):** `text_cli.py` / `bot.py` failed with "Could not resolve authentication method". Every entry point now loads `<repo>/.env` with python-dotenv at startup, from any folder. An **empty** `ANTHROPIC_API_KEY` set in the terminal or IDE no longer hides the `.env` value. A missing key gives a clear message (key name and file, never the value) and exit code 2. Pipecat's own `.env` loading (`override=True` on import) no longer bypasses the check. Tests: `rafiq/tests/test_envload.py`.
+
 **Contract:** the game API is unchanged. On the voice runner (port 7860), `POST /calls/start` now also reads `level` (to pick heat_dangerous or heat_extreme), and `GET /calls/captions` was added.
 
 ---

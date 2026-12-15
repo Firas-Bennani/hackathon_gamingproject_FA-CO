@@ -40,10 +40,28 @@ from loguru import logger
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from brain import TOOLS, RafiqConfig, ToolExecutor, _load_dotenv, context_block, load_system_prompt  # noqa: E402
-import voice_lines as vl  # noqa: E402
+from envload import load_env, missing_keys_message, preserve_env  # noqa: E402
+from envload import missing_keys as _missing  # noqa: E402
 
-_load_dotenv()
+load_env()  # repo-root .env (python-dotenv) before any service reads os.environ
+
+
+def tts_provider() -> str:
+    return (os.environ.get("TTS_PROVIDER") or "edge").strip().lower()
+
+
+def missing_keys() -> list[str]:
+    keys = ["ANTHROPIC_API_KEY", "GROQ_API_KEY"] + (["AZURE_SPEECH_KEY"] if tts_provider() == "azure" else [])
+    return _missing(keys)
+
+
+if __name__ == "__main__" and missing_keys():  # checked BEFORE importing Pipecat (its runner loads .env itself)
+    print("ERROR: " + missing_keys_message(missing_keys(), f"Rafiq voice (TTS_PROVIDER={tts_provider()})") +
+          "\n  Meanwhile use the text mode: .venv/Scripts/python rafiq/text_cli.py --worker w-am-salah",
+          file=sys.stderr)
+    sys.exit(2)
+from brain import TOOLS, RafiqConfig, ToolExecutor, context_block, load_system_prompt  # noqa: E402
+import voice_lines as vl  # noqa: E402
 
 from fastapi import Header, HTTPException  # noqa: E402  (installed with pipecat-ai[runner])
 from pipecat.adapters.llm.schemas.function_schema import FunctionSchema  # noqa: E402
@@ -59,7 +77,8 @@ from pipecat.processors.aggregators.llm_context import LLMContext  # noqa: E402
 from pipecat.processors.aggregators.llm_response_universal import (LLMContextAggregatorPair,  # noqa: E402
                                                                    LLMUserAggregatorParams)
 from pipecat.processors.frame_processor import FrameDirection, FrameProcessor  # noqa: E402
-from pipecat.runner.run import app as runner_app  # noqa: E402
+with preserve_env():  # pipecat.runner.run does load_dotenv(override=True) on import; keep envload's rules
+    from pipecat.runner.run import app as runner_app  # noqa: E402
 from pipecat.runner.types import RunnerArguments, SmallWebRTCRunnerArguments  # noqa: E402
 from pipecat.services.anthropic.llm import AnthropicLLMService  # noqa: E402
 from pipecat.services.groq.stt import GroqSTTService  # noqa: E402
@@ -76,15 +95,6 @@ DTMF_MEANING = {  # keypad fallback (spec §1.1 "every worker action also possib
 DTMF_LANGUAGE = {"1": "darija", "2": "fr", "3": "en"}  # spec §11.3 language menu (line dtmf_language_menu)
 LANGUAGE_NAME = {"darija": "Tunisian Darija", "fr": "French", "en": "English"}
 PENDING_CALLS: dict[str, dict[str, Any]] = {}  # filled by POST /calls/start, consumed by the next browser session
-
-
-def tts_provider() -> str:
-    return (os.environ.get("TTS_PROVIDER") or "edge").strip().lower()
-
-
-def missing_keys() -> list[str]:
-    keys = ["ANTHROPIC_API_KEY", "GROQ_API_KEY"] + (["AZURE_SPEECH_KEY"] if tts_provider() == "azure" else [])
-    return [k for k in keys if not os.environ.get(k)]
 
 
 def say_line(line_id: str, language: str = "darija") -> Frame:
@@ -298,11 +308,6 @@ if __name__ == "__main__":
             _s.reconfigure(encoding="utf-8")
         except Exception:  # noqa: BLE001
             pass
-    miss = missing_keys()
-    if miss:
-        print(f"Missing in .env: {', '.join(miss)}.\nVoice mode needs them (TEAM). Meanwhile use the text mode:\n"
-              f"  .venv/Scripts/python rafiq/text_cli.py --worker w-am-salah")
-        sys.exit(2)
-    from pipecat.runner.run import main
+    from pipecat.runner.run import main  # already imported above (env preserved): no second .env load
 
     main()

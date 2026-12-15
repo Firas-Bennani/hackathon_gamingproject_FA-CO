@@ -25,19 +25,14 @@ ORDER = ["wf_tool_profile", "wf_tool_availability", "wf_tool_heat", "wf_tool_mis
 AGENTS = ["wf_agent_heat_guardian", "wf_agent_heat_guardian_override", "wf_agent_wellbeing"]
 
 
-def dotenv() -> dict[str, str]:
-    env = {}
-    p = ROOT / ".env"
-    if p.exists():
-        for line in p.read_text(encoding="utf-8").splitlines():
-            if "=" in line and not line.lstrip().startswith("#"):
-                k, v = line.split("=", 1)
-                env[k.strip()] = v.split("#", 1)[0].strip()
-    return env
+sys.path.insert(0, str(ROOT / "rafiq"))
+from envload import load_env  # noqa: E402
+
+load_env()
 
 
 def main() -> int:
-    env = {**dotenv(), **os.environ}
+    env = os.environ
     ap = argparse.ArgumentParser()
     ap.add_argument("--n8n", default=env.get("N8N_BASE_URL") or "http://localhost:5678")
     ap.add_argument("--backend", default=env.get("BACKEND_URL") or "http://localhost:8000/api/v1")

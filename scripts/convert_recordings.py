@@ -20,6 +20,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "rafiq"))
 import voice_lines as vl  # noqa: E402
+from envload import load_env  # noqa: E402
+
+load_env()  # repo-root .env (python-dotenv)
 
 EXTS = {".m4a", ".mp3", ".ogg", ".opus", ".wav", ".aac", ".webm", ".flac", ".mp4", ".3gp", ".amr"}
 

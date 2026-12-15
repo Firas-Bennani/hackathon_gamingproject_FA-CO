@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "rafiq"))
 import voice_lines as vl  # noqa: E402
-from brain import _load_dotenv  # noqa: E402
+from envload import load_env  # noqa: E402
 
 AR_VOICES = ("ar-TN-HediNeural", "ar-TN-ReemNeural")
 
@@ -60,7 +60,7 @@ def print_status(languages: list[str]) -> None:
 
 
 def main() -> int:
-    _load_dotenv()
+    load_env()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--status", action="store_true", help="print the table only (no network)")
     ap.add_argument("--both-ar-voices", action="store_true", help="also cache the other ar-TN voice")

@@ -3,3 +3,4 @@ pipecat-ai[webrtc,silero,groq,anthropic,azure,runner]==1.18.0   # webrtc brings 
 httpx
 pyyaml
 edge-tts==7.4.2
+python-dotenv

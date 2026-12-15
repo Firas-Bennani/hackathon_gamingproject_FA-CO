@@ -12,6 +12,7 @@ import asyncio
 import json
 import logging
 import os
+import sys
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -25,17 +26,10 @@ HERE = Path(__file__).resolve().parent
 PROMPTS = HERE / "prompts"
 
 
-def _load_dotenv() -> None:
-    p = HERE.parent / ".env"
-    if not p.exists():
-        return
-    for line in p.read_text(encoding="utf-8").splitlines():
-        if "=" in line and not line.lstrip().startswith("#"):
-            k, v = line.split("=", 1)
-            os.environ.setdefault(k.strip(), v.split("#", 1)[0].strip())
+sys.path.insert(0, str(HERE))
+from envload import load_env, require_keys  # noqa: E402  (python-dotenv, repo-root .env)
 
-
-_load_dotenv()
+load_env()
 
 
 @dataclass
@@ -243,6 +237,8 @@ class RafiqBrain:
         if client is None:
             import anthropic  # imported lazily so tests run without the SDK/API key
 
+            # Clear MissingKeyError instead of the SDK's "Could not resolve authentication method".
+            require_keys(["ANTHROPIC_API_KEY"], "Rafiq (Claude)", exit_on_missing=False)
             client = anthropic.AsyncAnthropic()
         self.client = client
         self.executor = executor or ToolExecutor(self.cfg)

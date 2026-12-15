@@ -12,6 +12,11 @@ import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+import sys as _sys  # noqa: E402
+_sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "rafiq"))
+from envload import load_env  # noqa: E402
+
+load_env()  # repo-root .env (python-dotenv), whatever the current directory
 WF_DIR = ROOT / "n8n" / "workflows"
 PAYLOAD_DIR = ROOT / "n8n" / "test_payloads"
 NS = uuid.UUID("6f1c7a52-6f0e-4bb4-9d7e-2f1f3c0a0e11")

@@ -8,6 +8,11 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+import sys as _sys  # noqa: E402
+_sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "rafiq"))
+from envload import load_env  # noqa: E402
+
+load_env()  # repo-root .env (python-dotenv), whatever the current directory
 FX = json.loads((ROOT / "backend/app/mock/fixtures.json").read_text(encoding="utf-8"))
 OUT = ROOT / "docs/API_CONTRACT.md"
 B = "http://localhost:8000/api/v1"

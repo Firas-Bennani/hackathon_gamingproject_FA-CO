@@ -29,6 +29,7 @@ docker compose up -d                                             # postgres + ba
 - Every price, payment, fund entry, override, contest decision → `audit_log`.
 - External services (n8n, Open-Meteo, Groq, Azure, Anthropic) must fail gracefully.
 - The LLM never invents prices/missions/places/heat: tools only.
+- Entry points load `.env` via `rafiq/envload.py` (`load_env()`, `require_keys()`); never print key values.
 - Commit small, run tests first. No pushes.
 
 ## Current milestone

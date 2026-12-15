@@ -10,6 +10,7 @@ import tempfile
 from pathlib import Path
 
 import httpx
+import pytest
 
 RAFIQ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAFIQ))
@@ -170,6 +171,7 @@ def test_brain_tool_error_flagged():
 
 def test_fallback_against_real_backend_app():
     """Direct-backend fallback hits the real FastAPI app (ASGI, in-process) and gets the small JSON."""
+    pytest.importorskip("sqlalchemy", reason="needs the backend deps (.venv), not the voice venv")
     os.environ.setdefault("DATABASE_URL", f"sqlite:///{(Path(tempfile.mkdtemp()) / 'r.db').as_posix()}")
     os.environ.setdefault("N8N_BASE_URL", "")
     sys.path.insert(0, str(RAFIQ.parent / "backend"))

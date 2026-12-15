@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "rafiq"))
 import voice_lines as vl  # noqa: E402
-from brain import _load_dotenv  # noqa: E402
+from envload import load_env  # noqa: E402
 
 
 def play_wav(path: Path) -> None:
@@ -44,7 +44,7 @@ async def resolve(line_id: str, language: str, force_tts: bool, voice: str | Non
 
 
 def main() -> int:
-    _load_dotenv()
+    load_env()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("line_id", nargs="?")
     ap.add_argument("--lang", default="darija", choices=["darija", "fr"])
