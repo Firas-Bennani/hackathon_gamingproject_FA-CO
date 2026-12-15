@@ -75,6 +75,7 @@ with TestClient(app) as c:
     rec("GET /admin/contests", c.get(f"{API}/admin/contests"))
     ctt = c.get(f"{API}/admin/contests").json()[0]["contest_id"]
     rec("POST /admin/contests/{contest_id}", c.post(f"{API}/admin/contests/{ctt}", json={"decision": "rejected", "note": "Scale checked"}))
+    rec("GET /workers/{worker_id}/missions", c.get(f"{API}/workers/w-am-salah/missions"))
     rec("POST /missions/{mission_id}/accept", c.post(f"{API}/missions/{mid}/accept", json={"worker_id": "w-am-salah"}))
     rec("POST /missions/{mission_id}/start", c.post(f"{API}/missions/{mid}/start", json={}))
     rec("POST /missions/{mission_id}/weigh", c.post(f"{API}/missions/{mid}/weigh", json={"material": "pet", "kg": 8.4, "weighed_by": "partner"}))

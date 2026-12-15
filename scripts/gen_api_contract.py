@@ -46,6 +46,8 @@ SECTIONS: list[tuple[str, list[tuple]]] = [
         ("GET /workers/{worker_id}", "Rafiq", "Worker profile.", "/workers/w-am-salah", None, ""),
         ("GET /workers/{worker_id}/missions/available", "Rafiq", "Missions the worker can accept now. Empty when heat is `extreme`; "
          "in `dangerous`, nothing scheduled 12:00–16:00.", "/workers/w-am-salah/missions/available", None, ""),
+        ("GET /workers/{worker_id}/missions", "collector page", "Added: the worker's current missions "
+         "(offered/accepted/in_progress/paused); `?include_completed=true` for all.", "/workers/w-am-salah/missions", None, ""),
         ("GET /missions/{mission_id}", "all", "Mission details. `window` is local Tunis time.", "/missions/MISSION_ID", None, ""),
         ("POST /missions/{mission_id}/accept", "Rafiq", "409 `heat_extreme_missions_paused` during extreme heat.",
          "/missions/MISSION_ID/accept", {"worker_id": "w-am-salah"}, ""),

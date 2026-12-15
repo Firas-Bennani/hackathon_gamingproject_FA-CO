@@ -12,3 +12,4 @@ rafiq/audio/recorded/*.wav
 !rafiq/audio/recorded/.gitkeep
 node_modules/
 .DS_Store
+.venv-voice/

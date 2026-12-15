@@ -75,6 +75,17 @@ def missions_available(worker_id: str, db: Session = Depends(get_db), conf: dict
     return available_missions(db, _worker(db, worker_id), conf)
 
 
+@router.get("/workers/{worker_id}/missions", summary="Worker's current missions (accepted / in progress / paused / offered)")
+def worker_missions(worker_id: str, include_completed: bool = False, db: Session = Depends(get_db),
+                    conf: dict = Depends(cfg)):
+    w = _worker(db, worker_id)
+    q = select(Mission).where(Mission.worker_id == w.id)
+    if not include_completed:
+        q = q.where(Mission.status.in_(["offered", "accepted", "in_progress", "paused"]))
+    return {"worker_id": w.id, "missions": [mission_public(db, m, conf)
+                                            for m in db.scalars(q.order_by(Mission.scheduled_start, Mission.id))]}
+
+
 @router.post("/workers/{worker_id}/availability", summary="Set availability today + area")
 def set_availability(worker_id: str, body: AvailabilityIn, db: Session = Depends(get_db), conf: dict = Depends(cfg)):
     w = _worker(db, worker_id)

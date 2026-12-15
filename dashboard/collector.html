@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReLoop — Collecteur / Micro-point</title>
+<style>
+  :root { --bg:#f6f7f4; --card:#fff; --ink:#1d2a22; --muted:#5f6b63; --line:#dfe4dd; --ok:#1f7a4d; --bad:#b00020; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:18px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif; background:var(--bg); color:var(--ink); }
+  header { padding:14px 16px; background:var(--ok); color:#fff; }
+  header h1 { margin:0; font-size:20px; }
+  main { max-width:560px; margin:0 auto; padding:12px 12px 60px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin:12px 0; }
+  .ar { direction:rtl; font-family:"Noto Sans Arabic", "Segoe UI", sans-serif; display:block; color:var(--muted); font-size:16px; }
+  h2 { margin:0 0 10px; font-size:18px; }
+  label { display:block; font-weight:600; margin:10px 0 4px; }
+  select, input, textarea { width:100%; font:inherit; padding:12px; border:1px solid var(--line); border-radius:10px; background:#fff; }
+  textarea { min-height:70px; font-family:ui-monospace, monospace; font-size:13px; }
+  button { width:100%; font:inherit; font-weight:700; padding:16px; margin-top:10px; border:0; border-radius:12px; cursor:pointer;
+           background:var(--ok); color:#fff; min-height:58px; }
+  button.secondary { background:#e8efe9; color:var(--ink); }
+  button:disabled { opacity:.5; }
+  .mats { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:6px; }
+  .mats button { margin:0; padding:12px 4px; min-height:64px; background:#e8efe9; color:var(--ink); font-size:16px; }
+  .mats button.on { background:var(--ok); color:#fff; }
+  .row { display:flex; gap:8px; } .row > * { flex:1; }
+  .msg { padding:12px; border-radius:10px; margin-top:10px; font-size:16px; }
+  .msg.ok { background:#e3f4ea; color:#114d2f; } .msg.bad { background:#fde8eb; color:var(--bad); }
+  table { width:100%; border-collapse:collapse; font-size:15px; margin-top:6px; }
+  td { padding:6px 4px; border-bottom:1px solid var(--line); } td.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .big { font-size:28px; font-weight:800; }
+  .muted { color:var(--muted); font-size:14px; }
+  button .ar { color:inherit; opacity:.85; }
+  video { width:100%; border-radius:10px; margin-top:8px; background:#000; }
+  .toggle { display:flex; gap:8px; } .toggle button { margin-top:4px; }
+</style>
+</head>
+<body>
+<header><h1>ReLoop — Collecteur <span class="ar" style="color:#d9f0e2;display:inline">· البرباشة</span></h1></header>
+<main>
+  <section class="card">
+    <label for="worker">Qui êtes-vous ? <span class="ar">شكون إنت؟</span></label>
+    <select id="worker"></select>
+  </section>
+
+  <section class="card">
+    <h2>1. Valider un sac (QR) <span class="ar">ثبّت الساك (QR)</span></h2>
+    <button id="scan" class="secondary">📷 Scanner le QR <span class="ar">سكاني الكود</span></button>
+    <video id="video" playsinline hidden></video>
+    <label for="token">ou coller le code <span class="ar">ولا حط الكود</span></label>
+    <textarea id="token" placeholder="eyJ0Ijoi..."></textarea>
+    <button id="validate">Valider <span class="ar">ثبّت</span></button>
+    <div id="bag"></div>
+  </section>
+
+  <section class="card">
+    <h2>2. Peser la mission <span class="ar">اوزن الميسيون</span></h2>
+    <label for="mission">Mission</label>
+    <select id="mission"></select>
+    <div class="row">
+      <button id="accept" class="secondary">Accepter <span class="ar">نقبل</span></button>
+      <button id="start" class="secondary">Démarrer <span class="ar">نبدا</span></button>
+    </div>
+    <label>Matière <span class="ar">شنوة الحاجة</span></label>
+    <div class="mats" id="mats"></div>
+    <label for="kg">Poids (kg) <span class="ar">الميزان (كيلو)</span></label>
+    <input id="kg" type="number" inputmode="decimal" min="0.1" max="50" step="0.1" placeholder="8.4">
+    <button id="weigh">Ajouter la pesée <span class="ar">زيد الميزان</span></button>
+    <div id="weighings" class="muted"></div>
+    <button id="complete">Terminer et payer <span class="ar">كمّل وخلّص</span></button>
+    <div id="result"></div>
+  </section>
+  <p class="muted" id="status"></p>
+</main>
+<script>
+const params = new URLSearchParams(location.search);
+const API = params.get("api") || (location.protocol.startsWith("http") && location.port === "8000"
+  ? `${location.origin}/api/v1` : "http://localhost:8000/api/v1");
+const MATS = [["pet","PET","بوتيلات"],["can","Canettes","كانيتات"],["cardboard","Carton","كرطون"],["glass","Verre","بلّار"],["organic","Organique","ماكلة"]];
+const KEYS = { base_material:"Matière / الحاجة", distance:"Distance / الطريق", medina_stairs:"Médina, escaliers / الدروج",
+  extra_stops:"Arrêts en plus / ديار زايدة", quality_bonus:"Bonus qualité / بونيس الفرز", heat_bonus:"Bonus chaleur / بونيس السخانة",
+  minimum_guarantee:"Garantie minimum / الضمان" };
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+let material = "pet", currentBag = null, log = [];
+
+async function call(method, path, body) {
+  const r = await fetch(API + path, { method, headers: { "Content-Type":"application/json" }, body: body ? JSON.stringify(body) : undefined });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error((data.detail && (data.detail.error || data.detail.message)) || `HTTP ${r.status}`);
+  return data;
+}
+const msg = (el, text, ok=true) => { el.innerHTML = `<div class="msg ${ok ? "ok" : "bad"}">${text}</div>`; };
+const ERR = { qr_expired:"QR expiré (60 s) — demandez un nouveau code / الكود فات وقتو", qr_bad_signature:"QR invalide / كود موش صحيح",
+  qr_bad_format:"QR invalide / كود موش صحيح", already_collected:"Sac déjà collecté / الساك تلم قبل",
+  kg_rejected:"Poids refusé (max 50 kg) / الميزان برشة", no_weighings:"Pesez d'abord / اوزن قبل",
+  heat_extreme_missions_paused:"Chaleur extrême : missions en pause / السخانة برشة، الخدمة موقوفة" };
+const human = e => ERR[e.message] || e.message;
+
+$("mats").innerHTML = MATS.map(([k,fr,ar]) => `<button data-m="${k}" class="${k===material?"on":""}">${fr}<span class="ar">${ar}</span></button>`).join("");
+$("mats").onclick = ev => { const b = ev.target.closest("button"); if (!b) return; material = b.dataset.m;
+  [...$("mats").children].forEach(x => x.classList.toggle("on", x === b)); };
+
+async function loadWorkers() {
+  const ws = await call("GET", "/workers");
+  $("worker").innerHTML = ws.filter(w => w.role !== "rider").map(w => `<option value="${esc(w.worker_id)}">${esc(w.display_name)} — ${esc(w.role)}</option>`).join("");
+  if (params.get("worker")) $("worker").value = params.get("worker");
+  loadMissions();
+}
+async function loadMissions() {
+  const r = await call("GET", `/workers/${$("worker").value}/missions`);
+  $("mission").innerHTML = r.missions.length ? r.missions.map(m => `<option value="${esc(m.mission_id)}">${esc(m.window || "")} · ${m.homes} sacs · ${esc(m.status)} · ${m.total_tnd ?? "?"} TND</option>`).join("")
+    : `<option value="">Aucune mission / ما فما حتى ميسيون</option>`;
+  log = []; $("weighings").textContent = "";
+}
+$("worker").onchange = loadMissions;
+
+$("validate").onclick = async () => {
+  try {
+    const r = await call("POST", "/qr/validate", { token: $("token").value.trim(), scanner_worker_id: $("worker").value });
+    if (r.subject_type !== "bag") return msg($("bag"), `Carte collecteur : ${esc(r.worker.display_name)}`);
+    currentBag = r.bag;
+    const items = Object.entries(r.bag.items).map(([k,n]) => `<tr><td>${esc((MATS.find(m=>m[0]===k)||[k,k])[1])}</td><td class="num">${n}</td></tr>`).join("");
+    $("bag").innerHTML = `<div class="msg ok">QR valide ✔ <span class="ar">الكود صحيح</span></div><table>${items}</table>
+      <label>Tri propre ? <span class="ar">الفرز نظيف؟</span></label>
+      <div class="toggle"><button id="q-yes">Oui ✔ <span class="ar">إيه</span></button><button id="q-no" class="secondary">Non ✘ <span class="ar">لا</span></button></div>`;
+    $("q-yes").onclick = () => confirmBag(true); $("q-no").onclick = () => confirmBag(false);
+  } catch (e) { msg($("bag"), esc(human(e)), false); }
+};
+async function confirmBag(quality) {
+  try {
+    const r = await call("POST", `/bags/${currentBag.bag_id}/confirm`, { worker_id: $("worker").value, quality_ok: quality });
+    msg($("bag"), `Sac confirmé ✔ +${r.points_credited} points pour le citoyen · rue à ${r.progress_pct}%<span class="ar">الساك تثبت، شكرا!</span>`);
+    $("token").value = "";
+  } catch (e) { msg($("bag"), esc(human(e)), false); }
+}
+
+$("scan").onclick = async () => {
+  if (!("BarcodeDetector" in window)) { msg($("bag"), "Scanner non supporté par ce navigateur : collez le code. / حط الكود بيدك", false); return; }
+  const v = $("video");
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+    v.srcObject = stream; v.hidden = false; await v.play();
+    const det = new BarcodeDetector({ formats: ["qr_code"] });
+    const tick = async () => {
+      const codes = await det.detect(v).catch(() => []);
+      if (codes.length) { $("token").value = codes[0].rawValue; stream.getTracks().forEach(t => t.stop()); v.hidden = true; $("validate").click(); }
+      else if (!v.hidden) requestAnimationFrame(tick);
+    };
+    tick();
+  } catch (e) { msg($("bag"), "Caméra indisponible : collez le code.", false); }
+};
+
+const mid = () => $("mission").value;
+$("accept").onclick = async () => { try { await call("POST", `/missions/${mid()}/accept`, { worker_id: $("worker").value }); msg($("result"), "Mission acceptée ✔ Ma tensech el ma w el gants."); loadMissions(); } catch (e) { msg($("result"), esc(human(e)), false); } };
+$("start").onclick = async () => { try { await call("POST", `/missions/${mid()}/start`, {}); msg($("result"), "Mission démarrée ✔"); loadMissions(); } catch (e) { msg($("result"), esc(human(e)), false); } };
+$("weigh").onclick = async () => {
+  const kg = parseFloat($("kg").value);
+  if (!(kg > 0)) return msg($("result"), "Entrez un poids / حط الميزان", false);
+  try {
+    await call("POST", `/missions/${mid()}/weigh`, { material, kg, weighed_by: $("worker").selectedOptions[0]?.text.includes("micropoint") ? "partner" : "worker" });
+    log.push(`${material} ${kg} kg`); $("weighings").textContent = "Pesées : " + log.join(" · "); $("kg").value = ""; $("result").innerHTML = "";
+  } catch (e) { msg($("result"), esc(human(e)), false); }
+};
+$("complete").onclick = async () => {
+  try {
+    const r = await call("POST", `/missions/${mid()}/complete`);
+    const q = r.quote;
+    const lines = q.lines.map(l => `<tr><td>${esc(KEYS[l.explanation_key] || l.explanation_key)}</td><td class="num">${l.amount.toFixed(3)}</td></tr>`).join("");
+    $("result").innerHTML = `<div class="msg ok">Payé ✔ <span class="ar">تخلّصت</span><div class="big">${q.worker_share.toFixed(3)} TND</div>
+      <span class="muted">pour vous (80 %) · total mission ${q.total.toFixed(3)} TND</span></div>
+      <table>${lines}<tr><td><b>Total</b></td><td class="num"><b>${q.total.toFixed(3)}</b></td></tr>
+      <tr><td>Vous / إنت (80%)</td><td class="num">${q.worker_share.toFixed(3)}</td></tr>
+      <tr><td>Fonds social / الصندوق الاجتماعي (5%)</td><td class="num">${q.social.toFixed(3)}</td></tr>
+      <tr><td>Fonds équipement / صندوق المعدات (3%)</td><td class="num">${q.equipment.toFixed(3)}</td></tr>
+      <tr><td>Plateforme (12%)</td><td class="num">${q.platform.toFixed(3)}</td></tr></table>
+      ${q.floor_applied ? `<p class="muted">Garantie minimum appliquée / الضمان تطبّق</p>` : ""}`;
+    loadMissions();
+  } catch (e) { msg($("result"), esc(human(e)), false); }
+};
+
+loadWorkers().catch(e => { $("status").innerHTML = `<span style="color:var(--bad)">Backend injoignable (${esc(API)})</span>`; });
+</script>
+</body>
+</html>
