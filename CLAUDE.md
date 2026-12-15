@@ -32,4 +32,7 @@ docker compose up -d                                             # postgres + ba
 - Commit small, run tests first. No pushes.
 
 ## Current milestone
-Overnight build M0–M3 (+ dashboard, n8n drafts, Pipecat skeleton). See MORNING_REPORT.md.
+Overnight build done (M0–M2 tested, M3 text mode tested with a fake LLM, voice skeleton, n8n drafts, dashboard).
+Next: keys in .env, docker compose, n8n import/verify, Darija review, recordings, voice tests — see MORNING_REPORT.md.
+Voice venv: `.venv-voice` (pipecat-ai 1.18.0, `rafiq/requirements-voice.txt`); run `.venv-voice/Scripts/python rafiq/bot.py`.
+Regenerate after API changes: `scripts/gen_fixtures.py` then `scripts/gen_api_contract.py`.

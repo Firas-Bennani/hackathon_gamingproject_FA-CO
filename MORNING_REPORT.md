@@ -1,0 +1,127 @@
+# Morning report — overnight build (15 Dec 2026)
+
+All 8 overnight tasks were done. 7 local commits (nothing pushed). **68 tests pass. `scripts/run_demo.py` passes 14/14 against a running server.**
+No paid API was called and no secret is in the repo. Every deviation from the spec is in `docs/DECISIONS.md` (36 entries).
+
+Setup (Windows, from the repo root):
+
+```powershell
+python -m venv .venv; .venv\Scripts\pip install -r backend\requirements.txt -r rafiq\requirements.txt
+copy .env.example .env        # then fill in (see "Tasks that need you")
+```
+
+---
+
+## 1. Done and tested (with the command to check it)
+
+| What | How to check |
+|---|---|
+| **Backend M0–M2**: FastAPI, every endpoint in §8 (+ a few additions), SQLAlchemy models (§7), SQLite fallback with automatic seeding | `.venv\Scripts\python -m uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port 8000`, then open http://localhost:8000/docs |
+| Unit tests: pricing, split 80/5/3/12, floor, millime rounding, points, cap, streak, QR expiry (60 s) and tampering, heat levels, override, pause/move, fraud caps and flags, dispatch (clustering, windows, fair order), flows end to end, WebSocket events, mock mode, Rafiq tools | `.venv\Scripts\python -m pytest backend\tests rafiq\tests -q` → 68 passed |
+| **MOCK_MODE=1**: fixtures for 48 endpoints, recorded from the real API (`scripts/gen_fixtures.py`); POSTs also broadcast sample WS events | `$env:MOCK_MODE="1"` then start uvicorn; responses carry `X-ReLoop-Mock: 1` |
+| **docs/API_CONTRACT.md** for the game team: curl + JSON for every endpoint and every WS event, generated from real responses | `scripts/gen_api_contract.py` regenerates it |
+| Seed + demo steps `morning / scan_live / collect / heat_extreme / unwell / boss_win / reset` | `.venv\Scripts\python backend\app\seed\seed.py` · `.venv\Scripts\python scripts\run_demo.py` (server running) |
+| Events to n8n (§10.4) with `X-ReLoop-Key`; no-op when `N8N_BASE_URL` is empty; every attempt is visible | `GET /api/v1/admin/n8n-events` |
+| Audit log, SMS stub, fraud flags for human review | `GET /api/v1/admin/audit`, `/admin/sms-outbox`, `/admin/fraud-flags` |
+| **Rafiq text mode** (`brain.py`): streaming Messages API, tool loop, n8n with a 2 s timeout → holding sentence → retry → direct backend. Tested with a fake LLM, both on mocked HTTP and on the real backend app | `.venv\Scripts\python rafiq\text_cli.py --worker w-am-salah --fake` (no API call; the prices shown come from real tools) |
+| **Dashboard + collector page**, checked in headless Chrome against the live API | http://localhost:8000/dashboard/index.html · http://localhost:8000/dashboard/collector.html?worker=w-am-salah |
+| `bot.py` (Pipecat 1.18.0): the pipeline builds with no deprecated API. The runner starts, `POST /calls/start` works (401 without the key) and the prebuilt WebRTC page loads | `.venv-voice\Scripts\python rafiq\bot.py` (needs keys; see below) |
+| `rafiq/eval/run_eval.py`: WER (Arabic-normalised), intent accuracy, latency, dry-run mode | `.venv\Scripts\python rafiq\eval\run_eval.py --manifest rafiq\eval\utterances\manifest.example.yaml --dry-run` |
+
+## 2. Done but untested
+
+- **docker-compose** (postgres + backend + n8n): written, never run, because Docker Desktop was not running. **The backend has never run on PostgreSQL**; only SQLite was tested. `psycopg` is installed, and the code avoids SQLite-only features.
+- **n8n workflows** (11 tool workflows plus drafts of `wf_agent_heat_guardian` and `wf_agent_wellbeing`). The JSON was generated without an n8n instance and is marked *TO VERIFY IN EDITOR*. I checked only that the connections are consistent. `scripts/check_n8n.py` was run without n8n, so every call failed, as expected.
+- **Real Claude call** in `brain.py`: the code follows the documented SDK pattern, but no request went out tonight (no key, and your instructions).
+- **Open-Meteo**: implemented behind `HEAT_LIVE=1` (cached 30 min, 3 s timeout, offline fallback), but never called live.
+- **Voice**: no live audio test (no keys or microphone). Groq, Azure TTS, VAD tuning, barge-in and DTMF from a real phone are all untested.
+- **`POST /vision/classify`**: returns `503 vision_model_missing` until Chaima's files arrive. The dHash image fingerprint (`image_phash`) works. The generic ONNX path is a guess until it is checked against her preprocessing spec.
+
+## 3. Failed or skipped, and why
+
+- Nothing failed 3 times.
+- **Skipped (out of tonight's scope or needs a human):** `wf_events_router`, `wf_agent_morning_dispatch`, `wf_agent_contest`, `wf_agent_call_summary`, `wf_agent_price_explainer`, `wf_agent_esg_report`, Option B `rafiq/chat`. Backend events with no listener get a 404 from n8n, which is logged and ignored.
+- **Contract change after `API_CONTRACT.md` was first written:** one endpoint was **added**, `GET /workers/{id}/missions` (for the collector page). Nothing was changed or removed. The full list of additions is in DECISIONS #6 and #30.
+- Mission windows are real local times (06:00–09:00 and 16:30–19:00, DEMO). If you run `morning` at 10:00, the mission is offered for 16:30.
+
+## 4. Tasks that need you, in priority order
+
+1. **Send the two messages below** (game team and Chaima): the contract and the mock server are ready.
+2. **`.env`** (copy `.env.example`):
+   - `QR_SECRET`, `N8N_SHARED_SECRET`: any long random strings.
+   - `ANTHROPIC_API_KEY` for Rafiq, and the n8n credential too.
+   - `GROQ_API_KEY` (Whisper), `AZURE_SPEECH_KEY` + `AZURE_SPEECH_REGION` (ar-TN voices).
+   - Optional: `HEAT_LIVE=1` (Open-Meteo, free), `REQUIRE_SERVICE_KEY=1` once n8n works.
+3. **Start Docker Desktop → `docker compose up -d`**: check the backend on Postgres (`/health` shows `"db": "postgresql+psycopg"`) and that the demo passes: `python scripts\run_demo.py`.
+4. **n8n** (http://localhost:5678), following `n8n/README.md`:
+   - Import the 13 workflows and activate them.
+   - Create the Anthropic credential (select it in the two `Claude Haiku` nodes) and SMTP (or replace it with Telegram).
+   - Add `RELOOP_SUPERVISOR_EMAIL`.
+   - Run `.venv\Scripts\python scripts\check_n8n.py --prepare` (target < 300 ms per tool).
+   - Fix the nodes the editor complains about (IF v2, HTTP Request 4.2, Respond to Webhook 1.1, LangChain nodes), then **re-export over the files** and commit.
+5. **Rafiq in text with the real API**: `.venv\Scripts\python rafiq\text_cli.py --worker w-am-salah`. Run the call flow (offer → why this price → accept → "ma nhessech rou7i labes"). Check that every number comes from a tool, and adjust effort or `max_tokens` in `RafiqConfig` if needed.
+6. **Darija review by a native speaker.** Everything marked `TO REVIEW BY NATIVE SPEAKER` / `status: draft`:
+   - `rafiq/prompts/system_rafiq.md` (price-line phrases), `glossary.yaml`, `stt_hint.txt`.
+   - `fewshot_darija.yaml`: write the 30 dialogues (§11.6).
+   - `RECORDED_TEXT` in `rafiq/bot.py`.
+   - The fallback heat messages in `scripts/gen_n8n_workflows.py` (re-run it).
+   - The Arabic labels in `dashboard/collector.html`.
+   - The intent keywords in `rafiq/eval/run_eval.py`.
+7. **Recordings:**
+   - `rafiq/audio/recorded/{greeting,holding,safety,heat_alert,dtmf_menu,goodbye}.wav` (16-bit PCM mono).
+   - 30 eval utterances in `rafiq/eval/utterances/` + `manifest.yaml` (copy the example), then `run_eval.py`.
+8. **Real data:**
+   - `backend/app/seed/partners.json`: pick 3 partners from the n8n list (now `TODO`).
+   - Verify the 15 places in `shade_zones.json` and set `verified: true`.
+   - Real prices and middleman prices, heat thresholds (health expert) and CO2 factors in `config_demo.yaml`.
+   - Phone numbers are fake (`+21600000…`) and must stay fake for the demo.
+9. **Voice tests** (§11.7): `.venv-voice\Scripts\python rafiq\bot.py` → http://localhost:7860.
+   - Try both ar-TN voices, street noise, a cheap microphone and barge-in. Tune `VADParams(stop_secs)`.
+   - Measure end of speech → first audio (< 2 s).
+10. Day 2 agents (section 3 list) + `wf_events_router`.
+
+## 5. Message for Amal and Oussema
+
+> Salut ! The ReLoop API is ready for you to integrate now.
+> **Contract:** `docs/API_CONTRACT.md` in the repo (curl + JSON for every endpoint and every WebSocket event). Interactive docs: `http://<my-laptop-ip>:8000/docs`.
+> **Run it yourselves** (no Docker needed): `python -m venv .venv` → `.venv\Scripts\pip install -r backend\requirements.txt` → `.venv\Scripts\python -m uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port 8000`. It creates and seeds a SQLite DB by itself.
+> **Mock mode** (fixed answers, whatever you send): set `MOCK_MODE=1` before starting.
+> Base URL `http://<ip>:8000/api/v1`. WebSocket `ws://<ip>:8000/api/v1/ws/neighbourhood/bab-souika`.
+> Flow:
+> 1. `POST /citizens`
+> 2. `POST /scans` (with the YOLO material) → Pollueur (`plastikor`, `canetor`, `verrax`, `kartonix`, `organox`)
+> 3. `POST /scans/{id}/sort`
+> 4. `POST /bags` → show `qr_token` as a QR code (valid 60 s; refresh with `POST /qr/issue`)
+> 5. Listen to the socket for `bag_collected`, `street_progress`, `boss_progress`, `worker_hero`, `heat_alert` and `boss_defeated`.
+> To trigger the street events without a worker: `curl -X POST http://<ip>:8000/api/v1/admin/demo/step/collect` (also `heat_extreme`, `boss_win`, `reset`).
+> For `image_phash`, send any stable fingerprint of the photo (e.g. a 64-bit hash as a hex string). The same value twice on the same day counts as a duplicate.
+> Tell me what events or fields you're missing; I'll add without breaking anything.
+
+## 6. Message for Chaima
+
+> Hi Chaima! For the server-side fallback (`POST /api/v1/vision/classify`, spec §8.6), please put these files in `backend/vision_model/` in the repo:
+> 1. **`model.onnx`**: your exported model (say whether it's YOLOv8 detection or classification, and the opset).
+> 2. **`labels.json`**: class index → one of exactly `pet`, `can`, `cardboard`, `glass`, `organic` (e.g. `{"0":"pet","1":"can",...}`).
+> 3. **`preprocess.json`**:
+>    - `input_size` (e.g. 640) and resize mode (letterbox or stretch)
+>    - colour order (RGB/BGR)
+>    - `scale` (255?), `mean`, `std`
+>    - output layout
+>    - NMS thresholds `conf` and `iou`
+> 4. **`predict.py`** with `predict(image: PIL.Image.Image) -> list[dict]`, where each dict is `{"label": "pet", "confidence": 0.93, "bbox": [x1,y1,x2,y2]}`. This is the reference implementation the backend will call as-is, with `onnxruntime` and `numpy` only.
+> 5. A few test images with the expected label, so I can check the server gives the same answer as the phone.
+>
+> The game sends your on-device result to `POST /scans` as `{material, confidence, image_phash}`. The server is only a fallback if on-device inference fails during the demo.
+
+---
+
+### Where things are
+
+- `backend/`: API (`app/`), tests, seed and `config_demo.yaml` (all DEMO values).
+- `n8n/`: workflows, payloads, README.
+- `rafiq/`: brain, text CLI, Pipecat bot, prompts, eval.
+- `dashboard/`: the two pages.
+- `scripts/`: demo runner, fixtures/contract/workflow generators, n8n checker.
+- `docs/`: SPEC, DECISIONS, API_CONTRACT.
+
+Venvs: `.venv` (backend, text mode, tests) and `.venv-voice` (Pipecat only).
