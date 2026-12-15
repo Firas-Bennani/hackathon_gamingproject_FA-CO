@@ -47,14 +47,46 @@ class FakeClient:
     messages.create = the script-guard rewrite call: replaces known Latin words (FAKE_REWRITES), or returns
     `rewrite_reply` when set (e.g. a reply that is still Latin, to test the holding fallback)."""
 
-    def __init__(self, script: list[Any], rewrite_reply: str | None = None):
+    def __init__(self, script: list[Any], rewrite_reply: str | None = None, think: list[Any] | None = None,
+                 route: str | None = None, think_delay_s: float = 0.0):
         self.script = list(script)
         self.requests: list[dict] = []
         self.rewrite_requests: list[dict] = []
+        self.think_requests: list[dict] = []
+        self.router_requests: list[dict] = []
         self.rewrite_reply = rewrite_reply
+        # deliberate path: list of responses; each = dict (the JSON answer), list of blocks (e.g. tool calls) or a
+        # callable(messages) returning one of those
+        self.think = list(think or [])
+        self.route = route  # router model answer when the keyword rules are unsure ("scripted"/"deliberate")
+        self.think_delay_s = think_delay_s
         self.messages = NS(stream=self._stream, create=self._create)
 
     async def _create(self, **kw):
+        import asyncio
+        import json
+        fmt = (kw.get("output_config") or {}).get("format")
+        system = kw.get("system")
+        system_text = system if isinstance(system, str) else " ".join(b.get("text", "") for b in system or [])
+        if fmt and "DELIBERATE MODE" in system_text:
+            self.think_requests.append(kw)
+            if self.think_delay_s:
+                await asyncio.sleep(self.think_delay_s)
+            item = self.think.pop(0) if self.think else {"reply_darija": "موش متأكد.", "facts_used": [],
+                                                        "uncertain": ["no script"], "needs_human": True,
+                                                        "safety_level": "none", "callback_topic": "fake"}
+            item = item(kw["messages"]) if callable(item) else item
+            if isinstance(item, dict):
+                return NS(content=[text(json.dumps(item, ensure_ascii=False))], stop_reason="end_turn")
+            return NS(content=item, stop_reason="tool_use")
+        if fmt and "route one message" in system_text:
+            self.router_requests.append(kw)
+            r = self.route or "deliberate"
+            return NS(content=[text(json.dumps({"route": r, "topic": "other", "safety": "none"}))],
+                      stop_reason="end_turn")
+        if fmt:  # call summary at the end
+            return NS(content=[text(json.dumps({"summary_en": "fake summary", "summary_darija": "ملخص"},
+                                               ensure_ascii=False))], stop_reason="end_turn")
         self.rewrite_requests.append(kw)
         out = kw["messages"][-1]["content"]
         if self.rewrite_reply is not None:

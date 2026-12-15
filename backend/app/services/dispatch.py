@@ -105,7 +105,8 @@ def _missions_today(db: Session, worker_id: str, now_local: datetime) -> int:
 
 
 def run_dispatch(db: Session, cfg: dict[str, Any], neighbourhood_id: str | None = None,
-                 deliveries: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+                 deliveries: list[dict[str, Any]] | None = None, fx=None) -> dict[str, Any]:
+    """fx (ws.Effects, optional): receives the n8n 'mission_available_for_worker' events (Part F notify requests)."""
     from .mission_ops import save_quote
 
     now_local = local_now(cfg)
@@ -164,11 +165,18 @@ def run_dispatch(db: Session, cfg: dict[str, Any], neighbourhood_id: str | None 
         c["mission_ids"].append(m.id)
 
     delivery_out = [_create_delivery(db, d, cfg, now_local) for d in (deliveries or [])]
+    # Part F: workers who asked "call me when a mission appears in <area>"
+    from .nearby import notify_for_missions
+
+    new_missions = [i["mission"] for i in created] + [
+        m for m in (db.get(Mission, x["mission_id"]) for x in delivery_out if x and x.get("mission_id")) if m]
+    notified = notify_for_missions(db, new_missions, cfg, fx) if new_missions else []
     return {
         "missions_created": [_mission_brief(i["mission"]) for i in created],
         "delivery_missions": [x for x in delivery_out if x],
         "skipped": skipped,
         "workers_to_contact": list(contacts.values()),
+        "notify_requests_notified": notified,
     }
 
 
@@ -181,7 +189,8 @@ def _destination_for(db: Session, kg: dict[str, float], lat: float, lon: float) 
              and p.type in ("recycler", "composter", "micro-point")]
     if not cands:
         return None
-    return min(cands, key=lambda p: haversine_m(lat, lon, p.lat, p.lon)).id
+    # recyclers / composters first (a full collection round goes to the buyer); a micro-point only if none accepts it
+    return min(cands, key=lambda p: (p.type == "micro-point", haversine_m(lat, lon, p.lat, p.lon))).id
 
 
 def _mission_brief(m: Mission) -> dict[str, Any]:

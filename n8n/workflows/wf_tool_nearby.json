@@ -1,0 +1,221 @@
+{
+  "name": "wf_tool_nearby",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## wf_tool_nearby  (TO VERIFY IN EDITOR)\nWebhook `POST /webhook/rafiq/nearby` -> check X-ReLoop-Key + input -> backend `POST /rafiq/tools/find_missions_nearby` -> respond small JSON.\nNo LLM here (speed, determinism). Error branch returns 502 so Rafiq falls back to the backend directly.\nNeeds env: RELOOP_BACKEND_URL, RELOOP_SHARED_SECRET (docker-compose).",
+        "height": 300,
+        "width": 420
+      },
+      "id": "3142d1e5-1139-525c-8dbf-eb56552209b0",
+      "name": "README",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "rafiq/nearby",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "47d6697c-0f70-50a2-b2f1-e58f355d06df",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "da76d864-167b-5301-a2e2-c4e73c8a3fcf"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "a2d1de84-3887-531a-bf99-eba3f6dc594d",
+              "leftValue": "={{ $json.headers['x-reloop-key'] }}",
+              "rightValue": "={{ $env.RELOOP_SHARED_SECRET }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "c296fe0c-b185-5abf-8f56-2f53f4bf121e",
+              "leftValue": "={{ $json.body.worker_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "40e7ddfe-90d3-518f-a53c-daa7117c1288",
+      "name": "Secret + input OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.RELOOP_BACKEND_URL }}/rafiq/tools/find_missions_nearby",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-ReLoop-Key",
+              "value": "={{ $env.RELOOP_SHARED_SECRET }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 1500
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}"
+      },
+      "id": "c75787b2-c72f-5c6e-8a8f-594631ed2697",
+      "name": "Backend tool",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        -100
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "01470325-6d16-554f-bdce-c93d37bd66a6",
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"ok\": false, \"error\": \"backend_unavailable\", \"fallback\": \"call_backend_directly\"}",
+        "options": {
+          "responseCode": 502
+        }
+      },
+      "id": "255d2443-9c94-5453-a125-c665cbfc7e2a",
+      "name": "Respond fallback",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"ok\": false, \"error\": \"unauthorized_or_bad_input\"}",
+        "options": {
+          "responseCode": 401
+        }
+      },
+      "id": "a8554724-6228-570d-b08e-7285750660f0",
+      "name": "Respond 401",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        460,
+        140
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Secret + input OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Secret + input OK?": {
+      "main": [
+        [
+          {
+            "node": "Backend tool",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 401",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Backend tool": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond fallback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "reloop": {
+      "status": "TO VERIFY IN EDITOR",
+      "note": "Rafiq tool find_missions_nearby",
+      "generated_by": "scripts/gen_n8n_workflows.py"
+    }
+  },
+  "tags": []
+}

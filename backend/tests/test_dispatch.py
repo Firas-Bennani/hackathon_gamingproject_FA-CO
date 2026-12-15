@@ -52,13 +52,14 @@ def test_dispatch_run_groups_14_bags_into_one_mission(client):
     assert "***" in r["workers_to_contact"][0]["phone"]  # redacted
     price = client.get(f"{API}/missions/{m['mission_id']}/price").json()
     assert price["kind"] == "estimate" and price["total"] > 0
-    # second run: nothing left to group
-    assert client.post(f"{API}/dispatch/run", json={}).json()["missions_created"] == []
+    # second run: nothing left to group in Bab Souika (Part F: the seed also has waiting bags in nearby areas)
+    assert client.post(f"{API}/dispatch/run", json={"neighbourhood_id": "bab-souika"}).json()["missions_created"] == []
 
 
 def test_dispatch_extreme_creates_nothing(client):
     client.post(f"{API}/admin/heat", json={"area": "bab-souika", "level": "extreme"})
-    r = client.post(f"{API}/dispatch/run", json={}).json()
+    # Part F: only Bab Souika is extreme; the nearby areas (normal heat) are dispatched separately
+    r = client.post(f"{API}/dispatch/run", json={"neighbourhood_id": "bab-souika"}).json()
     assert r["missions_created"] == [] and r["skipped"][0]["reason"] == "heat_extreme_no_new_missions"
 
 

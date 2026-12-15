@@ -71,6 +71,31 @@
     <button id="complete">Terminer et payer <span class="ar">كمّل وخلّص</span></button>
     <div id="result"></div>
   </section>
+
+  <section class="card">
+    <h2>3. Vérifier la livraison (partenaire) <span class="ar">ثبّت التوصيلة (الشريك)</span></h2>
+    <label for="partner">Partenaire / micro-point <span class="ar">الشريك</span></label>
+    <select id="partner"></select>
+    <label for="dmission">Missions à recevoir aujourd'hui <span class="ar">الميسيونات اللي باش توصل اليوم</span></label>
+    <select id="dmission"></select>
+    <button id="dreload" class="secondary">↻ Actualiser <span class="ar">عاود حمّل</span></button>
+    <label for="wqr">Carte QR du collecteur <span class="ar">كارطة البرباش (QR)</span></label>
+    <button id="wscan" class="secondary">📷 Scanner la carte <span class="ar">سكاني الكارطة</span></button>
+    <video id="wvideo" playsinline hidden></video>
+    <input id="wqr" placeholder="CARD-0001">
+    <label for="photo">Photo de la livraison <span class="ar">تصويرة التوصيلة</span></label>
+    <input id="photo" type="file" accept="image/*" capture="environment">
+    <label>Poids par matière (kg) <span class="ar">الميزان لكل حاجة (كيلو)</span></label>
+    <div id="dkg"></div>
+    <button id="dsubmit">Valider la livraison <span class="ar">ثبّت التوصيلة</span></button>
+    <div id="dresult"></div>
+  </section>
+
+  <section class="card" id="mpcard" hidden>
+    <h2>4. Paiements du jour (micro-point) <span class="ar">خلاص اليوم (النقطة)</span></h2>
+    <div id="mplist" class="muted"></div>
+    <button id="mpreload" class="secondary">↻ Actualiser <span class="ar">عاود حمّل</span></button>
+  </section>
   <p class="muted" id="status"></p>
 </main>
 <script>
@@ -95,7 +120,10 @@ const msg = (el, text, ok=true) => { el.innerHTML = `<div class="msg ${ok ? "ok"
 const ERR = { qr_expired:"QR expiré (60 s) — demandez un nouveau code / الكود فات وقتو", qr_bad_signature:"QR invalide / كود موش صحيح",
   qr_bad_format:"QR invalide / كود موش صحيح", already_collected:"Sac déjà collecté / الساك تلم قبل",
   kg_rejected:"Poids refusé (max 50 kg) / الميزان برشة", no_weighings:"Pesez d'abord / اوزن قبل",
-  heat_extreme_missions_paused:"Chaleur extrême : missions en pause / السخانة برشة، الخدمة موقوفة" };
+  heat_extreme_missions_paused:"Chaleur extrême : missions en pause / السخانة برشة، الخدمة موقوفة",
+  worker_qr_mismatch:"Carte QR d'un autre collecteur / الكارطة موش متاع هالبرباش",
+  amount_mismatch:"Montant différent du montant dû / المبلغ موش هو", already_paid:"Déjà payé / تخلّص قبل",
+  nothing_due:"Rien à payer / ما فما شي باش يتخلّص" };
 const human = e => ERR[e.message] || e.message;
 
 $("mats").innerHTML = MATS.map(([k,fr,ar]) => `<button data-m="${k}" class="${k===material?"on":""}">${fr}<span class="ar">${ar}</span></button>`).join("");
@@ -168,7 +196,7 @@ $("complete").onclick = async () => {
     const r = await call("POST", `/missions/${mid()}/complete`);
     const q = r.quote;
     const lines = q.lines.map(l => `<tr><td>${esc(KEYS[l.explanation_key] || l.explanation_key)}</td><td class="num">${l.amount.toFixed(3)}</td></tr>`).join("");
-    $("result").innerHTML = `<div class="msg ok">Payé ✔ <span class="ar">تخلّصت</span><div class="big">${q.worker_share.toFixed(3)} TND</div>
+    $("result").innerHTML = `<div class="msg ok">Terminé ✔ — à payer aujourd'hui par le partenaire <span class="ar">كمّلت، الشريك يخلّصك اليوم</span><div class="big">${q.worker_share.toFixed(3)} TND</div>
       <span class="muted">pour vous (80 %) · total mission ${q.total.toFixed(3)} TND</span></div>
       <table>${lines}<tr><td><b>Total</b></td><td class="num"><b>${q.total.toFixed(3)}</b></td></tr>
       <tr><td>Vous / إنت (80%)</td><td class="num">${q.worker_share.toFixed(3)}</td></tr>
@@ -179,6 +207,107 @@ $("complete").onclick = async () => {
     loadMissions();
   } catch (e) { msg($("result"), esc(human(e)), false); }
 };
+
+// ---------- 3. Delivery verification at the partner + cash payout (every amount comes from the backend) ----------
+let partners = [], delivered = null;
+const partner = () => partners.find(p => p.partner_id === $("partner").value) || {};
+$("dkg").innerHTML = MATS.map(([k,fr,ar]) => `<div class="row" style="align-items:center"><span>${fr} <span class="ar" style="display:inline">${ar}</span></span>
+  <input id="dkg-${k}" type="number" inputmode="decimal" min="0" max="50" step="0.1" placeholder="0"></div>`).join("");
+
+async function loadPartners() {
+  partners = await call("GET", "/partners");
+  $("partner").innerHTML = partners.map(p => `<option value="${esc(p.partner_id)}">${esc(p.name)} (${esc(p.type)})</option>`).join("");
+  if (params.get("partner")) $("partner").value = params.get("partner");
+  loadDeliveries(); loadMicropoint();
+}
+async function loadDeliveries() {
+  const ms = (await call("GET", "/admin/missions")).filter(m => m.status === "accepted" || m.status === "in_progress");
+  const mine = ms.filter(m => !m.to_partner_id || m.to_partner_id === $("partner").value);
+  const list = mine.length ? mine : ms;
+  $("dmission").innerHTML = list.length ? list.map(m => `<option value="${esc(m.mission_id)}">${esc(m.worker_display || "?")} · ${esc(m.window || "")} · ${m.homes} sacs · ${esc(m.status)}</option>`).join("")
+    : `<option value="">Aucune mission à recevoir / ما فما حتى ميسيون</option>`;
+}
+$("partner").onchange = () => { loadDeliveries(); loadMicropoint(); };
+$("dreload").onclick = loadDeliveries;
+
+$("dsubmit").onclick = async () => {
+  const id = $("dmission").value;
+  if (!id) return msg($("dresult"), "Choisissez une mission / اختار ميسيون", false);
+  const weights = {};
+  MATS.forEach(([k]) => { const v = parseFloat($(`dkg-${k}`).value); if (v > 0) weights[k] = v; });
+  if (!Object.keys(weights).length) return msg($("dresult"), "Entrez au moins un poids / حط الميزان", false);
+  const fd = new FormData();
+  fd.append("partner_id", $("partner").value);
+  fd.append("weights", JSON.stringify(weights));
+  if ($("wqr").value.trim()) fd.append("worker_qr", $("wqr").value.trim());
+  if ($("photo").files[0]) fd.append("photo", $("photo").files[0]);
+  try {
+    const r = await fetch(`${API}/missions/${encodeURIComponent(id)}/delivery`, { method:"POST", body: fd });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error((data.detail && (data.detail.error || data.detail.message)) || `HTTP ${r.status}`);
+    delivered = data;
+    const v = data.verification, ok = v.status === "delivered_verified";
+    $("dresult").innerHTML = `<div class="msg ${ok ? "ok" : "bad"}">${ok ? "Livraison vérifiée ✔ <span class=\"ar\">التوصيلة مثبّتة</span>"
+        : "À vérifier par un humain (le collecteur est payé quand même) <span class=\"ar\">باش يتراجع، أما البرباش يتخلّص</span><br><small>" + esc(v.reasons.join(", ")) + "</small>"}
+      <div class="muted">Photo : ${v.vision_status === "ok" ? "analysée" : "vision indisponible"}</div>
+      <div>Montant exact à payer en espèces <span class="ar">المبلغ اللي لازم يتخلّص</span></div>
+      <div class="big">${esc(String(data.amount_to_pay))} TND</div></div>
+      <button id="paycash">💵 Payé en espèces <span class="ar">خلّصتو كاش</span></button>`;
+    $("paycash").onclick = payCash;
+    loadDeliveries();
+  } catch (e) { msg($("dresult"), esc(human(e)), false); }
+};
+async function payCash() {
+  try {
+    const p = partner();
+    const r = await call("POST", `/missions/${encodeURIComponent(delivered.mission.mission_id)}/payout`,
+      { method:"cash", paid_by: p.type === "micro-point" ? "micropoint" : "partner",
+        amount: delivered.amount_to_pay, payer_id: p.operator_worker_id || p.partner_id });
+    msg($("dresult"), `Paiement enregistré ✔ ${esc(String(r.amount))} TND <span class="ar">الخلاص تسجّل</span>`);
+    loadMicropoint();
+  } catch (e) { msg($("dresult"), esc(human(e)), false); }
+}
+
+$("wscan").onclick = async () => {
+  if (!("BarcodeDetector" in window)) return msg($("dresult"), "Scanner non supporté : tapez le code de la carte. / اكتب الكود", false);
+  const v = $("wvideo");
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+    v.srcObject = stream; v.hidden = false; await v.play();
+    const det = new BarcodeDetector({ formats: ["qr_code"] });
+    const tick = async () => {
+      const codes = await det.detect(v).catch(() => []);
+      if (codes.length) { $("wqr").value = codes[0].rawValue; stream.getTracks().forEach(t => t.stop()); v.hidden = true; }
+      else if (!v.hidden) requestAnimationFrame(tick);
+    };
+    tick();
+  } catch (e) { msg($("dresult"), "Caméra indisponible : tapez le code.", false); }
+};
+
+// ---------- 4. Micro-point: end-of-day payouts from the cash float ----------
+async function loadMicropoint() {
+  const p = partner();
+  $("mpcard").hidden = p.type !== "micro-point";
+  if ($("mpcard").hidden) return;
+  try {
+    const d = await call("GET", `/micropoints/${encodeURIComponent(p.partner_id)}/daily-payouts`);
+    $("mplist").innerHTML = d.workers.length ? `<table>${d.workers.map(w => `<tr><td>${esc(w.display_name || w.worker_id)}</td>
+        <td class="num">${w.due > 0 ? `<b>${esc(String(w.due))} TND</b>` : "payé ✔"}</td>
+        <td>${w.due > 0 ? `<button data-w="${esc(w.worker_id)}" style="margin:0;min-height:48px;padding:8px">Payer <span class="ar">خلّص</span></button>` : ""}</td></tr>`).join("")}
+        <tr><td><b>Total dû</b></td><td class="num"><b>${esc(String(d.totals.due))} TND</b></td><td></td></tr></table>`
+      : "Aucune livraison aujourd'hui / ما فما حتى توصيلة اليوم";
+  } catch (e) { $("mplist").textContent = human(e); }
+}
+$("mplist").onclick = async ev => {
+  const b = ev.target.closest("button[data-w]"); if (!b) return;
+  try {
+    const r = await call("POST", `/micropoints/${encodeURIComponent(partner().partner_id)}/payout`, { worker_id: b.dataset.w });
+    msg($("dresult"), `Payé ✔ ${esc(String(r.total_paid))} TND <span class="ar">تخلّص</span>`);
+    loadMicropoint();
+  } catch (e) { msg($("dresult"), esc(human(e)), false); }
+};
+$("mpreload").onclick = loadMicropoint;
+loadPartners().catch(() => {});
 
 loadWorkers().catch(e => { $("status").innerHTML = `<span style="color:var(--bad)">Backend injoignable (${esc(API)})</span>`; });
 </script>

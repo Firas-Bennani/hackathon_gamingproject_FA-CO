@@ -51,7 +51,7 @@ curl -X POST "http://localhost:8000/api/v1/citizens" -H "Content-Type: applicati
 Response (HTTP 200):
 ```json
 {
-  "citizen_id": "cit_aa294628c6",
+  "citizen_id": "cit_d19c9cb128",
   "display_name": "Yasmine",
   "age_band": "minor",
   "neighbourhood_id": "bab-souika",
@@ -99,7 +99,7 @@ curl -X POST "http://localhost:8000/api/v1/scans" -H "Content-Type: application/
 Response (HTTP 200):
 ```json
 {
-  "scan_id": "scan_ac6a7069af",
+  "scan_id": "scan_11d4cfc8fa",
   "status": "ok",
   "material": "pet",
   "pollueur": {
@@ -122,7 +122,7 @@ curl -X POST "http://localhost:8000/api/v1/scans/SCAN_ID/sort" -H "Content-Type:
 Response (HTTP 200):
 ```json
 {
-  "scan_id": "scan_ac6a7069af",
+  "scan_id": "scan_11d4cfc8fa",
   "correct": true,
   "points_pending": 10,
   "streak_bonus_pending": 0,
@@ -144,9 +144,9 @@ curl -X POST "http://localhost:8000/api/v1/bags" -H "Content-Type: application/j
 Response (HTTP 200):
 ```json
 {
-  "bag_id": "bag_c6906203c3",
-  "qr_token": "eyJ0IjoiYmFnIiwiaWQiOiJiYWdfYzY5MDYyMDNjMyIsImV4cCI6MTc5NzM2MDUwMCwibiI6IjBmYjU2YzRkIn0.4XgUXOz1It3ruQGiC65hIEpVSGdIgQ1XaL9wJGunnQs",
-  "qr_exp": 1797360500,
+  "bag_id": "bag_d31bc7067f",
+  "qr_token": "eyJ0IjoiYmFnIiwiaWQiOiJiYWdfZDMxYmM3MDY3ZiIsImV4cCI6MTc5NzM2NTg5MiwibiI6ImY4M2NjY2VlIn0.fddD_8jZ7tMUX-cXz5-iiI0t4TAFvKyiP0ZclWP7aao",
+  "qr_exp": 1797365892,
   "items": {
     "pet": 1
   },
@@ -170,8 +170,8 @@ curl "http://localhost:8000/api/v1/bags/BAG_ID"
 Response (HTTP 200):
 ```json
 {
-  "bag_id": "bag_c6906203c3",
-  "citizen_id": "cit_aa294628c6",
+  "bag_id": "bag_d31bc7067f",
+  "citizen_id": "cit_d19c9cb128",
   "neighbourhood_id": "bab-souika",
   "items": {
     "pet": 1
@@ -231,9 +231,9 @@ Response (HTTP 200):
 ```json
 {
   "subject_type": "bag",
-  "subject_id": "bag_c6906203c3",
-  "qr_token": "eyJ0IjoiYmFnIiwiaWQiOiJiYWdfYzY5MDYyMDNjMyIsImV4cCI6MTc5NzM2MDUwMCwibiI6IjIxMmE1M2Y2In0.HlKGiYTZpnFZPTNDdxp8rG8vr3xafmzcOLSMtueqJlY",
-  "exp": 1797360500,
+  "subject_id": "bag_d31bc7067f",
+  "qr_token": "eyJ0IjoiYmFnIiwiaWQiOiJiYWdfZDMxYmM3MDY3ZiIsImV4cCI6MTc5NzM2NTg5MiwibiI6ImVkNTE0NWE4In0.mljlC720xPkhvkgqRi5Je4pu15l-QpzIoYbwyvKI6rs",
+  "exp": 1797365892,
   "ttl_seconds": 60
 }
 ```
@@ -255,8 +255,8 @@ Response (HTTP 200):
   "subject_type": "bag",
   "scanner_worker_id": "w-am-salah",
   "bag": {
-    "bag_id": "bag_c6906203c3",
-    "citizen_id": "cit_aa294628c6",
+    "bag_id": "bag_d31bc7067f",
+    "citizen_id": "cit_d19c9cb128",
     "neighbourhood_id": "bab-souika",
     "items": {
       "pet": 1
@@ -270,7 +270,7 @@ Response (HTTP 200):
     "medina_flag": true,
     "collected_by_display": null
   },
-  "next": "POST /api/v1/bags/bag_c6906203c3/confirm"
+  "next": "POST /api/v1/bags/bag_d31bc7067f/confirm"
 }
 ```
 
@@ -287,7 +287,7 @@ curl -X POST "http://localhost:8000/api/v1/bags/BAG_ID/confirm" -H "Content-Type
 Response (HTTP 200):
 ```json
 {
-  "bag_id": "bag_c6906203c3",
+  "bag_id": "bag_d31bc7067f",
   "status": "collected",
   "points_credited": 15,
   "capped": false,
@@ -432,7 +432,7 @@ Response (HTTP 200):
   "rule_text_key": "heat_normal",
   "missions": [
     {
-      "mission_id": "mis_452c86cae1",
+      "mission_id": "mis_e9bc09ad88",
       "type": "collection",
       "status": "offered",
       "worker_id": "w-am-salah",
@@ -471,7 +471,8 @@ Response (HTTP 200):
       },
       "total_tnd": 17.021,
       "worker_share_tnd": 13.617,
-      "price_quote_id": "pq_2460219024"
+      "price_quote_id": "pq_288d9ff7ca",
+      "verification": null
     }
   ]
 }
@@ -492,7 +493,7 @@ Response (HTTP 200):
   "worker_id": "w-am-salah",
   "missions": [
     {
-      "mission_id": "mis_452c86cae1",
+      "mission_id": "mis_e9bc09ad88",
       "type": "collection",
       "status": "offered",
       "worker_id": "w-am-salah",
@@ -531,7 +532,8 @@ Response (HTTP 200):
       },
       "total_tnd": 17.021,
       "worker_share_tnd": 13.617,
-      "price_quote_id": "pq_2460219024"
+      "price_quote_id": "pq_288d9ff7ca",
+      "verification": null
     }
   ]
 }
@@ -549,7 +551,7 @@ curl "http://localhost:8000/api/v1/missions/MISSION_ID"
 Response (HTTP 200):
 ```json
 {
-  "mission_id": "mis_452c86cae1",
+  "mission_id": "mis_e9bc09ad88",
   "type": "collection",
   "status": "offered",
   "worker_id": "w-am-salah",
@@ -588,7 +590,8 @@ Response (HTTP 200):
   },
   "total_tnd": 17.021,
   "worker_share_tnd": 13.617,
-  "price_quote_id": "pq_2460219024"
+  "price_quote_id": "pq_288d9ff7ca",
+  "verification": null
 }
 ```
 
@@ -607,7 +610,7 @@ Response (HTTP 200):
 {
   "ok": true,
   "mission": {
-    "mission_id": "mis_452c86cae1",
+    "mission_id": "mis_e9bc09ad88",
     "type": "collection",
     "status": "accepted",
     "worker_id": "w-am-salah",
@@ -646,7 +649,8 @@ Response (HTTP 200):
     },
     "total_tnd": 17.021,
     "worker_share_tnd": 13.617,
-    "price_quote_id": "pq_2460219024"
+    "price_quote_id": "pq_288d9ff7ca",
+    "verification": null
   }
 }
 ```
@@ -666,7 +670,7 @@ Response (HTTP 200):
 {
   "ok": true,
   "penalty": 0,
-  "mission_id": "mis_344525ca5d"
+  "mission_id": "mis_09d8076ec3"
 }
 ```
 
@@ -686,7 +690,7 @@ Response (HTTP 200):
   "ok": true,
   "gps_stored": false,
   "mission": {
-    "mission_id": "mis_452c86cae1",
+    "mission_id": "mis_e9bc09ad88",
     "type": "collection",
     "status": "in_progress",
     "worker_id": "w-am-salah",
@@ -725,7 +729,8 @@ Response (HTTP 200):
     },
     "total_tnd": 17.021,
     "worker_share_tnd": 13.617,
-    "price_quote_id": "pq_2460219024"
+    "price_quote_id": "pq_288d9ff7ca",
+    "verification": null
   }
 }
 ```
@@ -743,8 +748,8 @@ curl -X POST "http://localhost:8000/api/v1/missions/MISSION_ID/weigh" -H "Conten
 Response (HTTP 200):
 ```json
 {
-  "weighing_id": "wgh_e703092ed2",
-  "mission_id": "mis_452c86cae1",
+  "weighing_id": "wgh_6cac8fc75f",
+  "mission_id": "mis_e9bc09ad88",
   "material": "pet",
   "kg": 8.4,
   "weighed_by": "partner"
@@ -764,7 +769,7 @@ Response (HTTP 200):
 ```json
 {
   "mission": {
-    "mission_id": "mis_452c86cae1",
+    "mission_id": "mis_e9bc09ad88",
     "type": "collection",
     "status": "completed",
     "worker_id": "w-am-salah",
@@ -803,11 +808,12 @@ Response (HTTP 200):
     },
     "total_tnd": 19.236,
     "worker_share_tnd": 15.389,
-    "price_quote_id": "pq_4e931de0c2"
+    "price_quote_id": "pq_80a7f68080",
+    "verification": null
   },
   "quote": {
-    "quote_id": "pq_4e931de0c2",
-    "mission_id": "mis_452c86cae1",
+    "quote_id": "pq_80a7f68080",
+    "mission_id": "mis_e9bc09ad88",
     "kind": "final",
     "lines": [
       {
@@ -901,13 +907,14 @@ Response (HTTP 200):
       "guaranteed_min": 17.021
     },
     "currency": "TND",
-    "created_at": "2026-12-15T18:47:20.689429"
+    "created_at": "2026-12-15T20:17:12.785565"
   },
   "payment": {
-    "payment_id": "pay_fa42b848fc",
+    "payment_id": "pay_0bb48d12a1",
     "amount": 15.389,
     "method": "cash",
-    "status": "simulated"
+    "status": "due",
+    "paid_by": null
   },
   "bags_credited": [
     {
@@ -952,8 +959,8 @@ curl "http://localhost:8000/api/v1/missions/MISSION_ID/price"
 Response (HTTP 200):
 ```json
 {
-  "quote_id": "pq_2460219024",
-  "mission_id": "mis_452c86cae1",
+  "quote_id": "pq_288d9ff7ca",
+  "mission_id": "mis_e9bc09ad88",
   "kind": "estimate",
   "lines": [
     {
@@ -1052,7 +1059,7 @@ Response (HTTP 200):
     "guaranteed_min": null
   },
   "currency": "TND",
-  "created_at": "2026-12-15T18:47:20.496409"
+  "created_at": "2026-12-15T20:17:12.561940"
 }
 ```
 
@@ -1069,7 +1076,7 @@ curl -X POST "http://localhost:8000/api/v1/missions/MISSION_ID/contest" -H "Cont
 Response (HTTP 200):
 ```json
 {
-  "contest_id": "ctt_018101d1b5",
+  "contest_id": "ctt_bc2288d707",
   "status": "open",
   "message_key": "contest_human_will_check"
 }
@@ -1108,7 +1115,7 @@ curl -X POST "http://localhost:8000/api/v1/workers/w-karim/unwell" -H "Content-T
 Response (HTTP 200):
 ```json
 {
-  "report_id": "unw_e215b2d237",
+  "report_id": "unw_7202f40907",
   "severity": "mild",
   "shade": [
     {
@@ -1147,7 +1154,16 @@ Response (HTTP 200):
   ],
   "contact_alerted": true,
   "call_190": false,
-  "advice_key": "unwell_mild"
+  "advice_key": "unwell_mild",
+  "contact_status": "alert_sent",
+  "supervisor_alerted": true,
+  "supervisor_alert_id": "alrt_405c76402c",
+  "missions_paused": [],
+  "do_not_walk": false,
+  "shade_under_1_min": {
+    "name": "Place Bab Souika (arcades)",
+    "distance_m": 42
+  }
 }
 ```
 
@@ -1221,7 +1237,7 @@ Response (HTTP 200):
   "level": "normal",
   "apparent_temp": 24.0,
   "source": "demo",
-  "valid_to": "2026-12-15T19:17:20.854627",
+  "valid_to": "2026-12-15T20:47:13.028787",
   "rules": {
     "new_missions": true,
     "missions_paused": false,
@@ -1253,7 +1269,9 @@ Response (HTTP 200):
       "kg": 12.3,
       "income_tnd": 15.91,
       "social_fund_tnd": 0.994,
-      "equipment_fund_tnd": 0.597
+      "equipment_fund_tnd": 0.597,
+      "due_tnd": 0,
+      "status": "completed"
     },
     {
       "mission_id": "mis-hist-03",
@@ -1262,7 +1280,9 @@ Response (HTTP 200):
       "kg": 21.4,
       "income_tnd": 20.363,
       "social_fund_tnd": 1.273,
-      "equipment_fund_tnd": 0.764
+      "equipment_fund_tnd": 0.764,
+      "due_tnd": 0,
+      "status": "completed"
     },
     {
       "mission_id": "mis-hist-04",
@@ -1271,7 +1291,9 @@ Response (HTTP 200):
       "kg": 25.0,
       "income_tnd": 3.978,
       "social_fund_tnd": 0.249,
-      "equipment_fund_tnd": 0.149
+      "equipment_fund_tnd": 0.149,
+      "due_tnd": 0,
+      "status": "completed"
     },
     {
       "mission_id": "mis-hist-06",
@@ -1280,7 +1302,9 @@ Response (HTTP 200):
       "kg": 21.7,
       "income_tnd": 18.128,
       "social_fund_tnd": 1.133,
-      "equipment_fund_tnd": 0.68
+      "equipment_fund_tnd": 0.68,
+      "due_tnd": 0,
+      "status": "completed"
     }
   ],
   "totals": {
@@ -1288,6 +1312,7 @@ Response (HTTP 200):
     "income_tnd": 58.379,
     "social_fund_tnd": 3.649,
     "equipment_fund_tnd": 2.19,
+    "due_tnd": 0,
     "missions": 4
   }
 }
@@ -1309,6 +1334,22 @@ Response (HTTP 200):
 ```json
 [
   {
+    "partner_id": "mp-bab-souika",
+    "name": "DEMO Micro-point Bab Souika (Hanen)",
+    "type": "micro-point",
+    "materials_accepted": [
+      "pet",
+      "can",
+      "cardboard",
+      "glass"
+    ],
+    "lat": 36.8052,
+    "lon": 10.1683,
+    "city": "Tunis",
+    "todo": true,
+    "operator_worker_id": "w-hanen"
+  },
+  {
     "partner_id": "partner-composter-todo",
     "name": "TODO Compostage (choisir dans la liste n8n)",
     "type": "composter",
@@ -1318,7 +1359,8 @@ Response (HTTP 200):
     "lat": 36.827,
     "lon": 10.172,
     "city": "Tunis",
-    "todo": true
+    "todo": true,
+    "operator_worker_id": null
   },
   {
     "partner_id": "partner-factory-todo",
@@ -1331,7 +1373,8 @@ Response (HTTP 200):
     "lat": 36.79,
     "lon": 10.19,
     "city": "Ben Arous",
-    "todo": true
+    "todo": true,
+    "operator_worker_id": null
   },
   {
     "partner_id": "partner-recycler-todo",
@@ -1345,7 +1388,8 @@ Response (HTTP 200):
     "lat": 36.816,
     "lon": 10.158,
     "city": "Tunis",
-    "todo": true
+    "todo": true,
+    "operator_worker_id": null
   }
 ]
 ```
@@ -1374,7 +1418,8 @@ Response (HTTP 200):
     "lat": 36.816,
     "lon": 10.158,
     "city": "Tunis",
-    "todo": true
+    "todo": true,
+    "operator_worker_id": null
   },
   "total_kg": 83.8,
   "by_material": {
@@ -1412,6 +1457,9 @@ Response (HTTP 200):
     "social_fund": 4.929,
     "equipment_fund": 2.959
   },
+  "due": {
+    "worker": 0
+  },
   "split": {
     "worker": 0.8,
     "social_fund": 0.05,
@@ -1436,7 +1484,7 @@ Response (HTTP 200):
   "partner_id": "partner-recycler-todo",
   "rows": [
     {
-      "bale_id": "wgh_752619aae4",
+      "bale_id": "wgh_b73b69d07e",
       "mission_id": "mis-hist-01",
       "material": "pet",
       "kg": 9.2,
@@ -1445,7 +1493,7 @@ Response (HTTP 200):
       "date": "2026-11-12"
     },
     {
-      "bale_id": "wgh_9d5db27ff4",
+      "bale_id": "wgh_149233dbae",
       "mission_id": "mis-hist-01",
       "material": "can",
       "kg": 3.1,
@@ -1454,7 +1502,7 @@ Response (HTTP 200):
       "date": "2026-11-12"
     },
     {
-      "bale_id": "wgh_df4db0ba59",
+      "bale_id": "wgh_ec2a2ad5d5",
       "mission_id": "mis-hist-02",
       "material": "pet",
       "kg": 6.5,
@@ -1463,7 +1511,7 @@ Response (HTTP 200):
       "date": "2026-11-19"
     },
     {
-      "bale_id": "wgh_a8f41274d1",
+      "bale_id": "wgh_5d65e42bcf",
       "mission_id": "mis-hist-02",
       "material": "cardboard",
       "kg": 12.0,
@@ -1472,7 +1520,7 @@ Response (HTTP 200):
       "date": "2026-11-19"
     },
     {
-      "bale_id": "wgh_05037b50ce",
+      "bale_id": "wgh_97606b0162",
       "mission_id": "mis-hist-03",
       "material": "pet",
       "kg": 11.4,
@@ -1481,7 +1529,7 @@ Response (HTTP 200):
       "date": "2026-11-26"
     },
     {
-      "bale_id": "wgh_7547807e94",
+      "bale_id": "wgh_ccbac8b4ef",
       "mission_id": "mis-hist-03",
       "material": "can",
       "kg": 4.0,
@@ -1490,7 +1538,7 @@ Response (HTTP 200):
       "date": "2026-11-26"
     },
     {
-      "bale_id": "wgh_a689b3c22e",
+      "bale_id": "wgh_6229bb43ca",
       "mission_id": "mis-hist-03",
       "material": "cardboard",
       "kg": 6.0,
@@ -1499,7 +1547,7 @@ Response (HTTP 200):
       "date": "2026-11-26"
     },
     {
-      "bale_id": "wgh_1a26e62ea4",
+      "bale_id": "wgh_31e3482339",
       "mission_id": "mis-hist-05",
       "material": "pet",
       "kg": 7.7,
@@ -1508,7 +1556,7 @@ Response (HTTP 200):
       "date": "2026-12-09"
     },
     {
-      "bale_id": "wgh_b32b0500a9",
+      "bale_id": "wgh_0a52af4422",
       "mission_id": "mis-hist-05",
       "material": "can",
       "kg": 2.2,
@@ -1517,7 +1565,7 @@ Response (HTTP 200):
       "date": "2026-12-09"
     },
     {
-      "bale_id": "wgh_d9ca05a0eb",
+      "bale_id": "wgh_57e306b5aa",
       "mission_id": "mis-hist-06",
       "material": "pet",
       "kg": 10.1,
@@ -1526,7 +1574,7 @@ Response (HTTP 200):
       "date": "2026-12-13"
     },
     {
-      "bale_id": "wgh_8182d327b8",
+      "bale_id": "wgh_efabdfed75",
       "mission_id": "mis-hist-06",
       "material": "can",
       "kg": 3.6,
@@ -1535,7 +1583,7 @@ Response (HTTP 200):
       "date": "2026-12-13"
     },
     {
-      "bale_id": "wgh_9457afa679",
+      "bale_id": "wgh_f6f20596fe",
       "mission_id": "mis-hist-06",
       "material": "glass",
       "kg": 8.0,
@@ -1585,7 +1633,7 @@ Response (HTTP 200):
 {
   "missions_created": [
     {
-      "mission_id": "mis_452c86cae1",
+      "mission_id": "mis_e9bc09ad88",
       "neighbourhood_id": "bab-souika",
       "area": "bab-souika",
       "stops": 14,
@@ -1609,10 +1657,11 @@ Response (HTTP 200):
       "phone": "***01",
       "has_smartphone": false,
       "mission_ids": [
-        "mis_452c86cae1"
+        "mis_e9bc09ad88"
       ]
     }
-  ]
+  ],
+  "notify_requests_notified": []
 }
 ```
 
@@ -1675,7 +1724,7 @@ Response (HTTP 200):
     "decline_no_penalty": true
   },
   "affected_missions": [
-    "mis_344525ca5d"
+    "mis_09d8076ec3"
   ],
   "affected_workers": []
 }
@@ -1694,13 +1743,13 @@ Response (HTTP 200):
 ```json
 [
   {
-    "contest_id": "ctt_018101d1b5",
-    "mission_id": "mis_452c86cae1",
+    "contest_id": "ctt_bc2288d707",
+    "mission_id": "mis_e9bc09ad88",
     "worker_id": "w-am-salah",
     "reason_text": "The scale showed more",
     "status": "open",
     "reviewer_note": null,
-    "created_at": "2026-12-15T18:47:20.556837"
+    "created_at": "2026-12-15T20:17:12.642651"
   }
 ]
 ```
@@ -1718,7 +1767,7 @@ curl -X POST "http://localhost:8000/api/v1/admin/contests/CONTEST_ID" -H "Conten
 Response (HTTP 200):
 ```json
 {
-  "contest_id": "ctt_018101d1b5",
+  "contest_id": "ctt_bc2288d707",
   "status": "rejected",
   "reviewer_note": "Scale checked",
   "adjustment": null
@@ -1737,7 +1786,7 @@ curl -X POST "http://localhost:8000/api/v1/admin/missions/MISSION_ID/pause"
 Response (HTTP 200):
 ```json
 {
-  "mission_id": "mis_344525ca5d",
+  "mission_id": "mis_09d8076ec3",
   "type": "collection",
   "status": "paused",
   "worker_id": null,
@@ -1776,7 +1825,8 @@ Response (HTTP 200):
   },
   "total_tnd": 17.021,
   "worker_share_tnd": 13.617,
-  "price_quote_id": "pq_2d72c99309"
+  "price_quote_id": "pq_e379683d48",
+  "verification": null
 }
 ```
 
@@ -1792,7 +1842,7 @@ curl -X POST "http://localhost:8000/api/v1/admin/missions/MISSION_ID/resume"
 Response (HTTP 200):
 ```json
 {
-  "mission_id": "mis_344525ca5d",
+  "mission_id": "mis_09d8076ec3",
   "type": "collection",
   "status": "offered",
   "worker_id": null,
@@ -1831,7 +1881,8 @@ Response (HTTP 200):
   },
   "total_tnd": 17.021,
   "worker_share_tnd": 13.617,
-  "price_quote_id": "pq_2d72c99309"
+  "price_quote_id": "pq_e379683d48",
+  "verification": null
 }
 ```
 
@@ -1862,25 +1913,25 @@ Response (HTTP 200):
 ```json
 [
   {
-    "id": "aud_10acba9eb2",
+    "id": "aud_2422a5049a",
     "actor": "admin",
     "action": "mission_resumed",
     "entity": "mission",
-    "entity_id": "mis_344525ca5d",
+    "entity_id": "mis_09d8076ec3",
     "payload": {},
-    "created_at": "2026-12-15T18:47:21.065442"
+    "created_at": "2026-12-15T20:17:13.264330"
   },
   {
-    "id": "aud_18a26539e4",
+    "id": "aud_a569b3d492",
     "actor": "admin",
     "action": "mission_paused",
     "entity": "mission",
-    "entity_id": "mis_344525ca5d",
+    "entity_id": "mis_09d8076ec3",
     "payload": {},
-    "created_at": "2026-12-15T18:47:21.051632"
+    "created_at": "2026-12-15T20:17:13.248355"
   },
   {
-    "id": "aud_3c641df474",
+    "id": "aud_5e7343b837",
     "actor": "admin",
     "action": "heat_override",
     "entity": "heat_status",
@@ -1888,13 +1939,13 @@ Response (HTTP 200):
     "payload": {
       "level": "extreme",
       "before": "dangerous",
-      "valid_to": "2026-12-15T21:47:21.035901",
+      "valid_to": "2026-12-15T23:17:13.231589",
       "affected_missions": [
-        "mis_344525ca5d"
+        "mis_09d8076ec3"
       ],
       "affected_workers": []
     },
-    "created_at": "2026-12-15T18:47:21.039317"
+    "created_at": "2026-12-15T20:17:13.235032"
   }
 ]
 ```
@@ -1912,10 +1963,17 @@ Response (HTTP 200):
 ```json
 [
   {
+    "to": "***00",
+    "text": "[ReLoop superviseur] unwell (normal) - Karim: unwell (mild): ma nhessech rou7i labes",
+    "kind": "supervisor_unwell",
+    "at": "2026-12-15T20:17:13.110003+00:00",
+    "provider": "console"
+  },
+  {
     "to": "***02",
     "text": "[ReLoop] Karim ne se sent pas bien (mild). Point d'ombre: Place Bab Souika (arcades).",
     "kind": "unwell_contact",
-    "at": "2026-12-15T18:47:20.911621+00:00",
+    "at": "2026-12-15T20:17:13.103177+00:00",
     "provider": "console"
   }
 ]
@@ -1940,7 +1998,7 @@ Response (HTTP 200):
       "level": "extreme",
       "before": "dangerous",
       "affected_missions": [
-        "mis_344525ca5d"
+        "mis_09d8076ec3"
       ],
       "affected_workers": []
     },
@@ -1949,7 +2007,7 @@ Response (HTTP 200):
   {
     "event": "unwell_reported",
     "payload": {
-      "report_id": "unw_e215b2d237",
+      "report_id": "unw_7202f40907",
       "worker_id": "w-karim",
       "worker_name": "Karim",
       "severity": "mild",
@@ -1967,7 +2025,9 @@ Response (HTTP 200):
           "minutes": 1
         }
       ],
-      "contact_alerted": true
+      "contact_alerted": true,
+      "supervisor_alert_id": "alrt_405c76402c",
+      "missions_paused": []
     },
     "status": "noop (N8N_BASE_URL empty)"
   }
@@ -2014,10 +2074,16 @@ Response (HTTP 200):
 ```json
 {
   "ok": true,
-  "neighbourhoods": 2,
+  "neighbourhoods": 5,
   "workers": 4,
-  "citizens": 14,
-  "bags_waiting": 14,
+  "citizens": 27,
+  "bags_waiting": 27,
+  "bags_waiting_by_neighbourhood": {
+    "bab-souika": 14,
+    "bab-bnet": 4,
+    "halfaouine": 5,
+    "bab-jedid": 4
+  },
   "shade_zones": 15,
   "partners": 3,
   "history_missions": 6
@@ -2042,7 +2108,7 @@ Response (HTTP 200):
   "dispatch": {
     "missions_created": [
       {
-        "mission_id": "mis_f9d752331a",
+        "mission_id": "mis_a094921936",
         "neighbourhood_id": "bab-souika",
         "area": "bab-souika",
         "stops": 14,
@@ -2066,13 +2132,14 @@ Response (HTTP 200):
         "phone": "***01",
         "has_smartphone": false,
         "mission_ids": [
-          "mis_f9d752331a"
+          "mis_a094921936"
         ]
       }
-    ]
+    ],
+    "notify_requests_notified": []
   },
   "mission": {
-    "mission_id": "mis_f9d752331a",
+    "mission_id": "mis_a094921936",
     "type": "collection",
     "status": "offered",
     "worker_id": "w-am-salah",
@@ -2111,7 +2178,8 @@ Response (HTTP 200):
     },
     "total_tnd": 17.021,
     "worker_share_tnd": 13.617,
-    "price_quote_id": "pq_f8f12721be"
+    "price_quote_id": "pq_a89b9e4b65",
+    "verification": null
   },
   "rafiq_call": {
     "worker_id": "w-am-salah",
@@ -2149,7 +2217,13 @@ Response (HTTP 200):
     "contest_price",
     "report_unwell",
     "find_shade",
-    "end_call"
+    "end_call",
+    "find_missions_nearby",
+    "notify_when_available",
+    "get_delivery_summary",
+    "get_earnings",
+    "request_human_callback",
+    "get_worker_context"
   ]
 }
 ```
@@ -2170,7 +2244,7 @@ Response (HTTP 200):
   "heat_level": "normal",
   "missions": [
     {
-      "mission_id": "mis_2774c3c96b",
+      "mission_id": "mis_cdbf5c075d",
       "area": "bab-souika",
       "homes": 14,
       "window": "07:30-09:00",

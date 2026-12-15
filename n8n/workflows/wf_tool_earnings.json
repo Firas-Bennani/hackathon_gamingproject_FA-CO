@@ -1,0 +1,221 @@
+{
+  "name": "wf_tool_earnings",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## wf_tool_earnings  (TO VERIFY IN EDITOR)\nWebhook `POST /webhook/rafiq/earnings` -> check X-ReLoop-Key + input -> backend `POST /rafiq/tools/get_earnings` -> respond small JSON.\nNo LLM here (speed, determinism). Error branch returns 502 so Rafiq falls back to the backend directly.\nNeeds env: RELOOP_BACKEND_URL, RELOOP_SHARED_SECRET (docker-compose).",
+        "height": 300,
+        "width": 420
+      },
+      "id": "207f557c-aaf7-5c5a-b822-67bc15bad18e",
+      "name": "README",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "rafiq/earnings",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "fc8ab4dd-ee5e-5aa4-ad15-6dc87a5b6335",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "7a4794c3-8218-5a9b-8243-e6ce3528e4a4"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "f155d3d9-01ca-5786-a8ea-e377531d8607",
+              "leftValue": "={{ $json.headers['x-reloop-key'] }}",
+              "rightValue": "={{ $env.RELOOP_SHARED_SECRET }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "e85e34c9-d009-5d24-8dcb-e6e46f472d35",
+              "leftValue": "={{ $json.body.worker_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e194877d-1652-535b-8692-c557fba3a231",
+      "name": "Secret + input OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.RELOOP_BACKEND_URL }}/rafiq/tools/get_earnings",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-ReLoop-Key",
+              "value": "={{ $env.RELOOP_SHARED_SECRET }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 1500
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}"
+      },
+      "id": "3909e324-a51a-54d9-b92c-e1d2dd175cbd",
+      "name": "Backend tool",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        -100
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "072c40ff-2f9d-5473-b328-804f96dbe3e4",
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"ok\": false, \"error\": \"backend_unavailable\", \"fallback\": \"call_backend_directly\"}",
+        "options": {
+          "responseCode": 502
+        }
+      },
+      "id": "e34667e2-e74c-554b-8148-b936b13f6878",
+      "name": "Respond fallback",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"ok\": false, \"error\": \"unauthorized_or_bad_input\"}",
+        "options": {
+          "responseCode": 401
+        }
+      },
+      "id": "fc783677-7a50-5a83-9c71-cb5c29cbf5ad",
+      "name": "Respond 401",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        460,
+        140
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Secret + input OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Secret + input OK?": {
+      "main": [
+        [
+          {
+            "node": "Backend tool",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 401",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Backend tool": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond fallback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "reloop": {
+      "status": "TO VERIFY IN EDITOR",
+      "note": "Rafiq tool get_earnings",
+      "generated_by": "scripts/gen_n8n_workflows.py"
+    }
+  },
+  "tags": []
+}

@@ -17,3 +17,5 @@ node_modules/
 .DS_Store
 .venv-voice/
 rafiq/logs/
+rafiq/audio/pron_check/
+rafiq/eval/voice_smoke/

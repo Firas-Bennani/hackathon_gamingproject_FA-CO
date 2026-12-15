@@ -74,6 +74,13 @@
     <div id="nb" class="bars"></div>
   </section>
   <section class="card w12">
+    <h2>Missions <span class="muted" style="text-transform:none">· المهمات</span></h2>
+    <div style="overflow:auto"><table>
+      <thead><tr><th>Mission</th><th>Statut</th><th>Collecteur</th><th>Quartier</th><th>Créneau</th><th class="num">Total TND</th><th>Livraison</th></tr></thead>
+      <tbody id="missions"><tr><td colspan="7" class="muted">Chargement…</td></tr></tbody>
+    </table></div>
+  </section>
+  <section class="card w12">
     <h2>Traçabilité (une ligne par balle)</h2>
     <div style="overflow:auto"><table>
       <thead><tr><th>Date</th><th>Balle</th><th>Matière</th><th class="num">kg</th><th>Quartier</th><th>Collecteur (pseudonyme)</th><th>Mission</th></tr></thead>
@@ -139,10 +146,25 @@ async function load() {
       <td><i class="dot" style="background:${COLORS[r.material]||"#999"}"></i>${esc(LABELS[r.material]||r.material)}</td>
       <td class="num">${fmt(r.kg)}</td><td>${esc(r.neighbourhood)}</td><td>${esc(r.collector)}</td><td class="muted">${esc(r.mission_id)}</td></tr>`).join("")
       : `<tr><td colspan="7" class="muted">Aucune balle pour ce partenaire.</td></tr>`;
+    loadMissions();
     $("status").textContent = `API ${API} — mis à jour ${new Date().toLocaleTimeString("fr-FR")}`;
   } catch (e) {
     $("status").innerHTML = `<span class="err">Erreur : ${esc(e.message)}. Le backend tourne-t-il sur ${esc(API)} ?</span>`;
   }
+}
+
+const STATUS = { offered:"Proposée · مقترحة", accepted:"Acceptée · مقبولة", in_progress:"En cours · ماشية",
+  paused:"En pause · موقوفة", completed:"Terminée · كملت", delivered_verified:"Livrée ✔ · توصلت",
+  needs_review:"À vérifier · تتراجع" };
+async function loadMissions() {
+  try {
+    const ms = (await get("/admin/missions")).slice(0, 25);
+    $("missions").innerHTML = ms.length ? ms.map(m => `<tr><td class="muted">${esc(m.mission_id)}</td>
+      <td>${esc(STATUS[m.status] || m.status)}</td><td>${esc(m.worker_display || "—")}</td><td>${esc(m.area || "")}</td>
+      <td>${esc(m.window || "")}</td><td class="num">${m.total_tnd == null ? "" : Number(m.total_tnd).toFixed(3)}</td>
+      <td>${m.verification ? esc(m.verification.coherent ? "cohérente" : "à revoir : " + m.verification.reasons.join(", ")) : ""}</td></tr>`).join("")
+      : `<tr><td colspan="7" class="muted">Aucune mission.</td></tr>`;
+  } catch (e) { $("missions").innerHTML = `<tr><td colspan="7" class="err">${esc(e.message)}</td></tr>`; }
 }
 
 async function init() {

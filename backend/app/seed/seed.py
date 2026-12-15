@@ -34,6 +34,48 @@ def _load(name: str):
         return json.load(f)
 
 
+# Part F (nearby missions): DEMO neighbourhoods around Bab Souika with a few waiting pickup bags each, so dispatch
+# creates one collection mission per area (no collector lives there -> open for anyone nearby).
+# Coordinates are DEMO (verified: false), offsets keep every bag within ~150 m of the area centre.
+NEARBY_AREAS = {
+    "bab-bnet": {"name": "Bab Bnet", "offsets": [(0, 0), (0.0006, 0.0004), (-0.0005, 0.0007), (0.0003, -0.0008)],
+                 "progress_pct": 18, "boss_current_kg": 310},
+    "halfaouine": {"name": "Halfaouine", "offsets": [(0, 0), (0.0007, -0.0003), (-0.0004, 0.0006), (0.0009, 0.0008),
+                                                      (-0.0008, -0.0005)], "progress_pct": 22, "boss_current_kg": 420},
+    "bab-jedid": {"name": "Bab Jedid", "offsets": [(0, 0), (-0.0006, 0.0005), (0.0005, 0.0009), (-0.0009, -0.0004)],
+                  "progress_pct": 9, "boss_current_kg": 150},
+}
+
+
+def _seed_nearby_areas(db: Session, cfg: dict, created: datetime) -> int:
+    n_bags = 0
+    for area, spec in NEARBY_AREAS.items():
+        c = cfg["areas"][area]
+        db.add(Neighbourhood(id=area, name=spec["name"], city="Tunis", area=area, progress_pct=spec["progress_pct"],
+                             boss_target_kg=1000, boss_current_kg=spec["boss_current_kg"]))
+        db.flush()
+        for i, (dlat, dlon) in enumerate(spec["offsets"]):
+            cid, bid = f"cit-{area}-{i + 1:02d}", f"bag-{area}-{i + 1:02d}"
+            db.add(Citizen(id=cid, display_name=f"{spec['name']} {i + 1:02d}", age_band="adult",
+                           neighbourhood_id=area, points=30 + 5 * i))
+            items = {k: v for k, v in {"pet": 12 + i % 4, "can": 6 + i % 3, "cardboard": 1 + i % 2}.items() if v}
+            n = sum(items.values())
+            for k, mat in enumerate(m for m, cnt in items.items() for _ in range(cnt)):
+                db.add(Scan(id=f"scan-{bid}-{k + 1:02d}", citizen_id=cid, material=mat, confidence=0.9, status="ok",
+                            sorted_bin=mat, sort_correct=True, sort_time_ms=1500, bag_id=bid, created_at=created))
+            est = round(sum(cnt * cfg["materials"][m]["kg_per_item"] for m, cnt in items.items()), 3)
+            db.add(Bag(id=bid, citizen_id=cid, neighbourhood_id=area, items=items, correct_count=n,
+                       handover_type="pickup", pickup_lat=round(c["lat"] + dlat, 6), pickup_lon=round(c["lon"] + dlon, 6),
+                       medina_flag=(i % 2 == 0), status="waiting", est_kg=est,
+                       created_at=created + timedelta(minutes=30 + i)))
+            mult = cfg["points"]["handover_pickup_multiplier"]
+            db.add(PointsLedger(citizen_id=cid, bag_id=bid, reason="bag_pending", credited=False,
+                                points=int(n * cfg["points"]["per_object_correct_sort"] * mult)))
+            n_bags += 1
+    db.flush()
+    return n_bags
+
+
 def wipe(db: Session) -> None:
     for t in reversed(Base.metadata.sorted_tables):
         db.execute(t.delete())
@@ -92,6 +134,7 @@ def seed_all(db: Session) -> dict:
         db.add(PointsLedger(citizen_id=cid, bag_id=bid, points=int(n * cfg["points"]["per_object_correct_sort"] * mult),
                             reason="bag_pending", credited=False))
     db.flush()
+    nearby_bags = _seed_nearby_areas(db, cfg, yesterday)
 
     # DEMO history: completed missions so the dashboard / ESG report are not empty
     history = [
@@ -115,16 +158,53 @@ def seed_all(db: Session) -> dict:
             db.add(Weighing(mission_id=m.id, material=mat, kg=q, weighed_by="partner", created_at=done))
         pq = save_quote(db, m, "final", kg, quality_ok=True, heat_level="normal", cfg=cfg, actor="seed")
         pq.created_at = done
-        db.add(Payment(mission_id=m.id, worker_id=wid, amount=pq.worker_share, created_at=done))
+        db.add(Payment(mission_id=m.id, worker_id=wid, amount=pq.worker_share, created_at=done, status="paid",
+                       method="cash", paid_by="partner", payer_id=dest, paid_at=done))  # daily payment: paid
         db.add(FundLedger(worker_id=wid, fund="social", amount=pq.social, mission_id=m.id, created_at=done))
         db.add(FundLedger(worker_id=wid, fund="equipment", amount=pq.equipment, mission_id=m.id, created_at=done))
+    _seed_micropoint_today(db, cfg, now)
     db.commit()
-    return {"ok": True, "neighbourhoods": 2, "workers": 4, "citizens": 14, "bags_waiting": len(BAG_OFFSETS),
+    return {"ok": True, "neighbourhoods": 2 + len(NEARBY_AREAS), "workers": 4, "citizens": 14 + nearby_bags,
+            "bags_waiting": len(BAG_OFFSETS) + nearby_bags,
+            "bags_waiting_by_neighbourhood": {"bab-souika": len(BAG_OFFSETS),
+                                              **{a: len(s["offsets"]) for a, s in NEARBY_AREAS.items()}},
             "shade_zones": len(_load("shade_zones.json")["zones"]), "partners": 3, "history_missions": len(history)}
 
 
+MICROPOINT = {"id": "mp-bab-souika", "name": "DEMO Micro-point Bab Souika (Hanen)", "type": "micro-point",
+              "materials_accepted": ["pet", "can", "cardboard", "glass"], "lat": 36.8052, "lon": 10.1683,
+              "city": "Tunis", "todo": True, "operator_worker_id": "w-hanen"}
+
+
+def _seed_micropoint_today(db: Session, cfg: dict, now: datetime) -> None:
+    """Part D (DEMO): a micro-point run by Hanen + one small collection verified there TODAY whose worker share is
+    still DUE, so GET /micropoints/mp-bab-souika/daily-payouts has something to pay at the end of the day."""
+    from ..models import DeliveryVerification
+    from ..services.mission_ops import save_quote
+
+    db.add(Partner(**MICROPOINT))
+    kg = {"pet": 3.2, "can": 1.1}
+    m = Mission(id="mis-mp-today-01", type="collection", worker_id="w-moussa", status="delivered_verified",
+                neighbourhood_id="bab-souika", area="bab-souika", bag_ids=[], to_partner_id=MICROPOINT["id"],
+                est_kg=kg, route_km=0.6, stops=4, medina_flag=False, created_at=now, completed_at=now)
+    db.add(m)
+    db.flush()
+    for mat, q in kg.items():
+        db.add(Weighing(mission_id=m.id, material=mat, kg=q, weighed_by="partner", created_at=now))
+    pq = save_quote(db, m, "final", kg, quality_ok=True, heat_level="normal", cfg=cfg, actor="seed")
+    db.add(Payment(mission_id=m.id, worker_id=m.worker_id, amount=pq.worker_share, created_at=now, status="due",
+                   method="cash"))
+    db.add(FundLedger(worker_id=m.worker_id, fund="social", amount=pq.social, mission_id=m.id, created_at=now))
+    db.add(FundLedger(worker_id=m.worker_id, fund="equipment", amount=pq.equipment, mission_id=m.id, created_at=now))
+    db.add(DeliveryVerification(mission_id=m.id, partner_id=MICROPOINT["id"], status="delivered_verified",
+                                weights=kg, photo_counts=None, vision_status="unavailable", coherent=True, reasons=[],
+                                created_at=now))
+
+
 def reset_runtime_state() -> None:
-    from ..services import n8n_client, sms
+    from ..services import calls, n8n_client, sms
+
+    calls.OUTBOUND.clear()
     from ..services.clock import set_demo_clock, set_local_now
     from ..ws import manager
 

@@ -60,13 +60,11 @@ if __name__ == "__main__" and missing_keys():  # checked BEFORE importing Pipeca
           "\n  Meanwhile use the text mode: .venv/Scripts/python rafiq/text_cli.py --worker w-am-salah",
           file=sys.stderr)
     sys.exit(2)
-from brain import TOOLS, RafiqConfig, ToolExecutor, context_block, load_system_prompt, preflight  # noqa: E402
+from brain import RafiqConfig, ToolExecutor, preflight  # noqa: E402
 import voice_lines as vl  # noqa: E402
 import script_guard  # noqa: E402
 
 from fastapi import Header, HTTPException  # noqa: E402  (installed with pipecat-ai[runner])
-from pipecat.adapters.llm.schemas.function_schema import FunctionSchema  # noqa: E402
-from pipecat.adapters.llm.schemas.tools_schema import ToolsSchema  # noqa: E402
 from pipecat.audio.vad.silero import SileroVADAnalyzer  # noqa: E402
 from pipecat.audio.vad.vad_analyzer import VADParams  # noqa: E402
 from pipecat.frames.frames import (EndFrame, Frame, InputDTMFFrame, LLMMessagesAppendFrame,  # noqa: E402
@@ -81,7 +79,6 @@ from pipecat.processors.frame_processor import FrameDirection, FrameProcessor  #
 with preserve_env():  # pipecat.runner.run does load_dotenv(override=True) on import; keep envload's rules
     from pipecat.runner.run import app as runner_app  # noqa: E402
 from pipecat.runner.types import RunnerArguments, SmallWebRTCRunnerArguments  # noqa: E402
-from pipecat.services.anthropic.llm import AnthropicLLMService  # noqa: E402
 from pipecat.services.groq.stt import GroqSTTService  # noqa: E402
 from pipecat.transcriptions.language import Language  # noqa: E402
 from pipecat.transports.base_transport import TransportParams  # noqa: E402
@@ -129,12 +126,6 @@ def make_tts(language: str):
                           holding_language=language)
 
 
-def tools_schema() -> ToolsSchema:
-    return ToolsSchema(standard_tools=[
-        FunctionSchema(name=t["name"], description=t["description"], properties=t["input_schema"]["properties"],
-                       required=t["input_schema"]["required"]) for t in TOOLS])
-
-
 class DTMFToLLM(FrameProcessor):
     """Turns keypad presses into short user messages for the LLM (fallback when speech fails).
 
@@ -167,7 +158,13 @@ class DTMFToLLM(FrameProcessor):
 
 
 async def run_call(transport: SmallWebRTCTransport, worker_id: str | None, reason: str, language: str,
-                   handle_sigint: bool = False, level: str | None = None) -> None:
+                   handle_sigint: bool = False, level: str | None = None, mission_id: str | None = None) -> None:
+    """One voice call. The brain is the SAME RafiqBrain as text mode (voice_brain.BrainProcessor): router, deliberate
+    path with thinking lines + fact check, severe safety rules, fixed lines after tools, nearby missions, memory,
+    and the outbound confirmation call (reason=delivery_confirmed, mission_id)."""
+    from brain import RafiqBrain
+    from voice_brain import BrainProcessor
+
     cfg = RafiqConfig()
     task_ref: dict[str, PipelineWorker] = {}
     lang = {"language": language}
@@ -182,37 +179,17 @@ async def run_call(transport: SmallWebRTCTransport, worker_id: str | None, reaso
     executor = ToolExecutor(cfg, on_holding=on_holding)
     await executor.start()  # n8n health once: auto -> direct backend for the whole call if n8n is down
     logger.info(f"tools via {executor.describe()}")
-    system = load_system_prompt() + "\n\n" + context_block(worker_id, language, reason) + \
-        "\n\nVOICE: you are on a live call. Reply in at most two short spoken sentences. Recorded lines are played " \
-        "automatically (greeting, safety reminder after accept_mission, first aid / 190 after report_unwell, goodbye " \
-        "after end_call): do not repeat them, just continue the conversation."
+    brain = RafiqBrain(executor=executor, cfg=cfg, worker_id=worker_id, language=language, reason=reason,
+                       mission_id=mission_id)
+    brain_proc = BrainProcessor(brain)
 
     stt = GroqSTTService(api_key=os.environ["GROQ_API_KEY"], settings=GroqSTTService.Settings(
         model=os.environ.get("GROQ_STT_MODEL", "whisper-large-v3"),
         language=Language.FR if language == "fr" else Language.AR,
         prompt=(HERE / "prompts" / "stt_hint.txt").read_text(encoding="utf-8").strip()))
-    llm = AnthropicLLMService(api_key=os.environ["ANTHROPIC_API_KEY"], settings=AnthropicLLMService.Settings(
-        model=cfg.model, system_instruction=system, max_tokens=cfg.max_tokens, enable_prompt_caching=True,
-        effort=cfg.effort))
     tts = make_tts(language)
 
-    async def call_tool(params):  # FunctionCallParams
-        result, route = await executor.execute(params.function_name, dict(params.arguments or {}), worker_id=worker_id)
-        logger.info(f"tool {params.function_name} via {route}")
-        await params.result_callback(result)
-        ok = isinstance(result, dict) and result.get("ok", True) is not False
-        if params.function_name == "accept_mission" and ok:
-            await task_ref["task"].queue_frame(say("safety_reminder"))
-        if params.function_name == "report_unwell" and ok:
-            await task_ref["task"].queue_frame(say("unwell_severe_190" if result.get("call_190") else
-                                                   "unwell_first_aid"))
-        if params.function_name == "end_call":
-            await task_ref["task"].queue_frames([say("closing"), EndFrame()])
-
-    for t in TOOLS:
-        llm.register_function(t["name"], call_tool)
-
-    context = LLMContext(messages=[], tools=tools_schema())
+    context = LLMContext(messages=[])
     aggregators = LLMContextAggregatorPair(context, user_params=LLMUserAggregatorParams(
         vad_analyzer=SileroVADAnalyzer(params=VADParams(stop_secs=0.5)),  # ~500 ms end of speech (spec §11.1)
         user_idle_timeout=8.0))                                          # silence 8 s (spec §11.3)
@@ -226,23 +203,21 @@ async def run_call(transport: SmallWebRTCTransport, worker_id: str | None, reaso
             dtmf.menu = "language"
             await task_ref["task"].queue_frame(say("dtmf_language_menu"))
         else:  # silence 8 s twice -> close politely
-            await executor.execute("end_call", {"summary": "no answer (silence twice)", "outcome": "other"},
-                                   worker_id=worker_id)
+            await executor.execute("end_call", {"summary": "no answer (silence twice)", "outcome": "other",
+                                                "call_reason": reason}, worker_id=worker_id)
+            brain._summary_saved = True
             await task_ref["task"].queue_frames([say("closing"), EndFrame()])
 
     def on_language(new_language: str):
         lang["language"] = new_language
+        brain.language = new_language
+        brain.check_script = script_guard.is_darija(new_language)
         if hasattr(tts, "set_language"):
             tts.set_language(new_language)
         logger.info(f"DTMF language -> {new_language}")
 
     dtmf = DTMFToLLM(on_language=on_language)
-    import anthropic
-    from voice_script_guard import ScriptGuardProcessor
-    guard = ScriptGuardProcessor(  # Darija sentences 100% Arabic script before TTS (decision #45)
-        rewriter=script_guard.anthropic_rewriter(anthropic.AsyncAnthropic(), cfg.model),
-        language=lambda: lang["language"], holding_frame=lambda: say("holding"))
-    pipeline = Pipeline([transport.input(), dtmf, stt, aggregators.user(), llm, guard, tts, transport.output(),
+    pipeline = Pipeline([transport.input(), dtmf, stt, aggregators.user(), brain_proc, tts, transport.output(),
                          aggregators.assistant()])
     task = PipelineWorker(pipeline, params=PipelineParams(enable_metrics=True))
     task_ref["task"] = task
@@ -250,16 +225,23 @@ async def run_call(transport: SmallWebRTCTransport, worker_id: str | None, reaso
 
     @transport.event_handler("on_client_connected")
     async def on_connected(_transport, _client):
-        # Fixed opening lines by id (recording > cache > edge live), then the LLM continues from the last question.
+        if reason == "delivery_confirmed":
+            # greeting + money sentences built from backend numbers (confirmation.py), then "how are you?"
+            await brain.opening(on_text=brain_proc.speak, on_line=brain_proc.speak_line)
+            return
+        # Fixed opening lines by id (recording > cache > edge live), then the brain continues.
         lines = opening_lines(reason, level)
         await task.queue_frames([say(i) for i in lines])
-        context.add_message({"role": "assistant", "content": " ".join(vl.line_text(i, lang["language"])
-                                                                      for i in lines)})
+        await brain.prepare()  # call memory (last 3 summaries)
+        brain.opening_text = " ".join(vl.line_text(i, lang["language"]) for i in lines)
+        brain.transcript.append(("Rafiq", brain.opening_text))
+        brain._refresh_context_block()
 
     @transport.event_handler("on_client_disconnected")
     async def on_disconnected(_transport, _client):
-        logger.info(f"call ended after {time.time() - started:.0f}s; tool calls={executor.calls}; "
-                    f"incidents={executor.incidents}; script guard={guard.events}")
+        await brain.close()  # Darija + English summary for the next call, if end_call was not called
+        logger.info(f"call ended after {time.time() - started:.0f}s; routes={brain.routes}; "
+                    f"tool calls={executor.calls}; incidents={executor.incidents}; events={brain.events}")
         await task.cancel()
 
     await WorkerRunner(handle_sigint=handle_sigint).run(task)
@@ -273,16 +255,19 @@ async def bot(runner_args: RunnerArguments):
     pending = PENDING_CALLS.pop("next", None) or {}
     worker_id = body.get("worker_id") or pending.get("worker_id") or os.environ.get("RAFIQ_DEMO_WORKER", "w-am-salah")
     reason = body.get("reason") or pending.get("reason") or "inbound"
+    mission_id = body.get("mission_id") or pending.get("mission_id")
     language = body.get("language") or pending.get("language") or "darija"
     level = body.get("level") or pending.get("level")
     transport = SmallWebRTCTransport(webrtc_connection=runner_args.webrtc_connection,
                                      params=TransportParams(audio_in_enabled=True, audio_out_enabled=True))
-    await run_call(transport, worker_id, reason, language, handle_sigint=runner_args.handle_sigint, level=level)
+    await run_call(transport, worker_id, reason, language, handle_sigint=runner_args.handle_sigint, level=level,
+                   mission_id=mission_id)
 
 
 @runner_app.post("/calls/start")
 async def calls_start(payload: dict, x_reloop_key: str | None = Header(default=None)):
-    """Outbound call request from n8n (morning dispatch, heat guardian): {worker_id, reason, level?}.
+    """Outbound call request from n8n / the backend: {worker_id, reason, level?, mission_id?}.
+    reason=delivery_confirmed + mission_id = the confirmation call after a verified delivery (Part D5).
 
     Demo: there is no phone line, so the call is queued and the next browser connection at http://localhost:7860
     plays it (as that worker, with that reason). Real telephony (SIP) is post-hackathon.
@@ -294,6 +279,7 @@ async def calls_start(payload: dict, x_reloop_key: str | None = Header(default=N
         raise HTTPException(status_code=400, detail="worker_id required")
     PENDING_CALLS["next"] = {"worker_id": payload["worker_id"], "reason": payload.get("reason", "outbound"),
                              "language": payload.get("language", "darija"), "level": payload.get("level"),
+                             "mission_id": payload.get("mission_id"),
                              "queued_at": time.time()}
     return {"ok": True, "queued": PENDING_CALLS["next"], "join_url": "http://localhost:7860/"}
 

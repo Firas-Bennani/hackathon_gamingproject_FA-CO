@@ -64,7 +64,8 @@ def test_rafiq_tools_small_answers(client):
     assert t("contest_price", mission_id=mid, worker_id="w-am-salah", reason_text="ghali")["contest_id"]
     assert t("accept_mission", mission_id=mid, worker_id="w-am-salah")["ok"]
     assert t("accept_mission", mission_id=mid, worker_id="w-am-salah") == {"ok": False, "error": "cannot_accept_accepted"}
-    assert t("decline_mission", mission_id=mid, worker_id="w-am-salah") == {"ok": True, "penalty": 0}
+    assert t("decline_mission", mission_id=mid, worker_id="w-am-salah") == {"ok": True, "penalty": 0,
+                                                                            "reoffered_to_other_worker": False}
     u = t("report_unwell", worker_id="w-karim", area_or_coords="36.8046,10.1690", severity="mild",
           worker_words="ma nhessech rou7i labes")
     assert u["contact_alerted"] and set(u["shade"][0]) == {"name", "minutes"}

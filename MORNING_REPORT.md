@@ -12,6 +12,36 @@ copy .env.example .env        # then fill in (see "Tasks that need you")
 
 ---
 
+## 0000. Update (15 Dec, ~21:30): a thinking Rafiq, the full mission lifecycle, daily pay, nearby work (decisions #49–#57)
+
+- **Safety (A):**
+  - The severe line now says "اطلب مية وتسعين", stop where you are, don't walk, "we alerted your contact" (an alert, never an arrival time), and stay on the line.
+  - The mild line says shade, water, rest, mission paused with no penalty.
+  - The supervisor alert is stored in the backend (`GET /admin/alerts`) and sent by SMS, so it works without n8n.
+- **Two-speed mind (B):**
+  - A router decides fast or deliberate for each turn, and the log shows it.
+  - The deliberate path runs `RAFIQ_THINK_MODEL` with adaptive thinking and effort high, using the full worker context. It returns a structured answer that is fact-checked before it is spoken, rewritten once if needed, and otherwise falls back to an honest "I'll ask and call you back" with a callback.
+  - The thinking line is said at once. On an 8 s timeout, a safety topic gets the safe fixed line.
+  - Call summaries in Darija and English are kept as memory for the next call.
+- **Scenarios (C):** `rafiq/eval/scenarios.yaml` (24) + `run_scenarios.py`, with a separate judge scoring 0–2 on 5 criteria. Not run automatically; it needs keys.
+- **Lifecycle + daily pay (D):**
+  - Accept shows up in the admin list, the dashboard and the collector page, with a `mission_assigned` WebSocket event. A decline is re-offered to the next worker, then Rafiq asks "another mission or rest?".
+  - After accepting, Rafiq says the protection reminder and the delivery instructions.
+  - The partner verifies the delivery on `collector.html` (QR, photo, weights). The status becomes `delivered_verified` or `needs_review`, and the exact cash amount is shown to pay.
+  - Micro-points pay at the end of the day. Partners get a weekly invoice for the 20%. Worker earnings: `GET /workers/{id}/earnings`.
+  - A confirmation call follows, with every number from the backend.
+- **Voice (E):** `bot.py` now runs the SAME brain as text mode, so all of the above works by voice. There is also a pronunciation dictionary and the scripts `say.py`, `pronunciation_check.py` and `voice_smoke.py`, and a manual test in `docs/VOICE_TEST.md`.
+- **Nearby work (F):** `find_missions_nearby` (max 2, nearest first, 2.5 km on foot / 8 km riding, never in dangerous heat) and `notify_when_available`. Demo step `no_mission_here`.
+- **API contract changes (additive), regenerated in `docs/API_CONTRACT.md`:**
+  - 19 new endpoints, 6 new Rafiq tools, and 6 new n8n tool workflows to import and verify.
+  - **Changed values:** `payment.status` is now `"due"` instead of `"simulated"` until a payout is recorded. Mission statuses gain `delivered_verified` and `needs_review`. `list_available_missions` now returns only the worker's own area. Seed counts grew (nearby areas, micro-point).
+- **Tests:** 210 passed in `.venv`, 119 in `.venv-voice`. `run_demo.py` passed 22/22 on a fresh server (port 8010).
+- **To do (you):**
+  - Native review of the new fixed lines, the pronunciation entries and the router keywords.
+  - Run `run_scenarios.py` and `voice_smoke.py` (paid, a few cents) and the `docs/VOICE_TEST.md` checklist.
+  - Import the 6 new n8n workflows.
+  - Restart the backend (new tables and columns are added automatically).
+
 ## 000. Update (15 Dec, ~20:00): price promise + Tunisian numbers (decisions #47–#48)
 
 - **"Small correction" after acceptance:** the backend never changed the price. Rafiq added up 4 separate material lines itself, got one wrong and corrected it after the worker said yes. Fixes:

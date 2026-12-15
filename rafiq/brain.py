@@ -1,25 +1,31 @@
-"""Rafiq's brain: system prompt assembly, tool schemas, tool execution (n8n first, direct backend fallback),
-and a streaming tool-use loop on the Anthropic Messages API.
+"""Rafiq's brain: system prompt, tool schemas, tool execution (n8n first, direct backend fallback), and one turn of
+conversation routed to a FAST path or a DELIBERATE path (Part B, decisions #51-#52).
 
-Used by text_cli.py (text mode) and bot.py (Pipecat voice). No business logic here: every fact comes from tools.
+Used by text_cli.py (text mode) AND bot.py (voice: BrainProcessor), so every behaviour exists in both.
 
-Fallback rule (spec §10.3): n8n webhook with a 2 s timeout -> on failure/timeout say a short holding sentence,
-retry n8n once -> then call the backend directly (POST {BACKEND_URL}/rafiq/tools/<tool>, same JSON) and log it.
+Per worker turn:
+  1. turn_router.TurnRouter: keyword rules (+ a short model call if unsure) -> scripted | deliberate. Logged.
+  2. scripted  -> fast path: RAFIQ_LLM_MODEL (Haiku), effort low, streaming tool loop; each sentence is checked for
+                  Latin letters (script_guard) and emitted as soon as it is complete.
+     deliberate -> a thinking holding line is said IMMEDIATELY (thinking_short / thinking_health), then
+                  RAFIQ_THINK_MODEL (Sonnet, adaptive thinking, effort high) with the worker's full context
+                  (GET /workers/{id}/context) returns {reply_darija, facts_used, uncertain, needs_human, safety_level};
+                  fact_check.check_answer -> rewrite once -> else honest fallback (+ human callback) or the safe
+                  fixed line for the safety level. Whole step bounded by RAFIQ_THINK_TIMEOUT_S (default 8 s).
+  3. fixed lines after tools: accept_mission -> protection_reminder + delivery_instructions;
+     decline_mission -> after_decline ("another mission today, or rest today?").
+Memory: end_call stores a Darija + English summary (call_logs); the last 3 are loaded at the start of the next call.
 
-Session route (decision #44), RAFIQ_TOOLS_VIA=auto|n8n|direct (default auto):
-  auto   : n8n health checked once at start (~1 s). Down -> direct backend for the whole session ("n8n unavailable,
-           using direct backend", logged once). Up -> n8n; after the FIRST failure during the session: holding
-           sentence, direct backend now and for the rest of the session (no repeated 2 s waits).
-  n8n    : always n8n with the full spec fallback (timeout, holding, retry once, direct).
-  direct : backend only (no n8n call at all).
+Tool route (decision #44), RAFIQ_TOOLS_VIA=auto|n8n|direct (default auto): n8n health checked once; auto switches to
+the direct backend for the whole session after the first failure. Spec §10.3: 2 s timeout, holding, retry, direct.
 """
 from __future__ import annotations
 
 import asyncio
 import json
 import logging
-import re
 import os
+import re
 import sys
 import time
 from dataclasses import dataclass, field
@@ -33,10 +39,12 @@ log = logging.getLogger("rafiq.brain")
 HERE = Path(__file__).resolve().parent
 PROMPTS = HERE / "prompts"
 
-
 sys.path.insert(0, str(HERE))
 from envload import load_env, require_keys  # noqa: E402  (python-dotenv, repo-root .env)
 import script_guard  # noqa: E402
+import deliberate as dl  # noqa: E402
+from fact_check import check_answer  # noqa: E402
+from turn_router import Route, TurnRouter  # noqa: E402
 
 load_env()
 
@@ -44,6 +52,10 @@ load_env()
 @dataclass
 class RafiqConfig:
     model: str = field(default_factory=lambda: os.environ.get("RAFIQ_LLM_MODEL", "claude-haiku-5-5"))
+    think_model: str = field(default_factory=lambda: os.environ.get("RAFIQ_THINK_MODEL", "claude-sonnet-5-5"))
+    think_timeout_s: float = field(default_factory=lambda: float(os.environ.get("RAFIQ_THINK_TIMEOUT_S") or 8))
+    think_effort: str = "high"     # Sonnet 5.5 default is high; adaptive thinking decides how much to think
+    think_max_tokens: int = 4000   # thinking + the small JSON answer
     n8n_base_url: str = field(default_factory=lambda: os.environ.get("N8N_BASE_URL", ""))
     n8n_secret: str = field(default_factory=lambda: os.environ.get("N8N_SHARED_SECRET", ""))
     tool_timeout_s: float = field(default_factory=lambda: float(os.environ.get("N8N_TOOL_TIMEOUT_S", "2")))
@@ -53,9 +65,10 @@ class RafiqConfig:
     max_tokens: int = 400          # voice: 1-2 short sentences per turn
     effort: str = "low"            # latency first (Haiku 5.5 default is medium)
     max_tool_rounds: int = 6
+    router_timeout_s: float = 1.5
 
 
-# ---------------------------------------------------------------- tools (spec §11.4)
+# ---------------------------------------------------------------- tools (spec §11.4 + Parts B, D, F)
 def _obj(props: dict, required: list[str]) -> dict:
     return {"type": "object", "properties": props, "required": required}
 
@@ -64,50 +77,87 @@ S = {"type": "string"}
 TOOLS: list[dict[str, Any]] = [
     {"name": "get_worker_profile", "description": "Get the worker's name, language, level and usual area.",
      "input_schema": _obj({"worker_id": S}, ["worker_id"])},
-    {"name": "set_availability", "description": "Record whether the worker wants to work today and in which area.",
+    {"name": "set_availability", "description": "Record whether the worker wants to work today and in which area. "
+                                                "available=false when the worker chooses to rest today (no penalty).",
      "input_schema": _obj({"worker_id": S, "available": {"type": "boolean"},
                            "area": {"type": "string", "description": "area or landmark, e.g. 'bab-souika'"}},
                           ["worker_id", "available"])},
     {"name": "get_heat_status", "description": "Current heat level (normal/warm/dangerous/extreme) and rule for an area. "
                                                "Call it before offering missions.",
      "input_schema": _obj({"area": S}, ["area"])},
-    {"name": "list_available_missions", "description": "Missions the worker can accept now (max 2), with area, "
-                                                       "number of homes, time window and total price in TND.",
+    {"name": "list_available_missions", "description": "Missions in the worker's own area that they can accept now "
+                                                       "(max 2): area, homes, time window, total price in TND.",
      "input_schema": _obj({"worker_id": S}, ["worker_id"])},
+    {"name": "find_missions_nearby", "description": "When there is no mission in the worker's area (or after a "
+                                                    "decline + 'another mission'): open missions in the nearest other "
+                                                    "areas, max 2, sorted by distance, with km, walking/riding minutes, "
+                                                    "homes, window and total. Empty with a reason if none in range or "
+                                                    "if the heat forbids distant work.",
+     "input_schema": _obj({"worker_id": S, "area_or_coords": {"type": "string", "description": "area or 'lat,lon'"}},
+                          ["worker_id"])},
+    {"name": "notify_when_available", "description": "Nothing in range: register 'call me when a mission appears "
+                                                     "near me' (until: 'HH:MM' local, default end of day).",
+     "input_schema": _obj({"worker_id": S, "area": S, "until": S}, ["worker_id"])},
     {"name": "get_price_breakdown", "description": "Line-by-line price of a mission (keys explained in the system "
                                                    "prompt). Use only when the worker asks why/how much.",
      "input_schema": _obj({"mission_id": S}, ["mission_id"])},
     {"name": "accept_mission", "description": "Accept a mission for the worker (only after a clear yes).",
      "input_schema": _obj({"mission_id": S, "worker_id": S}, ["mission_id"])},
-    {"name": "decline_mission", "description": "Decline a mission. Never any penalty.",
+    {"name": "decline_mission", "description": "Decline a mission. Never any penalty; it is offered to someone else.",
      "input_schema": _obj({"mission_id": S, "worker_id": S}, ["mission_id"])},
     {"name": "contest_price", "description": "Open a price contest; a person from the cooperative will check.",
      "input_schema": _obj({"mission_id": S, "worker_id": S, "reason_text": S}, ["mission_id", "reason_text"])},
-    {"name": "report_unwell", "description": "The worker feels unwell: alerts their emergency contact and returns "
-                                             "the nearest shade. severity=severe for fainting, chest pain, "
-                                             "confusion, vomiting, cannot stand.",
+    {"name": "report_unwell", "description": "The worker feels unwell: sends an ALERT (SMS) to their emergency contact "
+                                             "and a supervisor, pauses their mission (no penalty). It does NOT send "
+                                             "anyone: never say someone is coming. severity=severe for fainting, chest "
+                                             "pain, confusion, vomiting, cannot stand, very hot and not sweating.",
      "input_schema": _obj({"worker_id": S, "area_or_coords": {"type": "string", "description": "area or 'lat,lon'"},
                            "severity": {"type": "string", "enum": ["mild", "severe"]}, "worker_words": S},
                           ["worker_id", "severity"])},
-    {"name": "find_shade", "description": "Nearest shade / rest / water points with walking minutes.",
+    {"name": "find_shade", "description": "Nearest shade / rest / water points with walking minutes (mild cases only).",
      "input_schema": _obj({"area_or_coords": S}, ["area_or_coords"])},
-    {"name": "end_call", "description": "Call this once at the very end of the call with a one-line English summary.",
-     "input_schema": _obj({"summary": S, "outcome": {"type": "string", "description": "accepted|declined|unwell|"
-                                                                                       "no_work|contest|other"}},
+    {"name": "request_human_callback", "description": "A person from the cooperative will call the worker back. Use "
+                                                      "when you are not sure of a rule, amount or decision, or the "
+                                                      "worker reports a payment / conflict problem. No time promised.",
+     "input_schema": _obj({"worker_id": S, "topic": S,
+                           "urgency": {"type": "string", "enum": ["low", "normal", "urgent"]}},
+                          ["worker_id", "topic"])},
+    {"name": "get_worker_context", "description": "The worker's profile, today's missions, heat, last missions, "
+                                                  "earnings, previous call summaries, open contests and rules.",
+     "input_schema": _obj({"worker_id": S}, ["worker_id"])},
+    {"name": "get_earnings", "description": "Worker ledger: paid today, paid this month, still due, protection saved.",
+     "input_schema": _obj({"worker_id": S}, ["worker_id"])},
+    {"name": "get_delivery_summary", "description": "After a delivery: per material quantity x unit price = subtotal, "
+                                                    "total, cash paid or still due, protection saved, month total.",
+     "input_schema": _obj({"mission_id": S}, ["mission_id"])},
+    {"name": "end_call", "description": "Call this once at the very end of the call with a one-line English summary "
+                                        "and the same summary in Darija (Arabic script): it is your memory for the "
+                                        "next call.",
+     "input_schema": _obj({"summary": S, "summary_darija": S,
+                           "outcome": {"type": "string", "description": "accepted|declined|rest|unwell|no_work|"
+                                                                         "contest|callback|other"}},
                           ["summary"])},
 ]
 for _t in TOOLS:
-    _t["eager_input_streaming"] = True  # small inputs; we validate them before running (see validate_input)
+    _t["eager_input_streaming"] = True  # fast path streams; inputs are validated before running (validate_input)
+# Deliberate path: non-streaming requests -> no eager_input_streaming; no end_call (the fast path closes calls).
+THINK_TOOLS = [{k: v for k, v in t.items() if k != "eager_input_streaming"} for t in TOOLS if t["name"] != "end_call"]
 
 WEBHOOKS = {
     "get_worker_profile": "rafiq/profile", "set_availability": "rafiq/availability", "get_heat_status": "rafiq/heat",
     "list_available_missions": "rafiq/missions", "get_price_breakdown": "rafiq/price",
     "accept_mission": "rafiq/accept", "decline_mission": "rafiq/decline", "contest_price": "rafiq/contest",
     "report_unwell": "rafiq/unwell", "find_shade": "rafiq/shade", "end_call": "rafiq/end",
+    "find_missions_nearby": "rafiq/nearby", "notify_when_available": "rafiq/notify",
+    "request_human_callback": "rafiq/callback", "get_worker_context": "rafiq/context",
+    "get_earnings": "rafiq/earnings", "get_delivery_summary": "rafiq/delivery-summary",
 }
 WORKER_SCOPED = {"get_worker_profile", "set_availability", "list_available_missions", "accept_mission",
-                 "decline_mission", "contest_price", "report_unwell", "end_call"}
+                 "decline_mission", "contest_price", "report_unwell", "end_call", "find_missions_nearby",
+                 "notify_when_available", "request_human_callback", "get_worker_context", "get_earnings"}
 TOOL_SCHEMAS = {t["name"]: t["input_schema"] for t in TOOLS}
+LINES_AFTER_TOOL = {"accept_mission": ["protection_reminder", "delivery_instructions"],
+                    "decline_mission": ["after_decline"]}
 
 
 def validate_input(name: str, args: Any) -> str | None:
@@ -134,8 +184,6 @@ def validate_input(name: str, args: Any) -> str | None:
 
 # ---------------------------------------------------------------- tool execution
 HoldingCallback = Callable[[str], Awaitable[None] | None]
-
-
 TOOLS_VIA = ("auto", "n8n", "direct")
 
 
@@ -321,22 +369,45 @@ def load_system_prompt(include_fewshot: bool = True) -> str:
     return "\n\n".join(parts)
 
 
-def context_block(worker_id: str | None, language: str, reason: str) -> str:
-    return (f"CALL CONTEXT: worker_id={worker_id or 'unknown'}; preferred language={language}; "
-            f"call reason={reason}. Use this worker_id in tools. If worker_id is unknown, ask for the name "
-            f"kindly and do not call worker tools.")
+def context_block(worker_id: str | None, language: str, reason: str, memory: list[dict] | None = None,
+                  opening: str = "", call_data: dict | None = None) -> str:
+    out = (f"CALL CONTEXT: worker_id={worker_id or 'unknown'}; preferred language={language}; "
+           f"call reason={reason}. Use this worker_id in tools. If worker_id is unknown, ask for the name "
+           f"kindly and do not call worker tools.\n"
+           "FIXED LINES the system says by itself (never repeat them): after accept_mission the protection reminder "
+           "and the delivery instructions; after decline_mission the question 'another mission today, or rest "
+           "today?'. Continue from the worker's answer.")
+    if memory:
+        out += "\nPREVIOUS CALLS WITH THIS WORKER (newest first, for continuity; do not read them out):\n" + "\n".join(
+            f"- {m.get('at')}: {m.get('summary_darija') or ''} / {m.get('summary_en') or ''}" for m in memory)
+    if opening:
+        out += f"\nYOU ALREADY SAID AT THE START OF THIS CALL: {opening}"
+    if call_data:
+        out += "\nCALL DATA (from the backend; quote numbers only from here or from tools): " + \
+            json.dumps(call_data, ensure_ascii=False, default=str)
+    return out
 
 
 # ---------------------------------------------------------------- brain
 TextCallback = Callable[[str], Awaitable[None] | None]
+LineCallback = Callable[[str, str], Awaitable[None] | None]   # (line_id, text)
+
+
+async def _call(cb: Callable | None, *args) -> None:
+    if cb:
+        res = cb(*args)
+        if asyncio.iscoroutine(res):
+            await res
 
 
 class RafiqBrain:
-    """One call = one RafiqBrain. `turn(user_text)` streams text through on_text and runs tools until done."""
+    """One call = one RafiqBrain. `turn(user_text)` routes, answers (streaming checked sentences through on_text,
+    fixed lines through on_line) and runs tools until done."""
 
     def __init__(self, client: Any = None, executor: ToolExecutor | None = None, cfg: RafiqConfig | None = None,
                  worker_id: str | None = None, language: str = "darija", reason: str = "inbound",
-                 rewriter: script_guard.Rewriter | None = None, check_script: bool | None = None):
+                 rewriter: script_guard.Rewriter | None = None, check_script: bool | None = None,
+                 mission_id: str | None = None, router: TurnRouter | None = None, deliberate: bool = True):
         self.cfg = cfg or RafiqConfig()
         if client is None:
             import anthropic  # imported lazily so tests run without the SDK/API key
@@ -346,44 +417,163 @@ class RafiqBrain:
             client = anthropic.AsyncAnthropic()
         self.client = client
         self.executor = executor or ToolExecutor(self.cfg)
-        self.worker_id, self.language, self.reason = worker_id, language, reason
+        self.worker_id, self.language, self.reason, self.mission_id = worker_id, language, reason, mission_id
         self.system = [
             {"type": "text", "text": load_system_prompt(), "cache_control": {"type": "ephemeral"}},
             {"type": "text", "text": context_block(worker_id, language, reason)},
         ]
+        self.think_system = self.system[0]["text"] + "\n\n" + dl.THINK_INSTRUCTIONS
         self.messages: list[dict[str, Any]] = []
+        self.transcript: list[tuple[str, str]] = []   # (Worker|Rafiq, text) for the deliberate prompt and summaries
         self.ended = False
         self.started = time.time()
         # Darija replies must be 100% Arabic script before TTS (decision #45); FR/EN calls are not checked.
         self.check_script = script_guard.is_darija(language) if check_script is None else check_script
         self.rewriter = rewriter or script_guard.anthropic_rewriter(self.client, self.cfg.model)
-        self.events: list[dict[str, Any]] = []  # script-guard results per turn (text_cli writes them to the log)
+        self.router = router or TurnRouter(self.client, self.cfg.model, self.cfg.router_timeout_s)
+        self.deliberate_enabled = deliberate
+        self.events: list[dict[str, Any]] = []        # script guard + fact check + fallbacks (logs)
+        self.routes: list[dict[str, Any]] = []        # one per turn: route, reason, ms (logs)
+        self.memory: list[dict[str, Any]] = []
+        self.call_data: dict[str, Any] = {}
+        self.opening_text = ""
+        self._prepared = False
+        self._summary_saved = False
 
-    async def _emit(self, cb: TextCallback | None, text: str) -> None:
-        if cb:
-            res = cb(text)
-            if asyncio.iscoroutine(res):
-                await res
+    # ------------------------------------------------------------ call start
+    def _refresh_context_block(self) -> None:
+        self.system[1]["text"] = context_block(self.worker_id, self.language, self.reason, self.memory,
+                                               self.opening_text, self.call_data or None)
 
-    async def turn(self, user_text: str, on_text: TextCallback | None = None) -> str:
-        """Add the worker's words, stream Rafiq's reply (and run tools). Returns the full spoken text.
+    async def prepare(self) -> None:
+        """Once per call: load the last 3 call summaries (memory) and, for a confirmation call, the delivery data."""
+        if self._prepared:
+            return
+        self._prepared = True
+        if not self.worker_id:
+            return
+        try:
+            ctx, _ = await self.executor.execute("get_worker_context", {"worker_id": self.worker_id})
+            if isinstance(ctx, dict):
+                self.memory = ctx.get("call_summaries") or []
+        except Exception:  # noqa: BLE001 - memory is a bonus, never blocks a call
+            self.memory = []
+        if self.reason == "delivery_confirmed" and self.mission_id:
+            summary, _ = await self.executor.execute("get_delivery_summary", {"mission_id": self.mission_id})
+            earnings, _ = await self.executor.execute("get_earnings", {"worker_id": self.worker_id})
+            self.call_data = {"delivery_summary": summary, "earnings": earnings}
+        self._refresh_context_block()
 
-        Darija calls: the reply is buffered, checked for Latin words and rewritten once if needed, then emitted
-        (one on_text call). If it still has Latin words, the "holding" fixed line is said instead.
-        """
-        if self.check_script:
-            buffered: list[str] = []
-            text = (await self._turn(user_text, buffered.append)).strip()
-            status, final, info = await script_guard.enforce_arabic_script(text, self.rewriter, self.language)
-            if status == "failed":
-                from voice_lines import line_text
-                final = line_text("holding", self.language)
-            if status != "ok":
-                self.events.append({"type": "script_guard", "status": status, **info, "said": final})
-                self._replace_last_reply(final)
-            await self._emit(on_text, final)
-            return final
-        return await self._turn(user_text, on_text)
+    async def opening(self, on_text: TextCallback | None = None, on_line: LineCallback | None = None) -> list[str]:
+        """What Rafiq says first. Outbound confirmation call: greeting + the deterministic money sentences
+        (confirmation.py, numbers from the backend only) + 'how are you?'. Other calls: [] (the caller plays its
+        own opening lines). The text is kept in the system context so the model never repeats or recomputes it."""
+        await self.prepare()
+        if self.reason != "delivery_confirmed":
+            return []
+        from confirmation import confirmation_sentences
+        from voice_lines import line_text
+        summary = self.call_data.get("delivery_summary") or {}
+        said = [await self._say_line("greeting", on_text, on_line)]
+        if not isinstance(summary, dict) or summary.get("ok") is False or not summary.get("lines"):
+            text = line_text("not_sure_callback", self.language)
+            await _call(on_text, text)
+            said.append(text)
+        else:
+            for s in confirmation_sentences(summary, self.call_data.get("earnings") or {}) + ["كيفاش حالك اليوم؟"]:
+                await _call(on_text, s)
+                said.append(s)
+        self.opening_text = " ".join(said)
+        self.transcript.append(("Rafiq", self.opening_text))
+        self._refresh_context_block()
+        return said
+
+    # ------------------------------------------------------------ one turn
+    async def turn(self, user_text: str, on_text: TextCallback | None = None,
+                   on_line: LineCallback | None = None) -> str:
+        """Route the worker's words, answer, run tools, say the fixed lines that follow tools. Returns all text said
+        this turn (holding / fixed lines included). on_text gets checked sentences as soon as they are ready."""
+        await self.prepare()
+        last_rafiq = next((t for who, t in reversed(self.transcript) if who == "Rafiq"), "")
+        route = (await self.router.classify(user_text, last_rafiq) if self.deliberate_enabled
+                 else Route("scripted", "deliberate path disabled", "flow"))
+        self.routes.append({**route.as_dict(), "text": user_text})
+        self.transcript.append(("Worker", user_text))
+        self._turn_tools: dict[str, Any] = {}
+        if route.route == "deliberate":
+            said = await self._deliberate(user_text, route, on_text, on_line)
+        else:
+            said = await self._fast(user_text, on_text)
+        for tool in [t for t in LINES_AFTER_TOOL if t in self._turn_tools and self._tool_ok(t)]:
+            for line_id in LINES_AFTER_TOOL[tool]:
+                said.append(await self._say_line(line_id, on_text, on_line, history=True))
+        text = " ".join(s.strip() for s in said if s and s.strip())
+        self.transcript.append(("Rafiq", text))
+        return text
+
+    def _tool_ok(self, name: str) -> bool:
+        r = self._turn_tools.get(name)
+        return isinstance(r, dict) and r.get("ok", True) is not False
+
+    async def _say_line(self, line_id: str, on_text: TextCallback | None, on_line: LineCallback | None,
+                        history: bool = False) -> str:
+        from voice_lines import line_text
+        text = line_text(line_id, self.language)
+        if on_line:
+            await _call(on_line, line_id, text)
+        else:
+            await _call(on_text, text)
+        if history and self.messages and self.messages[-1]["role"] == "assistant":
+            self._append_assistant_text(text)
+        return text
+
+    def _append_assistant_text(self, text: str) -> None:
+        last = self.messages[-1]
+        blocks = last["content"] if isinstance(last["content"], list) else [{"type": "text", "text": last["content"]}]
+        last["content"] = list(blocks) + [{"type": "text", "text": text}]
+
+    # ------------------------------------------------------------ fast path
+    async def _fast(self, user_text: str, on_text: TextCallback | None) -> list[str]:
+        """Streaming tool loop; each complete sentence is script-checked and emitted at once."""
+        said: list[str] = []
+        buf = {"text": "", "changed": False, "holding_said": False}
+
+        async def emit(sentence: str) -> None:
+            if not sentence.strip():
+                return
+            if self.check_script:
+                status, final, info = await script_guard.enforce_arabic_script(sentence.strip(), self.rewriter,
+                                                                               self.language)
+                if status != "ok":
+                    buf["changed"] = True
+                    from voice_lines import line_text
+                    if status == "failed":
+                        if buf["holding_said"]:
+                            final = ""
+                        else:
+                            final = line_text("holding", self.language)
+                            buf["holding_said"] = True
+                    self.events.append({"type": "script_guard", "status": status, **info, "said": final})
+                    if not final:
+                        return
+                sentence = final
+            said.append(sentence.strip())
+            await _call(on_text, sentence.strip() + " ")
+
+        async def on_token(tok: str) -> None:
+            buf["text"] += tok
+            done, buf["text"] = script_guard.split_sentences(buf["text"])
+            for s in done:
+                await emit(s)
+
+        async def flush() -> None:  # end of each model response (before tools run)
+            rest, buf["text"] = buf["text"], ""
+            await emit(rest)
+
+        await self._stream_loop(user_text, on_token, flush)
+        if buf["changed"]:
+            self._replace_last_reply(" ".join(said))
+        return said
 
     def _replace_last_reply(self, text: str) -> None:
         """Keep the corrected text in the history so the model does not copy its Latin words next turn."""
@@ -394,9 +584,8 @@ class RafiqBrain:
                        for b in blocks):
                 last["content"] = [{"type": "text", "text": text}]
 
-    async def _turn(self, user_text: str, on_text: TextCallback | None) -> str:
+    async def _stream_loop(self, user_text: str, on_token, flush) -> None:
         self.messages.append({"role": "user", "content": user_text})
-        spoken: list[str] = []
         json_retries = 0
         rounds = 0
         while rounds < self.cfg.max_tool_rounds:
@@ -407,8 +596,7 @@ class RafiqBrain:
                 ) as stream:
                     async for event in stream:
                         if event.type == "text":
-                            spoken.append(event.text)
-                            await self._emit(on_text, event.text)
+                            await on_token(event.text)
                     response = await stream.get_final_message()
                 json_retries = 0
             except ValueError:  # tool-input JSON the SDK could not parse at all: re-issue (bounded)
@@ -416,7 +604,7 @@ class RafiqBrain:
                 if json_retries > 2:
                     raise
                 continue
-
+            await flush()
             tool_uses = [b for b in response.content if b.type == "tool_use"]
             if response.stop_reason == "refusal":
                 log.warning("LLM refusal; turn dropped")
@@ -436,20 +624,195 @@ class RafiqBrain:
             results = await asyncio.gather(*(self._run_tool(b) for b in tool_uses))
             self.messages.append({"role": "user", "content": list(results)})  # all results in ONE user message
             rounds += 1
-        return "".join(spoken)
+        if self.messages and self.messages[-1]["role"] == "user" and isinstance(self.messages[-1]["content"], list):
+            # loop ended on tool results (rounds exhausted / refusal): close the turn so history stays valid
+            self.messages.append({"role": "assistant", "content": [{"type": "text", "text": "..."}]})
 
     async def _run_tool(self, block: Any) -> dict[str, Any]:
         args = block.input if isinstance(block.input, dict) else {}
-        if block.name == "end_call":
-            args = {**args, "language": self.language, "duration_s": round(time.time() - self.started, 1),
-                    "tools_called": [c["tool"] for c in self.executor.calls]}
         err = validate_input(block.name, block.input)
         if err:
             return {"type": "tool_result", "tool_use_id": block.id, "is_error": True,
                     "content": json.dumps({"INVALID_INPUT": err})}
-        result, route = await self.executor.execute(block.name, args, worker_id=self.worker_id)
+        if block.name == "end_call":
+            args = {**args, "language": self.language, "duration_s": round(time.time() - self.started, 1),
+                    "tools_called": [c["tool"] for c in self.executor.calls], "call_reason": self.reason}
+        result = await self._tool(block.name, args)
         if block.name == "end_call":
             self.ended = True
+            self._summary_saved = True
         is_error = isinstance(result, dict) and result.get("ok") is False
         return {"type": "tool_result", "tool_use_id": block.id, "is_error": is_error,
                 "content": json.dumps(result, ensure_ascii=False)}
+
+    async def _tool(self, name: str, args: dict) -> Any:
+        result, _ = await self.executor.execute(name, args, worker_id=self.worker_id)
+        if hasattr(self, "_turn_tools"):
+            self._turn_tools[name] = result
+        return result
+
+    # ------------------------------------------------------------ deliberate path
+    async def _deliberate(self, user_text: str, route: Route, on_text: TextCallback | None,
+                          on_line: LineCallback | None) -> list[str]:
+        t0 = time.perf_counter()
+        said = [await self._say_line("thinking_health" if route.is_safety or route.topic in ("emotion",)
+                                     else "thinking_short", on_text, on_line)]
+        rec: dict[str, Any] = {"type": "deliberate", "topic": route.topic, "safety_guess": route.safety}
+        self.events.append(rec)
+        known: dict[str, Any] = {"tool": self._turn_tools, "rules": {}, "context": {}}
+        try:
+            answer, problems = await asyncio.wait_for(self._think(user_text, route, known, rec),
+                                                      self.cfg.think_timeout_s)
+        except Exception as e:  # noqa: BLE001 - timeout, API error, bad JSON -> safe fixed line / honest fallback
+            rec["error"] = "timeout" if isinstance(e, asyncio.TimeoutError) else type(e).__name__
+            said += await self._fallback(user_text, route.safety if route.is_safety else "none", route, on_text,
+                                         on_line, rec)
+            rec["ms"] = round((time.perf_counter() - t0) * 1000)
+            self._history_pair(user_text, " ".join(said[1:]))
+            return said
+        severity = dl.max_severity(route.safety if route.is_safety else "none", answer.get("safety_level"))
+        rec.update({"answer": answer, "problems": problems, "severity": severity})
+        if problems:
+            said += await self._fallback(user_text, severity, route, on_text, on_line, rec)
+        else:
+            if answer.get("needs_human") and "request_human_callback" not in self._turn_tools:
+                await self._tool("request_human_callback", {"topic": answer.get("callback_topic") or user_text[:200],
+                                                            "urgency": "urgent" if severity == "severe" else "normal"})
+                rec["callback"] = "created (needs_human)"
+            said += await self._speak_checked(answer["reply_darija"], on_text, on_line)
+        rec["ms"] = round((time.perf_counter() - t0) * 1000)
+        self._history_pair(user_text, " ".join(said[1:]))
+        return said
+
+    async def _think(self, user_text: str, route: Route, known: dict[str, Any],
+                     rec: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
+        """Context -> thinking model (tools allowed) -> JSON answer -> fact check -> one rewrite if needed.
+        Returns (answer, remaining problems)."""
+        if self.worker_id:
+            ctx = await self._tool("get_worker_context", {"worker_id": self.worker_id})
+            known["context"] = ctx if isinstance(ctx, dict) else {}
+            known["rules"] = known["context"].get("rules") or {}
+        if self.call_data:
+            known["context"] = {**known["context"], "call": self.call_data}
+        msgs: list[dict[str, Any]] = [{"role": "user", "content": dl.build_user_content(
+            known["context"], self.transcript[:-1], user_text, route.as_dict(), None)}]
+        answer = await self._think_call(msgs)
+        severity = dl.max_severity(route.safety if route.is_safety else "none", answer.get("safety_level"))
+        if severity != "none" and "report_unwell" not in self._turn_tools and self.worker_id:
+            # safety first: the contact and a supervisor are alerted even if the model forgot the tool
+            await self._tool("report_unwell", {"severity": severity, "worker_words": user_text})
+            rec["report_unwell"] = "called by code"
+        problems = self._check(answer, known, severity)
+        rec["first_problems"] = problems
+        if problems:
+            msgs.append({"role": "user", "content": dl.fix_request(problems)})
+            answer = await self._think_call(msgs)
+            severity = dl.max_severity(severity, answer.get("safety_level"))
+            problems = self._check(answer, known, severity)
+            rec["rewritten"] = True
+        return answer, problems
+
+    def _check(self, answer: dict[str, Any], known: dict[str, Any], severity: str) -> list[str]:
+        unwell = self._turn_tools.get("report_unwell") or {}
+        return check_answer(answer, known, severe=severity == "severe",
+                            shade_under_1_min=bool(isinstance(unwell, dict) and
+                                                   unwell.get("shade_under_1_min_if_someone_helps")))
+
+    async def _think_call(self, msgs: list[dict[str, Any]]) -> dict[str, Any]:
+        """One structured answer, running the tools the model asks for (appends to msgs)."""
+        for _ in range(self.cfg.max_tool_rounds):
+            resp = await self.client.messages.create(
+                model=self.cfg.think_model, max_tokens=self.cfg.think_max_tokens,
+                system=[{"type": "text", "text": self.think_system, "cache_control": {"type": "ephemeral"}},
+                        {"type": "text", "text": self.system[1]["text"]}],
+                tools=THINK_TOOLS, messages=msgs, thinking={"type": "adaptive"},
+                output_config={"effort": self.cfg.think_effort,
+                               "format": {"type": "json_schema", "schema": dl.ANSWER_SCHEMA}})
+            if resp.stop_reason == "refusal":
+                raise RuntimeError("refusal")
+            msgs.append({"role": "assistant", "content": resp.content})
+            uses = [b for b in resp.content if getattr(b, "type", "") == "tool_use"]
+            if not uses:
+                return dl.parse_answer(resp.content)
+            results = []
+            for b in uses:
+                err = validate_input(b.name, b.input)
+                res = {"INVALID_INPUT": err} if err else await self._tool(b.name, dict(b.input))
+                results.append({"type": "tool_result", "tool_use_id": b.id, "is_error": bool(err) or (
+                    isinstance(res, dict) and res.get("ok") is False), "content": json.dumps(res, ensure_ascii=False)})
+            msgs.append({"role": "user", "content": results})
+        raise RuntimeError("too many tool rounds")
+
+    async def _speak_checked(self, reply: str, on_text: TextCallback | None, on_line: LineCallback | None) -> list[str]:
+        """Arabic-script check (existing guard), then sentence by sentence."""
+        if self.check_script:
+            status, reply, info = await script_guard.enforce_arabic_script(reply, self.rewriter, self.language)
+            if status != "ok":
+                self.events.append({"type": "script_guard", "status": status, **info})
+            if status == "failed":
+                return [await self._say_line("holding", on_text, on_line)]
+        done, rest = script_guard.split_sentences(reply)
+        out = []
+        for s in done + ([rest] if rest.strip() else []):
+            await _call(on_text, s.strip() + " ")
+            out.append(s.strip())
+        return out
+
+    async def _fallback(self, user_text: str, severity: str, route: Route, on_text, on_line,
+                        rec: dict[str, Any]) -> list[str]:
+        """Safety topics -> the safe fixed line for the level (and the alert is sent); others -> honest 'I'm not
+        sure, I'll ask the cooperative and call you back' + a human callback."""
+        if route.is_safety or severity != "none":
+            sev = severity if severity != "none" else (route.safety if route.safety != "none" else "mild")
+            if "report_unwell" not in self._turn_tools and self.worker_id:
+                await self._tool("report_unwell", {"severity": sev, "worker_words": user_text})
+            rec["fallback"] = f"safety line ({sev})"
+            return [await self._say_line("unwell_severe_190" if sev == "severe" else "unwell_first_aid",
+                                         on_text, on_line)]
+        if "request_human_callback" not in self._turn_tools and self.worker_id:
+            await self._tool("request_human_callback", {"topic": user_text[:300], "urgency": "normal"})
+        rec["fallback"] = "not sure + callback"
+        return [await self._say_line("not_sure_callback", on_text, on_line)]
+
+    def _history_pair(self, user_text: str, reply: str) -> None:
+        """Deliberate turns enter the fast path's history as plain text (no thinking blocks cross models), with a
+        compact note of the tool results so the next fast turn knows what happened."""
+        note = {k: v for k, v in self._turn_tools.items() if k != "get_worker_context"}
+        content = user_text + (f"\n[tool results used by Rafiq this turn: {json.dumps(note, ensure_ascii=False)}]"
+                               if note else "")
+        if self.messages and self.messages[-1]["role"] == "user":
+            self.messages.append({"role": "assistant", "content": [{"type": "text", "text": "..."}]})
+        self.messages.append({"role": "user", "content": content})
+        self.messages.append({"role": "assistant", "content": [{"type": "text", "text": reply or "..."}]})
+
+    # ------------------------------------------------------------ call end (memory)
+    async def close(self) -> None:
+        """If the model never called end_call (call cut, /quit): save a short Darija + English summary anyway, so
+        the next call remembers (Part B6). Never raises."""
+        if self._summary_saved or not self.worker_id or not self.transcript:
+            return
+        self._summary_saved = True
+        summary_en, summary_ar = await self._summarise()
+        try:
+            await self.executor.execute("end_call", {
+                "summary": summary_en, "summary_darija": summary_ar, "outcome": "other", "call_reason": self.reason,
+                "language": self.language, "duration_s": round(time.time() - self.started, 1),
+                "tools_called": [c["tool"] for c in self.executor.calls]}, worker_id=self.worker_id)
+        except Exception:  # noqa: BLE001
+            pass
+
+    async def _summarise(self) -> tuple[str, str]:
+        schema = {"type": "object", "additionalProperties": False, "required": ["summary_en", "summary_darija"],
+                  "properties": {"summary_en": {"type": "string"}, "summary_darija": {"type": "string"}}}
+        try:
+            resp = await asyncio.wait_for(self.client.messages.create(
+                model=self.cfg.model, max_tokens=300,
+                system="Summarise this phone call between Rafiq and a worker in ONE short sentence in English and "
+                       "the same sentence in Tunisian Darija (Arabic script). Facts only.",
+                messages=[{"role": "user", "content": dl.transcript_text(self.transcript, 30)}],
+                output_config={"effort": "low", "format": {"type": "json_schema", "schema": schema}}), 6)
+            data = json.loads("".join(getattr(b, "text", "") for b in resp.content))
+            return str(data["summary_en"])[:500], str(data["summary_darija"])[:500]
+        except Exception:  # noqa: BLE001
+            last = self.transcript[-1][1] if self.transcript else ""
+            return f"call ended without summary; last: {last[:200]}", ""

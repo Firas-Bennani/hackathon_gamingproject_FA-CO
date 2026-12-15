@@ -113,6 +113,45 @@ def main() -> int:
           r.get("qr_validated") and r.get("points_credited", 0) > 0 and r.get("progress_before") == 34
           and r.get("progress_pct") == 37, f"points={r.get('points_credited')}")
 
+    # Part D: delivery + daily payment
+    # accept -> mission_assigned (WS) + admin list; deliver (verified at the partner, cash payout recorded);
+    # confirmation_call (Rafiq summary, n8n or direct Pipecat); weekly invoice; micro-point end-of-day payouts.
+    # Ends with reset + morning so heat_extreme below still has an accepted mission to pause.
+    r = c.post(f"/missions/{mid}/accept", json={"worker_id": "w-am-salah"})
+    admin = c.get("/admin/missions", params={"status": "accepted"}).json()
+    row = next((x for x in admin if x.get("mission_id") == mid), {})
+    time.sleep(0.5 if ws else 0)
+    ws_ok = ws is None or not ws.ok or "mission_assigned" in ws.types()
+    check("accept: mission_assigned + admin missions list",
+          r.status_code == 200 and row.get("worker_display") == "Am Salah" and ws_ok,
+          f"status={row.get('status')} ws={'ok' if ws_ok else 'missing mission_assigned'}")
+    d = c.post("/admin/demo/step/deliver").json()
+    earn = c.get("/workers/w-am-salah/earnings").json()
+    check("deliver: delivered_verified + cash payout recorded + paid today",
+          d.get("status") == "delivered_verified" and d.get("payout", {}).get("ok") is True
+          and earn.get("paid_today", 0) > 0 and earn.get("due_unpaid") == 0,
+          f"pay={d.get('amount_to_pay')} TND vision={d.get('verification', {}).get('vision_status')}")
+    cc = c.post("/admin/demo/step/confirmation_call").json()
+    sm = cc.get("summary", {})
+    parts = sum(round(x["subtotal"] * 1000) for x in sm.get("lines", [])) + \
+        sum(round(x["amount"] * 1000) for x in sm.get("extras", []))
+    check("confirmation_call: summary lines + extras == total, call queued",
+          bool(sm.get("lines")) and parts == round(sm.get("total", -1) * 1000) and sm.get("paid") is True
+          and bool(cc.get("call")), f"via={cc.get('call', {}).get('via')} status={cc.get('call', {}).get('status')}")
+    inv = c.get("/collab/partner-recycler-todo/invoice").json()
+    t = inv.get("totals", {})
+    check("weekly invoice: 5% + 3% + 12% of the week's verified missions",
+          any(x.get("mission_id") == mid for x in inv.get("lines", [])) and round(
+              (t.get("protection", 0) + t.get("equipment", 0) + t.get("platform", 0)) * 1000) == round(
+              t.get("invoiced", -1) * 1000), f"week={inv.get('week')} invoiced={t.get('invoiced')} TND")
+    mp = c.get("/micropoints/mp-bab-souika/daily-payouts").json()
+    due = mp.get("totals", {}).get("due", 0)
+    pay = c.post("/micropoints/mp-bab-souika/payout", json={"worker_id": "w-moussa"}).json()
+    check("micro-point: end-of-day payout from the cash float",
+          due > 0 and pay.get("total_paid") == due, f"due={due} paid={pay.get('total_paid')}")
+    c.post("/admin/demo/reset")
+    mid = c.post("/admin/demo/step/morning").json().get("mission", {}).get("mission_id")
+
     c.post(f"/missions/{mid}/accept", json={"worker_id": "w-am-salah"})
     r = c.post("/admin/demo/step/heat_extreme").json()
     check("heat_extreme: missions paused", r.get("level") == "extreme" and mid in r.get("affected_missions", []),
@@ -127,6 +166,20 @@ def main() -> int:
 
     r = c.post("/admin/demo/step/boss_win").json()
     check("boss_win: boss defeated", r.get("defeated") is True)
+
+    # Part F: nearby missions (no work in Bab Souika -> Rafiq suggests the nearest areas that have work)
+    r = c.post("/admin/demo/step/no_mission_here").json()
+    nb = (r.get("nearby") or {}).get("suggestions") or []
+    dists = [s.get("distance_km", 99) for s in nb]
+    check("no_mission_here: 0 missions in Bab Souika", r.get("bab_souika_missions") == 0,
+          f"heat={r.get('heat_level')} clock={r.get('demo_clock')}")
+    check("no_mission_here: 1-2 nearby suggestions, nearest first, within 2.5 km",
+          1 <= len(nb) <= 2 and dists == sorted(dists) and all(d <= 2.5 for d in dists),
+          ", ".join(f"{s.get('area_label')} {s.get('distance_km')} km {s.get('minutes')} min" for s in nb)
+          or f"reason={(r.get('nearby') or {}).get('reason')}")
+    tl = c.post("/rafiq/tools/find_missions_nearby", json={"worker_id": "w-am-salah"}).json()
+    check("no_mission_here: Rafiq tool find_missions_nearby agrees",
+          [s.get("mission_id") for s in tl.get("suggestions", [])] == [s.get("mission_id") for s in nb])
 
     sup = c.get("/collab/partner-recycler-todo/supply").json()
     check("dashboard: supply + split", sup.get("total_kg", 0) > 0 and sup.get("split", {}).get("worker") == 0.8)

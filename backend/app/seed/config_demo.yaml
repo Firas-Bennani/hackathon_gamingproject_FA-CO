@@ -1,11 +1,12 @@
 # ALL values here are DEMO placeholders (spec §6). Replace with real partner/health-expert values (TEAM).
 split:            { worker: 0.80, social_fund: 0.05, equipment_fund: 0.03, platform: 0.12 }
 materials:        # DEMO prices in TND per kg - replace with real partner prices (TEAM)
-  pet:       { base_price: 0.80, middleman_price: 0.55, kg_per_item: 0.03 }
-  can:       { base_price: 2.00, middleman_price: 1.50, kg_per_item: 0.015 }
-  cardboard: { base_price: 0.25, middleman_price: 0.15, kg_per_item: 0.20 }
-  glass:     { base_price: 0.10, middleman_price: 0.05, kg_per_item: 0.35 }
-  organic:   { base_price: 0.00, middleman_price: 0.00, kg_per_item: 0.30 }   # routed to composting partner
+  # unit = how Rafiq tells the quantity in the confirmation call (item: "N bottles at X each"; kg: "N kg at X")
+  pet:       { base_price: 0.80, middleman_price: 0.55, kg_per_item: 0.03, unit: item }
+  can:       { base_price: 2.00, middleman_price: 1.50, kg_per_item: 0.015, unit: item }
+  cardboard: { base_price: 0.25, middleman_price: 0.15, kg_per_item: 0.20, unit: kg }
+  glass:     { base_price: 0.10, middleman_price: 0.05, kg_per_item: 0.35, unit: kg }
+  organic:   { base_price: 0.00, middleman_price: 0.00, kg_per_item: 0.30, unit: kg }   # routed to composting partner
 mission_fees:
   per_km_after_first: 0.40
   medina_difficulty_flat: 1.50     # stairs / narrow streets flag on pickup points
@@ -29,6 +30,12 @@ heat:             # DEMO thresholds on apparent temperature (C) - validate with 
   override_minutes: 180            # how long an admin override stays valid
   offline_fallback: { level: normal, apparent_temp: 24.0 }   # used when Open-Meteo is off/unreachable
 qr: { ttl_seconds: 60 }
+delivery:         # DEMO: partner-side delivery verification + daily payment (Part D)
+  min_ratio: 0.5                   # real kg / estimated kg below this -> needs_review (never a penalty)
+  max_ratio: 2.0                   # ... above this -> needs_review
+  photo_tolerance_ratio: 0.5       # per material: |photo kg - weighed kg| allowed = max(ratio * weighed kg, min_kg)
+  photo_tolerance_min_kg: 1.0
+  payout_overdue_hours: 24         # worker share still due this long after verification -> admin overdue list
 fraud:
   max_same_hash_per_user_per_day: 1
   max_objects_per_user_per_day: 60
@@ -56,7 +63,21 @@ areas:
   ben-arous:  { lat: 36.7531, lon: 10.2189, label: "Ben Arous" }
   ariana:     { lat: 36.8625, lon: 10.1956, label: "Ariana" }
   manouba:    { lat: 36.8081, lon: 10.0972, label: "Manouba" }
+  # Part F nearby areas (Tunis medina). DEMO coordinates, verified: false - TEAM must check them on the ground.
+  # 'aliases' = other spellings the worker / ASR may use (matched by geo.normalise_area).
+  bab-bnet:   { lat: 36.8003, lon: 10.1640, label: "Bab Bnet", verified: false, aliases: ["bab bnet", "bab benet", "bab el bnet", "باب البنات", "باب بنات"] }
+  halfaouine: { lat: 36.8075, lon: 10.1700, label: "Halfaouine", verified: false, aliases: ["halfaouin", "el halfaouine", "الحلفاوين"] }
+  bab-jedid:  { lat: 36.7930, lon: 10.1720, label: "Bab Jedid", verified: false, aliases: ["bab jdid", "bab el jedid", "باب الجديد", "باب جديد"] }
 default_area: bab-souika
+# Part F: when there is no mission in the worker's area, Rafiq suggests the nearest area that has work (DEMO values).
+# collector_max_km = COLLECTOR_MAX_KM, rider_max_km = RIDER_MAX_KM (names used by the team).
+nearby:
+  collector_max_km: 2.5            # COLLECTOR_MAX_KM: collectors walk with a cart
+  rider_max_km: 8                  # RIDER_MAX_KM
+  walking_m_per_min: 75            # same speed as shade minutes
+  riding_km_per_h: 15
+  mission_min_minutes: 60          # arrival + this must still fit before the end of the mission window
+  max_suggestions: 2
 esg:              # DEMO kg CO2e avoided per kg recycled - replace with partner/LCA factors (TEAM)
   co2_avoided_per_kg: { pet: 1.5, can: 9.0, cardboard: 0.9, glass: 0.3, organic: 0.5 }
   pseudonym_salt_env: QR_SECRET    # collector ids are pseudonymised with a salted hash
@@ -64,3 +85,5 @@ demo:             # DEMO: the jury demo must work at any hour (decision #43)
   morning_clock: "07:30"   # the 'morning' step sets the demo clock to this (unless DEMO_CLOCK is set in .env)
   worker: w-am-salah
   homes: 14                # Bab Souika mission offered to Am Salah by the 'morning' step
+supervision:      # DEMO (Parts A4/B4): supervisor alerted by simulated SMS + admin list GET /admin/alerts (TEAM: real number)
+  supervisor_phone: "+21600000900"

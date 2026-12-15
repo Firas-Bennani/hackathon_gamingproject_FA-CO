@@ -82,6 +82,33 @@ def _onnx_predict(model: dict[str, Any], img) -> list[dict[str, Any]]:
     return [{"label": labels[str(idx)] if isinstance(labels, dict) else labels[idx], "confidence": conf}]
 
 
+def predict(model: dict[str, Any], img) -> list[dict[str, Any]]:
+    """Model predictions restricted to known materials (shared by /classify and count_items)."""
+    preds = model["predict"](img) if model["kind"] == "predict_py" else _onnx_predict(model, img)
+    return [p for p in preds if str(p.get("label")) in MATERIALS]
+
+
+def count_items(img) -> dict[str, int] | None:
+    """Items per material visible on a photo (delivery verification). None = vision unavailable (no model in
+    VISION_MODEL_DIR, model failed to load or to run): the caller must then decide without the photo count."""
+    try:
+        model = _load_model()
+    except Exception as e:  # noqa: BLE001
+        log.warning(f"vision model failed to load: {e}")
+        return None
+    if model is None:
+        return None
+    try:
+        preds = predict(model, img)
+    except Exception as e:  # noqa: BLE001
+        log.warning(f"vision predict failed: {e}")
+        return None
+    out: dict[str, int] = {}
+    for p in preds:
+        out[str(p["label"])] = out.get(str(p["label"]), 0) + 1
+    return out
+
+
 @router.post("/classify", summary="Server-side fallback classification (multipart image)")
 async def classify(image: UploadFile = File(...)):
     try:
@@ -103,8 +130,7 @@ async def classify(image: UploadFile = File(...)):
     if model is None:
         raise bad("vision_model_missing", 503, image_phash=phash,
                   message="Chaima's model not installed in VISION_MODEL_DIR; use on-device inference")
-    preds = model["predict"](img) if model["kind"] == "predict_py" else _onnx_predict(model, img)
-    preds = [p for p in preds if str(p.get("label")) in MATERIALS]
+    preds = predict(model, img)
     if not preds:
         return {"material": None, "confidence": 0.0, "image_phash": phash}
     top = max(preds, key=lambda p: p.get("confidence", 0))

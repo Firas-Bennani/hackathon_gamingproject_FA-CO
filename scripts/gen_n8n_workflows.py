@@ -116,6 +116,17 @@ TOOLS = [
     ("wf_tool_end", "rafiq/end", "end_call", [],
      {"worker_id": "w-am-salah", "summary": "Accepted the Bab Souika mission.", "outcome": "accepted",
       "tools_called": ["list_available_missions", "accept_mission"], "duration_s": 95}),
+    # Parts B / D / F (decisions #50-#55)
+    ("wf_tool_nearby", "rafiq/nearby", "find_missions_nearby", ["worker_id"],
+     {"worker_id": "w-am-salah", "area_or_coords": "bab-souika"}),
+    ("wf_tool_notify", "rafiq/notify", "notify_when_available", ["worker_id"],
+     {"worker_id": "w-am-salah", "area": "bab-souika", "until": "18:00"}),
+    ("wf_tool_callback", "rafiq/callback", "request_human_callback", ["worker_id"],
+     {"worker_id": "w-am-salah", "topic": "asks how to register with the CNSS", "urgency": "normal"}),
+    ("wf_tool_context", "rafiq/context", "get_worker_context", ["worker_id"], {"worker_id": "w-am-salah"}),
+    ("wf_tool_earnings", "rafiq/earnings", "get_earnings", ["worker_id"], {"worker_id": "w-am-salah"}),
+    ("wf_tool_delivery_summary", "rafiq/delivery-summary", "get_delivery_summary", ["mission_id"],
+     {"mission_id": "REPLACE_WITH_DELIVERED_MISSION_ID"}),
 ]
 
 

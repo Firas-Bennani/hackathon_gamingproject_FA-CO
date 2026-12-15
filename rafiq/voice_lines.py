@@ -30,6 +30,9 @@ from typing import Awaitable, Callable
 import yaml
 
 HERE = Path(__file__).resolve().parent
+import sys as _sys  # noqa: E402
+_sys.path.insert(0, str(HERE))
+import pronunciation  # noqa: E402  (Part E3: respellings applied right before TTS)
 LINES_PATH = HERE / "prompts" / "fixed_lines.yaml"
 AUDIO_DIR = HERE / "audio"
 RECORDED_DIR = AUDIO_DIR / "recorded"
@@ -37,7 +40,9 @@ RAW_DIR = AUDIO_DIR / "recorded_raw"
 CACHE_DIR = AUDIO_DIR / "cache"
 SAMPLE_RATE = 24000
 LINE_IDS = ("greeting", "ask_work", "safety_reminder", "heat_dangerous", "heat_extreme", "unwell_first_aid",
-            "unwell_severe_190", "holding", "closing", "dtmf_language_menu")
+            "unwell_severe_190", "holding", "closing", "dtmf_language_menu",
+            "thinking_short", "thinking_health", "not_sure_callback", "protection_reminder",
+            "delivery_instructions", "after_decline")
 REQUIRED_FIELDS = ("darija", "latin", "en")
 
 # PCM synthesizer: (text, voice, rate) -> 16-bit mono PCM at SAMPLE_RATE. Injectable for tests.
@@ -91,9 +96,27 @@ def recording_path(line_id: str, language: str | None = "darija") -> Path:
     return RECORDED_DIR / f"{line_id}{suffix}"
 
 
-def cache_path(text: str, voice: str, rate: str | None = None) -> Path:
-    h = hashlib.sha256(f"{voice}|{rate or tts_rate()}|{text.strip()}".encode("utf-8")).hexdigest()[:24]
+def tts_text(text: str, voice: str, raw: bool = False) -> str:
+    """What the voice really reads: the pronunciation dictionary is applied for Arabic voices (Part E3)."""
+    return pronunciation.speakable(text.strip(), voice, raw=raw)
+
+
+def cache_path(text: str, voice: str, rate: str | None = None, raw: bool = False) -> Path:
+    """Key = voice + rate + pronunciation-dictionary hash + the text sent to the voice, so a dictionary change means
+    a new file (re-synthesised) and --raw audio never collides with the dictionary version."""
+    pron = "raw" if raw or not pronunciation.is_arabic_voice(voice) else pronunciation.dict_hash()
+    key = f"{voice}|{rate or tts_rate()}|{pron}|{tts_text(text, voice, raw)}"
+    h = hashlib.sha256(key.encode("utf-8")).hexdigest()[:24]
     return CACHE_DIR / f"{voice}-{h}.wav"
+
+
+def line_id_for_text(text: str, language: str | None = "darija") -> str | None:
+    """Fixed line whose text is exactly `text` (so a TTS service can play its real recording)."""
+    t = (text or "").strip()
+    for line_id in load_lines():
+        if line_text(line_id, language) == t:
+            return line_id
+    return None
 
 
 def write_wav(path: Path, pcm: bytes, sample_rate: int = SAMPLE_RATE) -> None:
@@ -175,13 +198,16 @@ async def edge_synthesize(text: str, voice: str, rate: str) -> bytes:
 
 
 async def tts_audio(text: str, voice: str, rate: str | None = None, *, live: bool = True,
-                    synth: Synth | None = None, timeout_s: float | None = None) -> tuple[bytes, int, str]:
+                    synth: Synth | None = None, timeout_s: float | None = None,
+                    raw: bool = False) -> tuple[bytes, int, str]:
     """Cache first, then edge-tts live (written to the cache). Returns (pcm, sample_rate, source).
+    The pronunciation dictionary is applied to Arabic voices unless raw=True.
 
     Raises TTSUnavailable when the text is not cached and live synthesis is off or fails.
     """
     rate = rate or tts_rate()
-    path = cache_path(text, voice, rate)
+    path = cache_path(text, voice, rate, raw=raw)
+    text = tts_text(text, voice, raw)
     cached = read_wav(path)
     if cached:
         return cached[0], cached[1], "cache"

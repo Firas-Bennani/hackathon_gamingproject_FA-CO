@@ -53,17 +53,20 @@ heat_extreme:
 
 unwell_first_aid:
   review: TO REVIEW BY NATIVE SPEAKER
-  darija: "وقف الخدمة توا. أقعد في الظل واشرب الماء بالشوية. أنا معاك."
-  latin: "Wa9ef el khedma tawa. O93ed fel dhel w echreb el ma bechwaya. Ana m3ak."
-  en: "Stop working now. Sit in the shade and drink water slowly. I'm with you."
-  fr: "Arrêtez de travailler maintenant. Asseyez-vous à l'ombre et buvez de l'eau doucement. Je suis avec vous."
+  # Mild case (Part A3): nearest shade, water slowly, rest, mission paused with no penalty.
+  darija: "وقف الخدمة توا وارتاح في أقرب ظل. اشرب الماء بالشوية. الميسيون وقفناها، وما عليك حتى عقوبة. أنا معاك."
+  latin: "Wa9ef el khedma tawa w erta7 fi a9rab dhel. Echreb el ma bechwaya. El mission wa9afnaha, w ma 3lik 7atta 3o9oba. Ana m3ak."
+  en: "Stop working now and rest in the nearest shade. Drink water slowly. We paused the mission, with no penalty at all. I'm with you."
+  fr: "Arrêtez maintenant et reposez-vous à l'ombre la plus proche. Buvez de l'eau doucement. La mission est en pause, sans aucune pénalité. Je suis avec vous."
 
 unwell_severe_190:
   review: TO REVIEW BY NATIVE SPEAKER
-  darija: "هذا خطير. عيط توا للسامو على مية وتسعين، واحد تسعة صفر. أقعد في الظل وما تبقاش وحدك."
-  latin: "Hedha khatir. 3ayet tawa lel SAMU 3la mya w tes3in, wa7ed tes3a sfer. O93ed fel dhel w ma tob9ach wa7dek."
-  en: "This is serious. Call SAMU now on 190 — one, nine, zero. Sit in the shade and don't stay alone."
-  fr: "C'est grave. Appelez le SAMU maintenant au 190 : un, neuf, zéro. Asseyez-vous à l'ombre et ne restez pas seul."
+  # Severe case (Part A3): (a) call 190 now, (b) stop, sit or lie down WHERE YOU ARE, do not walk,
+  # (c) we alerted your contact (an alert, never an arrival time), (d) stay on the line / call me back.
+  darija: "اطلب مية وتسعين توا. ما تمشيش: أقعد ولا اتمدد في البلاصة اللي إنت فيها. بعثنا خبر للشخص متاعك. ابقى معايا على الخط، ولا عاود عيطلي."
+  latin: "Otlob mya w tes3in tawa. Ma temchich: o93ed walla etmedd fel blasa elli enti fiha. Ba3thna khbar lel chakhs mte3ek. Ob9a m3aya 3al khatt, walla 3awed 3aytli."
+  en: "Call 190 now. Don't walk: sit or lie down where you are. We alerted your contact. Stay on the line with me, or call me back."
+  fr: "Appelez le 190 maintenant. Ne marchez pas : asseyez-vous ou allongez-vous là où vous êtes. Nous avons prévenu votre contact. Restez en ligne avec moi, ou rappelez-moi."
 
 holding:
   review: TO REVIEW BY NATIVE SPEAKER
@@ -85,3 +88,51 @@ dtmf_language_menu:
   latin: "Lel darja, enzel 3la wa7ed. Lel fransiya, enzel 3la thnin. Lel inglizia, enzel 3la thletha."
   en: "For Darija, press 1. For French, press 2. For English, press 3."
   fr: "Pour la darija, appuyez sur 1. Pour le français, appuyez sur 2. Pour l'anglais, appuyez sur 3."
+
+thinking_short:
+  review: TO REVIEW BY NATIVE SPEAKER
+  # Played IMMEDIATELY when the deliberate path starts (Part B5), any non-health topic.
+  darija: "لحظة، خليني نثبت."
+  latin: "La7dha, khallini nthabbet."
+  en: "One moment, let me check."
+  fr: "Un instant, je vérifie."
+
+thinking_health:
+  review: TO REVIEW BY NATIVE SPEAKER
+  # Played IMMEDIATELY when the deliberate path starts on a health / safety topic (Part B5).
+  darija: "فهمتك، خليني نشوف أحسن حاجة ليك."
+  latin: "Fhemtek, khallini nchouf a7sen 7aja lik."
+  en: "I understand, let me see what is best for you."
+  fr: "Je vous comprends, je regarde ce qui est le mieux pour vous."
+
+not_sure_callback:
+  review: TO REVIEW BY NATIVE SPEAKER
+  # Honest uncertainty (Part B3/B4): said when the checked answer cannot be trusted or the think step timed out.
+  darija: "موش متأكد، باش نسأل الكوبيراتيف ونعاودلك."
+  latin: "Mouch mt2akked, bech nes2el el coopérative w n3awedlek."
+  en: "I'm not sure, I'll ask the cooperative and call you back."
+  fr: "Je ne suis pas sûr, je demande à la coopérative et je vous rappelle."
+
+protection_reminder:
+  review: TO REVIEW BY NATIVE SPEAKER
+  # Always said after the worker confirms a mission (Part D2).
+  darija: "قبل ما تبدا: البس القفازات والبافيت والجيلي، وهز معاك الماء، وما تخدمش في أسخن الوقت. تنجم توقف وقت ما تحب وما عليك حتى عقوبة. كان تحس روحك موش لاباس، عيطلي."
+  latin: "9bal ma tebda: elbes el gants w el bavette w el gilet, w hezz m3ak el ma, w ma tekhdemch fi askhen el wa9t. Tnajjem two9ef wa9t ma t7eb w ma 3lik 7atta 3o9oba. Ken t7es rou7ek mouch labes, 3aytli."
+  en: "Before you start: wear gloves, mask and vest, take water, and avoid the hottest hours. You can stop at any time with no penalty. If you feel unwell, call me."
+  fr: "Avant de commencer : gants, masque et gilet, prenez de l'eau, évitez les heures les plus chaudes. Vous pouvez arrêter à tout moment, sans pénalité. Si vous ne vous sentez pas bien, appelez-moi."
+
+delivery_instructions:
+  review: TO REVIEW BY NATIVE SPEAKER
+  # Said right after protection_reminder (Part D2).
+  darija: "كي توصل للمعمل ولا لنقطة الرسكلة، الشريك يصوّر الحاجة اللي جبتها باش يثبت ويحسب، ويخلصك حقك كاش، ومن بعد نعيطلك باش نأكدلك."
+  latin: "Ki toussel lel ma3mel walla l nou9tet er-recyclage, ech-charik ysawwer el 7aja elli jebtha bech ythabbet w y7seb, w ykhallsek 7a99ek cash, w men ba3d n3aytlek bech n2akkedlek."
+  en: "At the recycling centre or factory, the partner takes a photo of what you bring to check and count it, pays you your share in cash, and then I call you to confirm."
+  fr: "Au centre de recyclage ou à l'usine, le partenaire photographie ce que vous apportez pour vérifier et compter, vous paie votre part en espèces, puis je vous appelle pour confirmer."
+
+after_decline:
+  review: TO REVIEW BY NATIVE SPEAKER
+  # Asked ONCE after a declined mission (Part D1). A decline never means "not working today".
+  darija: "ما فما حتى مشكل. تحب ميسيون أخرى اليوم، ولا ترتاح اليوم؟"
+  latin: "Ma fama 7atta mochkla. T7eb mission okhra lyoum, walla terta7 lyoum?"
+  en: "No problem at all. Do you want another mission today, or rest today?"
+  fr: "Aucun problème. Vous voulez une autre mission aujourd'hui, ou vous reposer aujourd'hui ?"

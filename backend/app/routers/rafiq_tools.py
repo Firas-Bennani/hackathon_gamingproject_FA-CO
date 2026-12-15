@@ -27,14 +27,11 @@ router = APIRouter(prefix="/rafiq/tools", tags=["rafiq-tools"], dependencies=[De
 TOOLS = ["get_worker_profile", "set_availability", "get_heat_status", "list_available_missions",
          "get_price_breakdown", "accept_mission", "decline_mission", "contest_price", "report_unwell",
          "find_shade", "end_call"]
+TOOLS += ["find_missions_nearby", "notify_when_available"]  # Part F
+TOOLS += ["get_delivery_summary", "get_earnings"]  # Part D: confirmation call after delivery, worker ledger
+TOOLS += ["request_human_callback", "get_worker_context"]  # Part B: honest uncertainty + deliberate-path context
 
-
-def money_words(total: float | None) -> dict[str, int] | None:
-    """17.021 -> {dinars: 17, millimes: 21}: Rafiq says the two integers, never adds or rounds them itself."""
-    if total is None:
-        return None
-    millimes = int(round(float(total) * 1000))
-    return {"dinars": millimes // 1000, "millimes": millimes % 1000}
+from ..services.money import money_words  # noqa: E402,F401  (moved to a service; still importable from here)
 
 
 def price_terms(pq) -> dict[str, Any]:
@@ -134,15 +131,23 @@ def _dispatch(tool: str, a: dict[str, Any], db: Session, conf: dict, fx: Effects
                 "floor_applied": pq.floor_applied, "kind": pq.kind, **price_terms(pq)}
     if tool == "accept_mission":
         m = ops.get_mission(db, a.get("mission_id", ""))
-        ops.accept(db, m, a.get("worker_id"), conf)
+        ops.accept(db, m, a.get("worker_id"), conf, fx)  # WS mission_assigned
         pq = ops.current_quote(db, m)
         return {"ok": True, "mission_id": m.id, "window": ops.mission_public(db, m, conf)["window"],
                 "accepted_total_tnd": pq.total if pq else None, "accepted_total": money_words(pq.total if pq else None),
                 **price_terms(pq)}
     if tool == "decline_mission":
         m = ops.get_mission(db, a.get("mission_id", ""))
-        ops.decline(db, m, a.get("worker_id"))
-        return {"ok": True, "penalty": 0}
+        ops.decline(db, m, a.get("worker_id"), conf)  # back to the pool, re-offered fairly to someone else
+        return {"ok": True, "penalty": 0, "reoffered_to_other_worker": m.worker_id is not None}  # never the name
+    if tool == "get_delivery_summary":  # Part D: Rafiq's confirmation call (every number computed here)
+        from ..services.delivery import delivery_summary
+
+        return delivery_summary(db, ops.get_mission(db, a.get("mission_id", "")), conf)
+    if tool == "get_earnings":
+        from ..services.earnings import worker_earnings
+
+        return worker_earnings(db, _worker(db, a.get("worker_id")).id, conf)
     if tool == "contest_price":
         m = ops.get_mission(db, a.get("mission_id", ""))
         c = Contest(mission_id=m.id, worker_id=a.get("worker_id") or m.worker_id,
@@ -160,8 +165,31 @@ def _dispatch(tool: str, a: dict[str, Any], db: Session, conf: dict, fx: Effects
         sev = a.get("severity") if a.get("severity") in ("mild", "severe") else "mild"
         r = report_unwell(db, w, UnwellIn(lat=lat, lon=lon, area=area, severity=sev,
                                           worker_words=a.get("worker_words")), conf, fx)
-        return {"shade": [{"name": z["name"], "minutes": z["minutes"]} for z in r["shade"]],
-                "contact_alerted": r["contact_alerted"], "call_190": r["call_190"], "report_id": r["report_id"]}
+        out = {"severity": sev, "call_190": r["call_190"], "report_id": r["report_id"],
+               # contact: an SMS alert was SENT. Nothing is known about arrival: never say "on the way" (Part A2)
+               "contact_alerted": r["contact_alerted"], "contact_status": r["contact_status"],
+               "supervisor_alerted": r["supervisor_alerted"], "missions_paused": r["missions_paused"],
+               "penalty": 0}
+        if sev == "severe":  # Part A3: stay where you are; shade only if < 1 min AND someone can help you move
+            out["do_not_walk"] = True
+            out["shade"] = []
+            if r["shade_under_1_min"]:
+                out["shade_under_1_min_if_someone_helps"] = r["shade_under_1_min"]
+        else:
+            out["shade"] = [{"name": z["name"], "minutes": z["minutes"]} for z in r["shade"]]
+        return out
+    if tool == "request_human_callback":  # Part B4: honest uncertainty -> a person calls back
+        from .rafiq_support import request_callback
+
+        w = _worker(db, a.get("worker_id"))
+        urgency = a.get("urgency") if a.get("urgency") in ("low", "normal", "urgent") else "normal"
+        al = request_callback(db, w, a.get("topic") or "(no topic)", urgency, conf, fx, a.get("reason"))
+        return {"ok": True, "callback_id": al.id, "urgency": al.urgency,
+                "what_to_say": "a person from the cooperative will call back; no time is promised"}
+    if tool == "get_worker_context":  # Part B2: full context for the deliberate path
+        from .rafiq_support import worker_context
+
+        return worker_context(db, _worker(db, a.get("worker_id")), conf)
     if tool == "find_shade":
         lat, lon, area = parse_place(a.get("area_or_coords"), conf)
         if lat is None:
@@ -171,9 +199,29 @@ def _dispatch(tool: str, a: dict[str, Any], db: Session, conf: dict, fx: Effects
     if tool == "end_call":
         log = CallLog(worker_id=a.get("worker_id"), language=a.get("language") or "darija",
                       transcript=a.get("transcript"), summary=a.get("summary"),
+                      summary_darija=a.get("summary_darija"), reason=a.get("call_reason"),
                       tools_called=a.get("tools_called") or [], outcome=a.get("outcome"),
                       duration_s=a.get("duration_s"))
         db.add(log)
         db.flush()
         return {"ok": True, "call_log_id": log.id}
+    if tool == "find_missions_nearby":  # Part F: no work here -> nearest areas with work (backend computes all)
+        from ..services.nearby import find_nearby
+
+        w = _worker(db, a.get("worker_id"))
+        lat, lon, area = parse_place(a.get("area_or_coords"), conf)
+        r = find_nearby(db, w, conf, area=area, lat=lat, lon=lon)
+        return {"origin_area": r["origin"]["area"], "origin_label": r["origin"]["area_label"],
+                "heat_level": r["heat_level"], "mode": r["mode"], "max_km": r["max_km"],
+                "suggestions": r["suggestions"], "reason": r["reason"]}
+    if tool == "notify_when_available":
+        from ..services.nearby import create_request
+
+        w = _worker(db, a.get("worker_id"))
+        _, _, area = parse_place(a.get("area"), conf)
+        try:
+            r = create_request(db, w, area, a.get("until"), conf, fx)
+        except ValueError:
+            return {"ok": False, "error": "invalid_until"}
+        return {"ok": True, "request_id": r.id, "area": r.area, "until_local": f"{r.until:%H:%M}"}
     raise bad("unknown_tool", 404, tools=TOOLS)

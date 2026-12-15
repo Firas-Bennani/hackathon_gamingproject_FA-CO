@@ -91,16 +91,19 @@ def test_brain_rewrites_mixed_reply_before_output_and_fixes_history():
     fake = FakeClient([[text(MIXED)], [text("باهي")]])
     b, out = brain(fake), []
     said = run(b.turn("chnowa fama?", out.append))
-    assert out == [said] and not sg.latin_words(said) and "باب سويقة" in said  # one emission, already fixed
+    # emitted sentence by sentence, each one already fixed (nothing Latin ever reaches on_text / the TTS)
+    assert "".join(out).strip() == said and all(not sg.latin_words(o) for o in out) and "باب سويقة" in said
     assert len(fake.rewrite_requests) == 1 and b.events[0]["status"] == "rewritten"
     assert b.messages[-1] == {"role": "assistant", "content": [{"type": "text", "text": said}]}
+    assert b.routes[0]["route"] == "scripted"
 
 
 def test_brain_uses_holding_line_when_rewrite_still_latin():
     fake = FakeClient([[text(MIXED)]], rewrite_reply="toujours en latin")
     b, out = brain(fake), []
     said = run(b.turn("chnowa fama?", out.append))
-    assert said == line_text("holding") and out == [said]
+    # the Latin sentence is replaced by the holding line; the clean Arabic sentence is still said
+    assert said.startswith(line_text("holding")) and not sg.latin_words(said) and "".join(out).strip() == said
     assert b.events[0]["status"] == "failed" and b.events[0]["still_latin"]
 
 

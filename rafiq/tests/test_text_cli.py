@@ -90,7 +90,7 @@ def test_conversation_log_is_utf8_markdown(tmp_path):
     assert log.path.name == "2026-12-15_19-12-00.md"
     md = log.path.read_text(encoding="utf-8")
     assert "**Rafiq:** فما ميسيون في باب سويقة." in md and "| list_available_missions | direct | 41 |" in md
-    assert "script check: rewritten" in md and "holding line said: لحظة" in md and "{'direct': 2}" in md
+    assert "script check: rewritten" in md and "fixed line said: لحظة" in md and "{'direct': 2}" in md
     assert ConversationLog(tmp_path, now=datetime(2026, 12, 15, 19, 12, 0)).path.name.endswith("_2.md")
 
 

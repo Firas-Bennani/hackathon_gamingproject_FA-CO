@@ -76,8 +76,15 @@ class EdgeTTSService(TTSService):
         try:
             await self.start_tts_usage_metrics(text)
             try:
-                pcm, sr, source = await vl.tts_audio(text, voice, rate, synth=self._synth,
-                                                     timeout_s=self._live_timeout_s)
+                # A fixed line (thinking / protection / delivery lines are pushed as text to keep the order):
+                # its real recording wins over TTS. Otherwise cache -> edge live, pronunciation dictionary applied.
+                line_id = vl.line_id_for_text(text, self._holding_language)
+                rec = vl.read_wav(vl.recording_path(line_id, self._holding_language)) if line_id else None
+                if rec:
+                    pcm, sr, source = rec[0], rec[1], "recording"
+                else:
+                    pcm, sr, source = await vl.tts_audio(text, voice, rate, synth=self._synth,
+                                                         timeout_s=self._live_timeout_s)
             except vl.TTSUnavailable as e:
                 self.sources.append("fallback")
                 async for frame in self._fallback(text, context_id, str(e)):

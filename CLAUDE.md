@@ -32,6 +32,10 @@ docker compose up -d                                             # postgres + ba
 - Local time = `services/clock.local_now()` (honours DEMO_CLOCK / the morning step's 07:30); never datetime.now() for schedules.
 - Darija text for TTS is Arabic script only (`rafiq/script_guard.py`); Latin transcriptions only in HTML comments of prompts.
 - Entry points load `.env` via `rafiq/envload.py` (`load_env()`, `require_keys()`); never print key values.
+- Rafiq turns: `turn_router.py` -> fast path (Haiku) or deliberate path (RAFIQ_THINK_MODEL, structured answer checked by
+  `fact_check.py` before speaking). Voice (`voice_brain.BrainProcessor`) and text use the SAME `RafiqBrain`.
+- Amounts Rafiq says in code-built sentences use `rafiq/darija_numbers.py`; TTS respellings only in `prompts/pronunciation.yaml`.
+- Money: the worker share is DUE at delivery verification and paid by partner/micro-point (`/payout`); ReLoop never holds it.
 - Commit small, run tests first. No pushes.
 
 ## Current milestone

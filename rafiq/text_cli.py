@@ -2,6 +2,7 @@
 
   .venv/Scripts/python rafiq/text_cli.py --worker w-am-salah            # needs ANTHROPIC_API_KEY in .env
   .venv/Scripts/python rafiq/text_cli.py --worker w-am-salah --fake     # no API call: scripted fake LLM (tests tools)
+  .venv/Scripts/python rafiq/text_cli.py --call-reason delivery_confirmed --mission <id>   # confirmation call
 
 Type the worker's words (Darija in Latin or Arabic script). Commands: /quit, /tools (tool call log).
 Each session is saved in UTF-8 to rafiq/logs/<date-time>.md (turns, tools with route n8n/direct, timings, script
@@ -11,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import json
 import sys
 import time
 from datetime import datetime
@@ -57,19 +59,31 @@ class ConversationLog:
         self._write(f"> {text}\n\n")
 
     def turn(self, worker: str, rafiq: str, seconds: float, tools: list[dict], events: list[dict],
-             holding: list[str]) -> None:
+             holding: list[str], route: dict | None = None) -> None:
         self.turns += 1
         out = [f"## Turn {self.turns} ({datetime.now():%H:%M:%S}, {seconds:.1f} s)\n",
                f"**Worker:** {worker}\n", f"**Rafiq:** {rafiq}\n"]
+        if route:
+            out.append(f"*route: **{route['route']}** ({route.get('topic')}, safety guess {route.get('safety')}; "
+                       f"{route.get('reason')}; by {route.get('by')}, {route.get('ms')} ms)*\n")
         for h in holding:
-            out.append(f"*(holding line said: {h})*\n")
+            out.append(f"*(fixed line said: {h})*\n")
         if tools:
             out.append("| tool | route | ms |\n|---|---|---|")
             out += [f"| {c['tool']} | {c['route']} | {c['ms']} |" for c in tools]
             out.append("")
         for e in events:
-            out.append(f"*script check: {e['status']}; Latin words {e.get('latin_words')}; "
-                       f"model wrote: {e.get('original', '')!r}*\n")
+            if e.get("type") == "deliberate":
+                ans = e.get("answer") or {}
+                out.append(f"*deliberate: {e.get('ms')} ms; severity {e.get('severity')}; first check "
+                           f"{e.get('first_problems')}; rewritten {bool(e.get('rewritten'))}; final problems "
+                           f"{e.get('problems')}; fallback {e.get('fallback')}; error {e.get('error')}*\n")
+                if ans:
+                    out.append("<details><summary>structured answer (only reply_darija is spoken)</summary>\n\n"
+                               f"```json\n{json.dumps(ans, ensure_ascii=False, indent=1)}\n```\n</details>\n")
+            else:
+                out.append(f"*script check: {e['status']}; Latin words {e.get('latin_words')}; "
+                           f"model wrote: {e.get('original', '')!r}*\n")
         self._write("\n".join(out) + "\n\n")
 
     def footer(self, executor: ToolExecutor, seconds: float) -> None:
@@ -86,6 +100,10 @@ async def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--language", default="darija", choices=["darija", "fr", "en"])
     ap.add_argument("--fake", action="store_true", help="scripted fake LLM, no Anthropic call")
     ap.add_argument("--log-dir", default=str(LOG_DIR), help="where the session .md log is written")
+    ap.add_argument("--call-reason", default="inbound_text",
+                    help="inbound_text | morning_offer | delivery_confirmed (outbound confirmation call)")
+    ap.add_argument("--mission", default=None, help="mission id (with --call-reason delivery_confirmed)")
+    ap.add_argument("--fast-only", action="store_true", help="disable the deliberate path (every turn fast)")
     a = ap.parse_args(argv)
     if not a.fake:
         require_keys(["ANTHROPIC_API_KEY"], "Rafiq text mode",
@@ -104,7 +122,12 @@ async def main(argv: list[str] | None = None) -> int:
         from tests.fake_llm import scripted_demo_client
         client = scripted_demo_client()
     brain = RafiqBrain(client=client, executor=executor, cfg=cfg, worker_id=a.worker, language=a.language,
-                       reason="inbound_text")
+                       reason=a.call_reason, mission_id=a.mission, deliberate=not a.fast_only)
+
+    def on_line(line_id: str, text: str) -> None:  # fixed lines: thinking, protection, delivery, after decline
+        holding.append(f"[{line_id}] {text}")
+        print()
+        print(f"[Rafiq] ({line_id}) {text}", flush=True)
     log = ConversationLog(Path(a.log_dir))
     started = time.perf_counter()
     try:
@@ -116,6 +139,9 @@ async def main(argv: list[str] | None = None) -> int:
         for h in pre["hints"]:
             print(f"HINT: {h}")
             log.note(f"HINT: {h}")
+        opening = await brain.opening(on_text=lambda t: print(f"[Rafiq] {t}", flush=True), on_line=on_line)
+        if opening:
+            log.note(f"OPENING ({a.call_reason}): " + " ".join(opening))
         print("Type the worker's words. /quit to stop, /tools for the tool log.\n")
         while not brain.ended:
             try:
@@ -136,12 +162,16 @@ async def main(argv: list[str] | None = None) -> int:
             holding.clear()
             t0 = time.perf_counter()
             print("[Rafiq] ", end="")
-            said = await brain.turn(user, on_text=_print)
+            said = await brain.turn(user, on_text=_print, on_line=on_line)
             print()
             log.turn(user, said, time.perf_counter() - t0, executor.calls[n_calls:], brain.events[n_events:],
-                     list(holding))
+                     list(holding), brain.routes[-1] if brain.routes else None)
         print("\n-- call ended --")
     finally:
+        try:
+            await brain.close()  # memory for the next call if end_call was not called
+        except Exception:  # noqa: BLE001
+            pass
         log.footer(executor, time.perf_counter() - started)
         print(f"Conversation log (UTF-8, open it in VS Code to read the Arabic): {log.path}")
     return 0

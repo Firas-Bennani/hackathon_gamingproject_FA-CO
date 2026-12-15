@@ -86,8 +86,9 @@ def test_unwell_and_shade(client):
     r = client.post(f"{API}/workers/w-karim/unwell", json={"area": "bab-souika", "severity": "severe"}).json()
     assert r["contact_alerted"] is True and r["call_190"] is True and len(r["shade"]) == 3
     assert r["shade"][0]["minutes"] >= 1
-    sms = client.get(f"{API}/admin/sms-outbox").json()
-    assert "190" in sms[0]["text"] and "+216" not in sms[0]["to"]
+    sms = {m["kind"]: m for m in client.get(f"{API}/admin/sms-outbox").json()}
+    assert "190" in sms["unwell_contact"]["text"] and "+216" not in sms["unwell_contact"]["to"]
+    assert "supervisor_unwell" in sms and r["supervisor_alerted"] is True  # Part A4, works without n8n
     z = client.get(f"{API}/shade-zones/nearest", params={"lat": 36.8046, "lon": 10.1690}).json()["zones"]
     assert [x["distance_m"] for x in z] == sorted(x["distance_m"] for x in z)
     assert client.get(f"{API}/shade-zones/nearest").status_code == 400

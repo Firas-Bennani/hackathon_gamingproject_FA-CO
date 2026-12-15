@@ -54,7 +54,7 @@ def make_http(n8n_behaviour, backend_reply=None, seen=None):
 
 def test_every_tool_has_a_webhook_and_schema():
     names = {t["name"] for t in TOOLS}
-    assert names == set(WEBHOOKS) and len(names) == 11
+    assert names == set(WEBHOOKS) and len(names) == 17
     assert all(t["input_schema"]["type"] == "object" for t in TOOLS)
 
 
@@ -153,7 +153,8 @@ def test_brain_invalid_tool_input_is_not_executed():
     brain = RafiqBrain(client=client, executor=ex, cfg=cfg(), worker_id="w-am-salah")
     run(brain.turn("ey"))
     res = brain.messages[2]["content"][0]
-    assert res["is_error"] is True and "missing mission_id" in res["content"] and seen == []
+    executed = [x for x in seen if not x[0].endswith(("/context", "/get_worker_context"))]  # call memory load
+    assert res["is_error"] is True and "missing mission_id" in res["content"] and executed == []
 
 
 def test_brain_end_call_marks_ended_and_sends_duration():
@@ -162,7 +163,8 @@ def test_brain_end_call_marks_ended_and_sends_duration():
     ex = ToolExecutor(cfg(n8n=""), http=make_http([], seen=seen))
     brain = RafiqBrain(client=client, executor=ex, cfg=cfg(n8n=""), worker_id="w-am-salah")
     run(brain.turn("yezzi"))
-    assert brain.ended and seen[0][2]["worker_id"] == "w-am-salah" and "duration_s" in seen[0][2]
+    end = [x for x in seen if x[0].endswith("end_call")][0]
+    assert brain.ended and end[2]["worker_id"] == "w-am-salah" and "duration_s" in end[2]
 
 
 def test_brain_tool_error_flagged():

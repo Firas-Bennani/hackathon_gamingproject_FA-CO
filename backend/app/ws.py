@@ -47,6 +47,10 @@ class Effects:
     def __init__(self) -> None:
         self.ws_events: list[tuple[str | None, dict[str, Any]]] = []
         self.n8n_events: list[tuple[str, dict[str, Any]]] = []
+        self.calls: list[tuple[Any, tuple]] = []  # sync callables run in a thread after commit (never raise)
+
+    def call(self, fn, *args) -> None:
+        self.calls.append((fn, args))
 
     def ws(self, room: str | None, event: dict[str, Any]) -> None:
         self.ws_events.append((room, event))
@@ -64,3 +68,8 @@ class Effects:
             await manager.broadcast(room, ev)
         if self.n8n_events:
             await asyncio.gather(*(post_event(n, p) for n, p in self.n8n_events), return_exceptions=True)
+        for fn, args in self.calls:
+            try:
+                await asyncio.to_thread(fn, *args)
+            except Exception:  # noqa: BLE001 - side effects never break a request
+                log.warning("deferred call failed", exc_info=True)

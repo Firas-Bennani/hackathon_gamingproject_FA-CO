@@ -120,6 +120,44 @@ with TestClient(app) as c:
     c.post(f"{API}/admin/demo/step/morning")
     rec("POST /rafiq/tools/{tool}", c.post(f"{API}/rafiq/tools/list_available_missions", json={"worker_id": "w-am-salah"}),
         note="example for tool=list_available_missions; see docs/API_CONTRACT.md for every tool")
+    # Part D: delivery verification at the partner + daily payment
+    c.post(f"{API}/admin/demo/reset")
+    m3 = c.post(f"{API}/admin/demo/step/morning").json()["mission"]
+    c.post(f"{API}/missions/{m3['mission_id']}/accept", json={"worker_id": "w-am-salah"})
+    photo = (ROOT / "backend" / "app" / "seed" / "sample_delivery.jpg").read_bytes()
+    r = c.post(f"{API}/missions/{m3['mission_id']}/delivery",
+               data={"partner_id": m3.get("to_partner_id") or "partner-recycler-todo",
+                     "weights": json.dumps(m3["est_kg"])}, files={"photo": ("delivery.jpg", photo, "image/jpeg")})
+    rec("POST /missions/{mission_id}/delivery", r, note="multipart: partner_id, weights (JSON string), photo, worker_qr?")
+    rec("GET /missions/{mission_id}/delivery", c.get(f"{API}/missions/{m3['mission_id']}/delivery"))
+    rec("POST /missions/{mission_id}/payout", c.post(f"{API}/missions/{m3['mission_id']}/payout", json={
+        "method": "cash", "paid_by": "partner", "amount": r.json().get("amount_to_pay")}))
+    rec("GET /workers/{worker_id}/earnings", c.get(f"{API}/workers/w-am-salah/earnings"))
+    rec("GET /collab/{partner_id}/invoice", c.get(f"{API}/collab/partner-recycler-todo/invoice"))
+    rec("GET /micropoints/{partner_id}/daily-payouts", c.get(f"{API}/micropoints/mp-bab-souika/daily-payouts"))
+    rec("POST /micropoints/{partner_id}/payout", c.post(f"{API}/micropoints/mp-bab-souika/payout",
+                                                        json={"worker_id": "w-moussa"}))
+    rec("GET /admin/missions", c.get(f"{API}/admin/missions"))
+    rec("GET /admin/deliveries", c.get(f"{API}/admin/deliveries"))
+    rec("GET /admin/payouts/overdue", c.get(f"{API}/admin/payouts/overdue"))
+    rec("GET /admin/outbound-calls", c.get(f"{API}/admin/outbound-calls"))
+    # Part B: deliberate-path context, human callbacks, call memory, supervisor list
+    rec("GET /workers/{worker_id}/context", c.get(f"{API}/workers/w-am-salah/context"))
+    cb = c.post(f"{API}/workers/w-am-salah/callbacks", json={"topic": "asks how to register with the CNSS",
+                                                             "urgency": "normal"})
+    rec("POST /workers/{worker_id}/callbacks", cb)
+    c.post(f"{API}/rafiq/tools/end_call", json={"worker_id": "w-am-salah", "summary": "Asked about the CNSS.",
+                                                "summary_darija": "سأل على الضمان الاجتماعي.", "outcome": "callback"})
+    rec("GET /workers/{worker_id}/call-summaries", c.get(f"{API}/workers/w-am-salah/call-summaries"))
+    rec("GET /admin/alerts", c.get(f"{API}/admin/alerts"))
+    rec("POST /admin/alerts/{alert_id}/done", c.post(f"{API}/admin/alerts/{cb.json()['callback_id']}/done"))
+    # Part F: no mission here -> nearby areas, notify me
+    c.post(f"{API}/admin/demo/reset")
+    c.post(f"{API}/admin/demo/step/no_mission_here")
+    rec("GET /workers/{worker_id}/missions/nearby", c.get(f"{API}/workers/w-am-salah/missions/nearby"))
+    rec("POST /workers/{worker_id}/notify-when-available", c.post(
+        f"{API}/workers/w-am-salah/notify-when-available", json={"area": "bab-souika", "until": "18:00"}))
+    rec("GET /admin/notify-requests", c.get(f"{API}/admin/notify-requests"))
     # demo steps
     c.post(f"{API}/admin/demo/reset")
     rec("POST /admin/demo/step/{name}", c.post(f"{API}/admin/demo/step/morning"), note="example for name=morning")

@@ -1,0 +1,55 @@
+# Rafiq pronunciation dictionary (Part E3). ALL ENTRIES: TO REVIEW BY NATIVE SPEAKER.
+#
+# word : how the text is written everywhere (prompt, logs, screen)
+# say  : the respelling sent ONLY to the TTS voice (vowel marks / tashkeel, shadda, or a different spelling)
+# Applied to every Darija sentence right before text-to-speech (rafiq/pronunciation.py), never to what is logged
+# or shown. Whole words only; the longest entries are applied first (so "باب سويقة" wins over "باب").
+# The audio cache key includes a hash of this file: change an entry and the sentence is re-synthesised.
+#
+# Workflow to fix an entry quickly (.venv-voice):
+#   .venv-voice/Scripts/python scripts/pronunciation_check.py         -> rafiq/audio/pron_check/<n>_<word>_{before,after}.wav
+#   .venv-voice/Scripts/python scripts/say.py "باب سويقة"              -> with the dictionary
+#   .venv-voice/Scripts/python scripts/say.py "باب سويقة" --raw        -> without (to compare)
+# These are first guesses for ar-TN-HediNeural / ar-TN-ReemNeural: listen, then keep, change or delete.
+
+entries:
+  # ---- place names
+  - {word: "باب سويقة", say: "بابْ سْوِيقَة", review: TO REVIEW BY NATIVE SPEAKER}
+  - {word: "باب بنات", say: "بابْ بْنَاتْ", review: TO REVIEW BY NATIVE SPEAKER}
+  - {word: "الحلفاوين", say: "الحَلْفَاوِينْ", review: TO REVIEW BY NATIVE SPEAKER}
+  - {word: "باب جديد", say: "بابْ جْدِيدْ", review: TO REVIEW BY NATIVE SPEAKER}
+  - {word: "التضامن", say: "التَّضَامُنْ", review: TO REVIEW BY NATIVE SPEAKER}
+  - {word: "منوبة", say: "مَنُّوبَة", review: TO REVIEW BY NATIVE SPEAKER}
+  # ---- French loanwords
+  - {word: "ميسيون", say: "مِيسْيُونْ", review: TO REVIEW BY NATIVE SPEAKER}
+  - {word: "الميسيون", say: "المِيسْيُونْ", review: TO REVIEW BY NATIVE SPEAKER}
+  - {word: "كوبيراتيف", say: "كُوبِيرَاتِيفْ", review: TO REVIEW BY NATIVE SPEAKER}
+  - {word: "الكوبيراتيف", say: "الكُوبِيرَاتِيفْ", review: TO REVIEW BY NATIVE SPEAKER}
+  - {word: "كرّوسة", say: "كَرُّوسَة", review: TO REVIEW BY NATIVE SPEAKER}
+  - {word: "كروسة", say: "كَرُّوسَة", review: TO REVIEW BY NATIVE SPEAKER}
+  - {word: "بلاستيك", say: "بْلَاسْتِيكْ", review: TO REVIEW BY NATIVE SPEAKER}
+  - {word: "كانيت", say: "كَانِيتْ", review: TO REVIEW BY NATIVE SPEAKER}
+  - {word: "كانيتات", say: "كَانِيتَاتْ", review: TO REVIEW BY NATIVE SPEAKER}
+  - {word: "كرتون", say: "كَرْتُونْ", review: TO REVIEW BY NATIVE SPEAKER}
+  - {word: "بوتيلات", say: "بُوتِيلَاتْ", review: TO REVIEW BY NATIVE SPEAKER}
+  - {word: "ريلوب", say: "رِي لُوبْ", review: TO REVIEW BY NATIVE SPEAKER}
+  # ---- money and numbers (Tunisian forms the MSA-trained voice may read wrongly)
+  - {word: "دينار", say: "دِينَارْ", review: TO REVIEW BY NATIVE SPEAKER}
+  - {word: "مليم", say: "مِلِّيمْ", review: TO REVIEW BY NATIVE SPEAKER}
+  - {word: "زوز", say: "زُوزْ", review: TO REVIEW BY NATIVE SPEAKER}
+  - {word: "ثمنية", say: "ثْمَنْيَة", review: TO REVIEW BY NATIVE SPEAKER}
+  - {word: "حداش", say: "حْدَاشْ", review: TO REVIEW BY NATIVE SPEAKER}
+  - {word: "طناش", say: "طْنَاشْ", review: TO REVIEW BY NATIVE SPEAKER}
+  - {word: "ثلطاش", say: "ثْلَطَّاشْ", review: TO REVIEW BY NATIVE SPEAKER}
+  - {word: "أربعطاش", say: "أَرْبَعْطَاشْ", review: TO REVIEW BY NATIVE SPEAKER}
+  - {word: "خمسطاش", say: "خْمُسْطَاشْ", review: TO REVIEW BY NATIVE SPEAKER}
+  - {word: "سطاش", say: "سْطَاشْ", review: TO REVIEW BY NATIVE SPEAKER}
+  - {word: "سبعطاش", say: "سْبَعْطَاشْ", review: TO REVIEW BY NATIVE SPEAKER}
+  - {word: "ثمنطاش", say: "ثْمَنْطَاشْ", review: TO REVIEW BY NATIVE SPEAKER}
+  - {word: "تسعطاش", say: "تْسَعْطَاشْ", review: TO REVIEW BY NATIVE SPEAKER}
+  - {word: "مية وتسعين", say: "مْيَة وْتِسْعِينْ", review: TO REVIEW BY NATIVE SPEAKER}
+  # ---- everyday Darija the voice tends to read as MSA
+  - {word: "لاباس", say: "لَابَاسْ", review: TO REVIEW BY NATIVE SPEAKER}
+  - {word: "برشة", say: "بَرْشَا", review: TO REVIEW BY NATIVE SPEAKER}
+  - {word: "توا", say: "تَوَّا", review: TO REVIEW BY NATIVE SPEAKER}
+  - {word: "عيطلي", say: "عَيِّطْلِي", review: TO REVIEW BY NATIVE SPEAKER}

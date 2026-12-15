@@ -28,7 +28,8 @@ def pseudonym(worker_id: str | None) -> str:
 
 def partner_public(p: Partner) -> dict[str, Any]:
     return {"partner_id": p.id, "name": p.name, "type": p.type, "materials_accepted": p.materials_accepted,
-            "lat": p.lat, "lon": p.lon, "city": p.city, "todo": p.todo}
+            "lat": p.lat, "lon": p.lon, "city": p.city, "todo": p.todo,
+            "operator_worker_id": p.operator_worker_id}
 
 
 @router.get("/partners", summary="List partners (dashboard selector)")
@@ -38,7 +39,9 @@ def partners(db: Session = Depends(get_db)):
 
 def _rows(db: Session, partner_id: str) -> list[dict[str, Any]]:
     out = []
-    ms = db.scalars(select(Mission).where(Mission.to_partner_id == partner_id, Mission.status == "completed")
+    from ..services.mission_ops import DONE_STATUSES
+
+    ms = db.scalars(select(Mission).where(Mission.to_partner_id == partner_id, Mission.status.in_(DONE_STATUSES))
                     .order_by(Mission.completed_at))
     for m in ms:
         nb = db.get(Neighbourhood, m.neighbourhood_id) if m.neighbourhood_id else None
@@ -76,7 +79,9 @@ def supply(partner_id: str, db: Session = Depends(get_db), conf: dict = Depends(
     for f in db.scalars(select(FundLedger)):
         if f.mission_id in mission_ids:
             money[f.fund] += f.amount
-    money["worker"] = sum(pay.amount for pay in db.scalars(select(Payment)) if pay.mission_id in mission_ids)
+    pays = [pay for pay in db.scalars(select(Payment)) if pay.mission_id in mission_ids]
+    money["worker"] = sum(pay.amount for pay in pays if pay.status != "due")  # actually paid (daily payment)
+    worker_due = sum(pay.amount for pay in pays if pay.status == "due")
     rnd = lambda d: {k: round(v, 3) for k, v in d.items()}  # noqa: E731
     return {"partner": partner_public(p), "total_kg": round(sum(by_mat.values()), 3),
             "by_material": rnd(by_mat), "by_neighbourhood": rnd(by_nb),
@@ -84,6 +89,7 @@ def supply(partner_id: str, db: Session = Depends(get_db), conf: dict = Depends(
             "workers_covered_by_social_fund": len(social_workers),
             "paid": {"worker": round(money["worker"], 3), "social_fund": round(money["social"], 3),
                      "equipment_fund": round(money["equipment"], 3)},
+            "due": {"worker": round(worker_due, 3)},
             "split": conf["split"]}
 
 

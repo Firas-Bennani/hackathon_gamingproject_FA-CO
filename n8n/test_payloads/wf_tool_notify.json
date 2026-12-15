@@ -1,0 +1,8 @@
+{
+  "path": "/webhook/rafiq/notify",
+  "body": {
+    "worker_id": "w-am-salah",
+    "area": "bab-souika",
+    "until": "18:00"
+  }
+}

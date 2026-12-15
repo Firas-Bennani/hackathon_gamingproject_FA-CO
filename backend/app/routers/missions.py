@@ -35,17 +35,20 @@ def get_mission(mission_id: str, db: Session = Depends(get_db), conf: dict = Dep
 
 
 @router.post("/{mission_id}/accept", summary="Accept a mission")
-def accept(mission_id: str, body: WorkerRef | None = None, db: Session = Depends(get_db), conf: dict = Depends(cfg)):
+def accept(mission_id: str, bg: BackgroundTasks, body: WorkerRef | None = None, db: Session = Depends(get_db),
+           conf: dict = Depends(cfg)):
     m = _m(db, mission_id)
-    _run(lambda: ops.accept(db, m, body.worker_id if body else None, conf))
+    fx = Effects()
+    _run(lambda: ops.accept(db, m, body.worker_id if body else None, conf, fx))  # WS mission_assigned
     db.commit()
+    fx.schedule(bg)
     return {"ok": True, "mission": ops.mission_public(db, m, conf)}
 
 
-@router.post("/{mission_id}/decline", summary="Decline a mission (never penalised)")
+@router.post("/{mission_id}/decline", summary="Decline a mission (never penalised; re-offered to the next worker)")
 def decline(mission_id: str, body: WorkerRef | None = None, db: Session = Depends(get_db), conf: dict = Depends(cfg)):
     m = _m(db, mission_id)
-    _run(lambda: ops.decline(db, m, body.worker_id if body else None))
+    _run(lambda: ops.decline(db, m, body.worker_id if body else None, conf))
     db.commit()
     return {"ok": True, "penalty": 0, "mission_id": m.id}
 

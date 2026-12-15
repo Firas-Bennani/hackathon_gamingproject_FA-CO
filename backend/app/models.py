@@ -73,6 +73,7 @@ class Partner(Base):
     lon: Mapped[float] = mapped_column(Float)
     city: Mapped[str] = mapped_column(String(80), default="Tunis")
     todo: Mapped[bool] = mapped_column(Boolean, default=False)  # placeholder data, TEAM must replace
+    operator_worker_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)  # micro-point keeper
 
 
 class Scan(Base):
@@ -115,7 +116,8 @@ class Mission(Base):
     id: Mapped[str] = mapped_column(String(64), primary_key=True, default=lambda: new_id("mis"))
     type: Mapped[str] = mapped_column(String(12), default="collection")  # collection | delivery
     worker_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
-    status: Mapped[str] = mapped_column(String(12), default="offered")
+    # offered | accepted | in_progress | paused | completed | delivered_verified | needs_review
+    status: Mapped[str] = mapped_column(String(24), default="offered")
     paused_from: Mapped[Optional[str]] = mapped_column(String(12), nullable=True)  # status before heat pause
     neighbourhood_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
     area: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
@@ -167,9 +169,12 @@ class Payment(Base):
     mission_id: Mapped[str] = mapped_column(String(64))
     worker_id: Mapped[str] = mapped_column(String(64))
     amount: Mapped[float] = mapped_column(Float)
-    method: Mapped[str] = mapped_column(String(8), default="cash")
-    status: Mapped[str] = mapped_column(String(16), default="simulated")
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    method: Mapped[str] = mapped_column(String(8), default="cash")  # cash | wallet (planned method while due)
+    status: Mapped[str] = mapped_column(String(16), default="simulated")  # due | paid (legacy simulated = paid)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)  # = when the share became due
+    paid_by: Mapped[Optional[str]] = mapped_column(String(16), nullable=True)  # partner | micropoint
+    payer_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    paid_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
 
 
 class FundLedger(Base):
@@ -246,11 +251,30 @@ class CallLog(Base):
     worker_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
     language: Mapped[str] = mapped_column(String(10), default="darija")
     transcript: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
-    summary: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    summary: Mapped[Optional[str]] = mapped_column(Text, nullable=True)            # English
+    summary_darija: Mapped[Optional[str]] = mapped_column(Text, nullable=True)     # Arabic script (memory, Part B6)
+    reason: Mapped[Optional[str]] = mapped_column(String(40), nullable=True)       # inbound | morning_offer | ...
     tools_called: Mapped[list] = mapped_column(JSON, default=list)
     outcome: Mapped[Optional[str]] = mapped_column(String(40), nullable=True)
     duration_s: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class SupervisorAlert(Base):
+    """Not in spec §7 (decision #50): what a human supervisor must see/act on, stored in the backend so it works
+    without n8n. kind: unwell (wellbeing alert, Part A4) | callback (request_human_callback, Part B4)."""
+
+    __tablename__ = "supervisor_alerts"
+    id: Mapped[str] = mapped_column(String(64), primary_key=True, default=lambda: new_id("alrt"))
+    kind: Mapped[str] = mapped_column(String(16))
+    worker_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    topic: Mapped[str] = mapped_column(Text)
+    urgency: Mapped[str] = mapped_column(String(10), default="normal")  # low | normal | urgent
+    status: Mapped[str] = mapped_column(String(10), default="open")    # open | done
+    details: Mapped[Any] = mapped_column(JSON, default=dict)
+    n8n_status: Mapped[Optional[str]] = mapped_column(String(40), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    done_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
 
 
 class AuditLog(Base):
@@ -261,6 +285,23 @@ class AuditLog(Base):
     entity: Mapped[str] = mapped_column(String(32))
     entity_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
     payload: Mapped[Any] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class DeliveryVerification(Base):
+    """Partner-side check of a delivered mission (photo + weights). needs_review never punishes the worker."""
+
+    __tablename__ = "delivery_verifications"
+    id: Mapped[str] = mapped_column(String(64), primary_key=True, default=lambda: new_id("dlv"))
+    mission_id: Mapped[str] = mapped_column(String(64))
+    partner_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    status: Mapped[str] = mapped_column(String(24))  # delivered_verified | needs_review
+    photo_path: Mapped[Optional[str]] = mapped_column(String(400), nullable=True)
+    weights: Mapped[dict] = mapped_column(JSON, default=dict)
+    photo_counts: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
+    vision_status: Mapped[str] = mapped_column(String(16), default="unavailable")  # ok | unavailable
+    coherent: Mapped[bool] = mapped_column(Boolean, default=True)
+    reasons: Mapped[list] = mapped_column(JSON, default=list)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
@@ -275,3 +316,17 @@ class FraudFlag(Base):
     details: Mapped[Any] = mapped_column(JSON, default=dict)
     reviewed: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class NotifyRequest(Base):
+    """Part F (not in spec §7): 'call me when a mission appears in <area>'. Marked notified by dispatch."""
+
+    __tablename__ = "notify_requests"
+    id: Mapped[str] = mapped_column(String(64), primary_key=True, default=lambda: new_id("ntf"))
+    worker_id: Mapped[str] = mapped_column(String(64))
+    area: Mapped[str] = mapped_column(String(64))
+    until: Mapped[datetime] = mapped_column(DateTime)  # naive LOCAL time (like mission schedules)
+    status: Mapped[str] = mapped_column(String(10), default="open")  # open | notified | expired
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    notified_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    mission_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)

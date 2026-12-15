@@ -17,7 +17,7 @@ from .services.clock import demo_clock_str
 from .db import SessionLocal, init_db
 from .logging_setup import setup_logging
 from .models import Neighbourhood
-from .routers import admin, collab, game, missions, qr, rafiq_tools, vision, worker
+from .routers import admin, collab, game, missions, qr, rafiq_support, rafiq_tools, vision, worker
 from .ws import manager
 
 API = "/api/v1"
@@ -58,8 +58,12 @@ app = FastAPI(
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 for r in (game.router, qr.router, worker.router, missions.router, collab.router, admin.router, vision.router,
-          rafiq_tools.router):
+          rafiq_tools.router, rafiq_support.router):
     app.include_router(r, prefix=API)
+
+from .routers import delivery as delivery_router  # noqa: E402  Part D: delivery verification + daily payment
+
+app.include_router(delivery_router.router, prefix=API)
 
 
 @app.websocket("/ws/neighbourhood/{nb_id}")
