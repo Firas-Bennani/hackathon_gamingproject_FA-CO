@@ -36,14 +36,33 @@ def tool(name: str, inp: dict, id_: str):
     return NS(type="tool_use", name=name, input=inp, id=id_)
 
 
+# Fake Arabic-script rewrite (script_guard): Latin words the scripted replies may contain -> Arabic script.
+FAKE_REWRITES = {"bab-souika": "باب سويقة", "Bab Souika": "باب سويقة", "Mazelt": "مازلت", "ma": "ما", "fama": "فما",
+                 "hata": "حتى", "mission": "ميسيون", "mtaa": "متاع", "Souika": "سويقة", "Bab": "باب"}
+
+
 class FakeClient:
     """script: list of responses; each response is a list of blocks (text()/tool()).
-    A function in the script is called with the messages so far and must return a list of blocks."""
+    A function in the script is called with the messages so far and must return a list of blocks.
+    messages.create = the script-guard rewrite call: replaces known Latin words (FAKE_REWRITES), or returns
+    `rewrite_reply` when set (e.g. a reply that is still Latin, to test the holding fallback)."""
 
-    def __init__(self, script: list[Any]):
+    def __init__(self, script: list[Any], rewrite_reply: str | None = None):
         self.script = list(script)
         self.requests: list[dict] = []
-        self.messages = NS(stream=self._stream)
+        self.rewrite_requests: list[dict] = []
+        self.rewrite_reply = rewrite_reply
+        self.messages = NS(stream=self._stream, create=self._create)
+
+    async def _create(self, **kw):
+        self.rewrite_requests.append(kw)
+        out = kw["messages"][-1]["content"]
+        if self.rewrite_reply is not None:
+            out = self.rewrite_reply
+        else:
+            for k in sorted(FAKE_REWRITES, key=len, reverse=True):
+                out = out.replace(k, FAKE_REWRITES[k])
+        return NS(content=[text(out)], stop_reason="end_turn")
 
     def _stream(self, **kw):
         self.requests.append(kw)

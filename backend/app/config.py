@@ -32,6 +32,7 @@ class Settings(BaseSettings):
     vision_model_dir: str = str(BACKEND_DIR / "vision_model")
     auto_seed: bool = True           # seed an empty database at startup
     log_level: str = "INFO"
+    demo_clock: str = ""             # "07:30" = dispatch/heat/mission windows behave as if it were 07:30; "" = real
 
     @property
     def db_url(self) -> str:

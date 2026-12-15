@@ -29,6 +29,8 @@ docker compose up -d                                             # postgres + ba
 - Every price, payment, fund entry, override, contest decision → `audit_log`.
 - External services (n8n, Open-Meteo, Groq, Azure, Anthropic) must fail gracefully.
 - The LLM never invents prices/missions/places/heat: tools only.
+- Local time = `services/clock.local_now()` (honours DEMO_CLOCK / the morning step's 07:30); never datetime.now() for schedules.
+- Darija text for TTS is Arabic script only (`rafiq/script_guard.py`); Latin transcriptions only in HTML comments of prompts.
 - Entry points load `.env` via `rafiq/envload.py` (`load_env()`, `require_keys()`); never print key values.
 - Commit small, run tests first. No pushes.
 

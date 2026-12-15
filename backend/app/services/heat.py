@@ -46,15 +46,25 @@ def rules_for(level: str, cfg: dict[str, Any]) -> dict[str, Any]:
             "rule_text_key": "heat_normal", "decline_no_penalty": True}
 
 
-def fetch_open_meteo(lat: float, lon: float) -> float | None:
-    """Current apparent temperature. Free API, no key. Returns None on any failure (offline fallback)."""
+def fetch_open_meteo(lat: float, lon: float, at_hour: int | None = None) -> float | None:
+    """Current apparent temperature (or the hourly value at `at_hour` local, used with the demo clock).
+    Free API, no key. Returns None on any failure (offline fallback)."""
     s = get_settings()
+    if at_hour is None:
+        from .clock import demo_clock
+        c = demo_clock()
+        at_hour = c.hour if c else None
     try:
         r = httpx.get(s.open_meteo_url, params={
             "latitude": lat, "longitude": lon, "current": "apparent_temperature",
             "hourly": "apparent_temperature", "forecast_days": 1, "timezone": "auto"}, timeout=3.0)
         r.raise_for_status()
         data = r.json()
+        if at_hour is not None:  # demo clock: the forecast for that hour of today
+            hourly = data.get("hourly", {})
+            for t, v in zip(hourly.get("time") or [], hourly.get("apparent_temperature") or []):
+                if v is not None and t[11:13] == f"{at_hour:02d}":
+                    return float(v)
         if "current" in data and data["current"].get("apparent_temperature") is not None:
             return float(data["current"]["apparent_temperature"])
         temps = data.get("hourly", {}).get("apparent_temperature") or []

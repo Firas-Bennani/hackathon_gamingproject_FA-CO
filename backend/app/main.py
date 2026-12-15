@@ -13,6 +13,7 @@ from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse
 from sqlalchemy import select
 
 from .config import REPO_DIR, get_settings
+from .services.clock import demo_clock_str
 from .db import SessionLocal, init_db
 from .logging_setup import setup_logging
 from .models import Neighbourhood
@@ -75,7 +76,7 @@ def root():
 def health():
     s = get_settings()
     return {"ok": True, "mock_mode": s.mock_mode, "db": s.db_url.split(":", 1)[0],
-            "n8n": bool(s.n8n_base_url), "heat_live": s.heat_live}
+            "n8n": bool(s.n8n_base_url), "heat_live": s.heat_live, "demo_clock": demo_clock_str()}
 
 
 @app.get("/dashboard/{name}", include_in_schema=False)

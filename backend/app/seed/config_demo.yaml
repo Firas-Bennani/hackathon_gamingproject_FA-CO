@@ -60,3 +60,7 @@ default_area: bab-souika
 esg:              # DEMO kg CO2e avoided per kg recycled - replace with partner/LCA factors (TEAM)
   co2_avoided_per_kg: { pet: 1.5, can: 9.0, cardboard: 0.9, glass: 0.3, organic: 0.5 }
   pseudonym_salt_env: QR_SECRET    # collector ids are pseudonymised with a salted hash
+demo:             # DEMO: the jury demo must work at any hour (decision #43)
+  morning_clock: "07:30"   # the 'morning' step sets the demo clock to this (unless DEMO_CLOCK is set in .env)
+  worker: w-am-salah
+  homes: 14                # Bab Souika mission offered to Am Salah by the 'morning' step

@@ -8,6 +8,7 @@ os.environ["DATABASE_URL"] = f"sqlite:///{(_TMP / 'test.db').as_posix()}"
 os.environ["MOCK_MODE"] = "0"
 os.environ["N8N_BASE_URL"] = ""
 os.environ["HEAT_LIVE"] = "0"
+os.environ["DEMO_CLOCK"] = ""  # tests control time themselves (a DEMO_CLOCK in the real .env must not leak in)
 os.environ["QR_SECRET"] = "test-secret"
 os.environ["REQUIRE_SERVICE_KEY"] = "0"
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -35,6 +36,8 @@ def client():
         assert r.status_code == 200, r.text
         yield c
     set_local_now(None)
+    from app.services.clock import set_demo_clock
+    set_demo_clock(None)
 
 
 @pytest.fixture()

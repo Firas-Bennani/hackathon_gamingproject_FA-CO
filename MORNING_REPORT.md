@@ -12,6 +12,27 @@ copy .env.example .env        # then fill in (see "Tasks that need you")
 
 ---
 
+## 00. Update (15 Dec, ~19:30): fixes from the first real Rafiq test
+
+Decisions #43–#46. Tests: **125 passed** in `.venv` and **70 passed** in `.venv-voice`. `scripts/run_demo.py` gave **14/14** against a fresh server at ~19:30 real time; the mission window was **07:30–09:00**.
+
+1. **No mission at 19:12.**
+   - New `DEMO_CLOCK=HH:MM` in `.env`: dispatch, heat rules and mission windows behave as if it were that time.
+   - The `morning` step sets **07:30** by itself, runs dispatch and checks that the 14-home Bab Souika mission is offered to Am Salah. The demo works at any hour (tests at 19:12 and 13:00).
+   - `text_cli.py` / `bot.py` print the exact `curl.exe ... /admin/demo/step/morning` command when there is no mission.
+2. **12 s per turn with n8n down.**
+   - New `RAFIQ_TOOLS_VIA=auto|n8n|direct` (default auto). n8n health is checked once (1 s); if it is down, every tool goes direct for the whole session (measured: 16–22 ms per tool).
+   - If n8n fails during a session, it switches to direct after the first failure.
+3. **Latin letters in Darija replies.**
+   - Stronger prompt: Arabic script for everything, only "ReLoop" may stay Latin. The Latin transcriptions are hidden from the model.
+   - Check before output and TTS: one rewrite, then the "holding" line if it still fails. French and English calls are not checked.
+   - Still to see with the real model: how often a rewrite is needed, and its latency (one extra short call, only for bad replies).
+4. **Logs.** Each `text_cli` session is saved in UTF-8 to `rafiq/logs/<date-time>.md` (open it in VS Code), and the path is printed at the end.
+
+**Restart your backend**: the server already running on port 8000 (PID 12608 at 19:30) still runs the old code. Its `/health` has no `demo_clock` field.
+
+**Contract (additive only):** `demo_clock` in `GET /health` and in the `morning` step response. The fixtures and `docs/API_CONTRACT.md` were regenerated; the seed mission window there is now 07:30–09:00.
+
 ## 0. Update (15 Dec, evening): Rafiq's voice without Azure
 
 Azure is not available, so Rafiq now speaks with **edge-tts** (`TTS_PROVIDER=edge`, the default; Azure is still there with `TTS_PROVIDER=azure`). Decisions #37–#41.

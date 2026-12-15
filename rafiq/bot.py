@@ -60,8 +60,9 @@ if __name__ == "__main__" and missing_keys():  # checked BEFORE importing Pipeca
           "\n  Meanwhile use the text mode: .venv/Scripts/python rafiq/text_cli.py --worker w-am-salah",
           file=sys.stderr)
     sys.exit(2)
-from brain import TOOLS, RafiqConfig, ToolExecutor, context_block, load_system_prompt  # noqa: E402
+from brain import TOOLS, RafiqConfig, ToolExecutor, context_block, load_system_prompt, preflight  # noqa: E402
 import voice_lines as vl  # noqa: E402
+import script_guard  # noqa: E402
 
 from fastapi import Header, HTTPException  # noqa: E402  (installed with pipecat-ai[runner])
 from pipecat.adapters.llm.schemas.function_schema import FunctionSchema  # noqa: E402
@@ -179,6 +180,8 @@ async def run_call(transport: SmallWebRTCTransport, worker_id: str | None, reaso
             await task_ref["task"].queue_frame(say("holding"))
 
     executor = ToolExecutor(cfg, on_holding=on_holding)
+    await executor.start()  # n8n health once: auto -> direct backend for the whole call if n8n is down
+    logger.info(f"tools via {executor.describe()}")
     system = load_system_prompt() + "\n\n" + context_block(worker_id, language, reason) + \
         "\n\nVOICE: you are on a live call. Reply in at most two short spoken sentences. Recorded lines are played " \
         "automatically (greeting, safety reminder after accept_mission, first aid / 190 after report_unwell, goodbye " \
@@ -234,7 +237,12 @@ async def run_call(transport: SmallWebRTCTransport, worker_id: str | None, reaso
         logger.info(f"DTMF language -> {new_language}")
 
     dtmf = DTMFToLLM(on_language=on_language)
-    pipeline = Pipeline([transport.input(), dtmf, stt, aggregators.user(), llm, tts, transport.output(),
+    import anthropic
+    from voice_script_guard import ScriptGuardProcessor
+    guard = ScriptGuardProcessor(  # Darija sentences 100% Arabic script before TTS (decision #45)
+        rewriter=script_guard.anthropic_rewriter(anthropic.AsyncAnthropic(), cfg.model),
+        language=lambda: lang["language"], holding_frame=lambda: say("holding"))
+    pipeline = Pipeline([transport.input(), dtmf, stt, aggregators.user(), llm, guard, tts, transport.output(),
                          aggregators.assistant()])
     task = PipelineWorker(pipeline, params=PipelineParams(enable_metrics=True))
     task_ref["task"] = task
@@ -251,7 +259,7 @@ async def run_call(transport: SmallWebRTCTransport, worker_id: str | None, reaso
     @transport.event_handler("on_client_disconnected")
     async def on_disconnected(_transport, _client):
         logger.info(f"call ended after {time.time() - started:.0f}s; tool calls={executor.calls}; "
-                    f"incidents={executor.incidents}")
+                    f"incidents={executor.incidents}; script guard={guard.events}")
         await task.cancel()
 
     await WorkerRunner(handle_sigint=handle_sigint).run(task)
@@ -308,6 +316,12 @@ if __name__ == "__main__":
             _s.reconfigure(encoding="utf-8")
         except Exception:  # noqa: BLE001
             pass
+    # Startup check (once): tool route (n8n health) + is there a mission for the demo worker?
+    _demo_worker = os.environ.get("RAFIQ_DEMO_WORKER", "w-am-salah")
+    _pre = asyncio.run(preflight(ToolExecutor(RafiqConfig()), _demo_worker))
+    print(f"Rafiq voice | demo worker={_demo_worker} | tools via {_pre['route']}")
+    for _h in _pre["hints"]:
+        print(f"HINT: {_h}")
     from pipecat.runner.run import main  # already imported above (env preserved): no second .env load
 
     main()

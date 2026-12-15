@@ -11,6 +11,7 @@ from ..models import Bag, Mission, Neighbourhood, Worker
 from ..schemas import UnwellIn
 from ..security import issue_token, verify_token
 from . import boss
+from .clock import demo_clock_str, parse_demo_clock, set_demo_clock
 from .dispatch import run_dispatch
 from .heat import record_and_apply
 from .mission_ops import FlowError, confirm_bag, mission_public
@@ -47,6 +48,8 @@ def _step_scan_live(db, cfg, fx):
 
 
 def _step_morning(db, cfg, fx):
+    # Jury demo at any hour: behave as if it were the morning (DEMO_CLOCK from .env wins if set).
+    set_demo_clock(parse_demo_clock(get_settings().demo_clock) or cfg["demo"]["morning_clock"])
     fb = cfg["heat"]["offline_fallback"]
     heat = record_and_apply(db, DEMO["area"], "normal", fb["apparent_temp"], "demo", cfg, fx, actor="demo",
                             clear_overrides=True)
@@ -54,13 +57,17 @@ def _step_morning(db, cfg, fx):
     w.available_today = True
     db.flush()
     dispatch = run_dispatch(db, cfg, DEMO["neighbourhood"])
-    m = db.scalars(select(Mission).where(Mission.worker_id == w.id, Mission.status == "offered")
+    m = db.scalars(select(Mission).where(Mission.worker_id == w.id, Mission.status == "offered",
+                                         Mission.neighbourhood_id == DEMO["neighbourhood"])
                    .order_by(Mission.created_at.desc())).first()
     if m is None:
-        raise FlowError(409, "no_mission_for_am_salah", "reset first: POST /admin/demo/reset")
+        raise FlowError(409, "no_mission_for_am_salah", "reset first: POST /admin/demo/reset, then morning again")
+    if m.stops != cfg["demo"]["homes"]:
+        raise FlowError(409, "demo_mission_incomplete",
+                        f"mission has {m.stops} homes, expected {cfg['demo']['homes']}: POST /admin/demo/reset first")
     call = {"worker_id": w.id, "reason": "morning_offer", "pipecat_calls_url": get_settings().pipecat_calls_url or None}
-    return {"heat_level": heat["level"], "dispatch": dispatch, "mission": mission_public(db, m, cfg),
-            "rafiq_call": call}
+    return {"demo_clock": demo_clock_str(), "heat_level": heat["level"], "dispatch": dispatch,
+            "mission": mission_public(db, m, cfg), "rafiq_call": call}
 
 
 def _step_collect(db, cfg, fx):

@@ -16,3 +16,4 @@ rafiq/audio/cache/*
 node_modules/
 .DS_Store
 .venv-voice/
+rafiq/logs/

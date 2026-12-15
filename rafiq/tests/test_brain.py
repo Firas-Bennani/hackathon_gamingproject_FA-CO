@@ -21,8 +21,10 @@ from tests.fake_llm import FakeClient, text, tool  # noqa: E402
 N8N, BACK = "http://n8n.test", "http://backend.test/api/v1"
 
 
-def cfg(n8n=N8N, timeout=2.0):
-    return RafiqConfig(model="fake", n8n_base_url=n8n, n8n_secret="s3cret", tool_timeout_s=timeout, backend_url=BACK)
+def cfg(n8n=N8N, timeout=2.0, via="n8n"):
+    """via='n8n' = the spec's full fallback (timeout, holding, retry, direct); see test_tool_routes.py for auto."""
+    return RafiqConfig(model="fake", n8n_base_url=n8n, n8n_secret="s3cret", tool_timeout_s=timeout, backend_url=BACK,
+                       tools_via=via)
 
 
 def run(coro):
@@ -34,6 +36,8 @@ def make_http(n8n_behaviour, backend_reply=None, seen=None):
     seq = list(n8n_behaviour)
 
     def handler(req: httpx.Request):
+        if req.url.host == "n8n.test" and req.url.path == "/healthz":
+            return httpx.Response(200, json={"status": "ok"})
         if seen is not None:
             seen.append((str(req.url), req.headers.get("x-reloop-key"), json.loads(req.content or b"{}")))
         if req.url.host == "n8n.test":
@@ -75,7 +79,7 @@ def test_two_failures_fall_back_to_backend_same_tool():
     seen, holds = [], []
     ex = ToolExecutor(cfg(), http=make_http(["timeout", "error"], seen=seen), on_holding=holds.append)
     res, route = run(ex.execute("list_available_missions", {"worker_id": "w-am-salah"}))
-    assert route == "backend" and res["path"] == "/api/v1/rafiq/tools/list_available_missions"
+    assert route == "direct" and res["path"] == "/api/v1/rafiq/tools/list_available_missions"
     assert len([s for s in seen if "n8n.test" in s[0]]) == 2 and len(holds) == 1
     assert {"tool": "list_available_missions", "fallback": "backend_direct"} in ex.incidents
 
@@ -84,7 +88,7 @@ def test_no_n8n_configured_goes_direct_without_holding():
     holds = []
     ex = ToolExecutor(cfg(n8n=""), http=make_http([]), on_holding=holds.append)
     res, route = run(ex.execute("find_shade", {"area_or_coords": "bab-souika"}))
-    assert route == "backend" and holds == [] and ex.incidents == []
+    assert route == "direct" and holds == [] and ex.incidents == []
 
 
 def test_everything_down_returns_safe_error():
@@ -98,7 +102,7 @@ def test_everything_down_returns_safe_error():
 def test_real_timeout_value_is_used():
     """A slow n8n (> timeout) must not block: with a 0.2 s timeout the call falls back quickly."""
     async def slow_handler(req):
-        if req.url.host == "n8n.test":
+        if req.url.host == "n8n.test" and req.url.path != "/healthz":
             await asyncio.sleep(1.0)
         return httpx.Response(200, json={"ok": True, "host": req.url.host})
 
@@ -110,7 +114,7 @@ def test_real_timeout_value_is_used():
     t0 = time.perf_counter()
     res, route = run(go())
     elapsed = time.perf_counter() - t0
-    assert route == "backend" and res["host"] == "backend.test"
+    assert route == "direct" and res["host"] == "backend.test"
     assert elapsed < 0.9  # 2 x 0.2 s budget + backend, never the 2 x 1 s of the slow n8n
 
 
@@ -197,5 +201,5 @@ def test_fallback_against_real_backend_app():
             price, _ = await ex.execute("get_price_breakdown", {"mission_id": res["missions"][0]["mission_id"]})
             return res, route, price
     res, route, price = run(go())
-    assert route == "backend" and res["missions"][0]["homes"] == 14
+    assert route == "direct" and res["missions"][0]["homes"] == 14
     assert price["total"] == res["missions"][0]["total_tnd"]

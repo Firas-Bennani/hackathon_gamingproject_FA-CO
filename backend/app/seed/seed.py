@@ -125,13 +125,14 @@ def seed_all(db: Session) -> dict:
 
 def reset_runtime_state() -> None:
     from ..services import n8n_client, sms
-    from ..services.clock import set_local_now
+    from ..services.clock import set_demo_clock, set_local_now
     from ..ws import manager
 
     sms.OUTBOX.clear()
     n8n_client.SENT.clear()
     manager.history.clear()
     set_local_now(None)
+    set_demo_clock(None)  # back to DEMO_CLOCK from .env (or real time)
 
 
 if __name__ == "__main__":
