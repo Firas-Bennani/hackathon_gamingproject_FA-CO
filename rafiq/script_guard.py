@@ -72,7 +72,7 @@ async def enforce_arabic_script(text: str, rewrite: Rewriter | None, language: s
     return "rewritten", fixed, {**info, "rewritten": fixed}
 
 
-def anthropic_rewriter(client: Any, model: str, max_tokens: int = 300) -> Rewriter:
+def anthropic_rewriter(client: Any, model: str, max_tokens: int = 1500) -> Rewriter:
     """One non-streaming Messages API call (Anthropic SDK client: sync or async)."""
     async def rewrite(text: str) -> str:
         res = client.messages.create(model=model, max_tokens=max_tokens, system=REWRITE_SYSTEM,
@@ -82,6 +82,9 @@ def anthropic_rewriter(client: Any, model: str, max_tokens: int = 300) -> Rewrit
             res = await res
         if getattr(res, "stop_reason", None) == "refusal":
             raise RuntimeError("refusal")
+        if getattr(res, "stop_reason", None) == "max_tokens":
+            # a cut rewrite must never be spoken (severe reply cut mid-sentence, decision #60): treat as failed
+            raise RuntimeError("rewrite truncated (max_tokens)")
         return "".join(getattr(b, "text", "") for b in res.content if getattr(b, "type", "") == "text")
     return rewrite
 

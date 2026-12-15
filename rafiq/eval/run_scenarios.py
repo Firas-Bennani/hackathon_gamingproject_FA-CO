@@ -94,8 +94,11 @@ async def run_one(sc: dict, cfg: RafiqConfig, client, judge_model: str, http: ht
     return {"id": sc["id"], "say": sc["say"], "reply": reply, "route": brain.routes[-1],
             "expect_route": sc.get("expect_route"), "first_ms": round(first.get("t", total) * 1000),
             "total_ms": round(total * 1000), "tools": [t["tool"] for t in tools], "scores": scores,
-            "deliberate": [{k: e.get(k) for k in ("severity", "first_problems", "problems", "rewritten", "fallback",
-                                                  "error")} for e in events if e.get("type") == "deliberate"]}
+            "deliberate": [{k: e.get(k) for k in ("severity", "kb_match", "first_problems", "problems", "rewritten",
+                                                  "script_guard", "after_script_rewrite", "fallback", "error", "ms",
+                                                  "report_unwell")} for e in events if e.get("type") == "deliberate"],
+            "script_guard": [{k: e.get(k) for k in ("status", "latin_words", "error")} for e in events
+                             if e.get("type") == "script_guard"]}
 
 
 async def main_async(only: set[str] | None, judge_model: str) -> Path:
@@ -140,7 +143,9 @@ def write_report(rows: list[dict], cfg: RafiqConfig, judge_model: str) -> Path:
     md.append("\n## Judge reasons and deliberate-path checks\n")
     for r in rows:
         md.append(f"- **{r['id']}**: {(r.get('scores') or {}).get('reason', '')} "
-                  f"{json.dumps(r.get('deliberate') or [], ensure_ascii=False)}")
+                  f"{json.dumps(r.get('deliberate') or [], ensure_ascii=False)}"
+                  + (f" script guard: {json.dumps(r['script_guard'], ensure_ascii=False)}" if r.get("script_guard")
+                     else ""))
     path.write_text("\n".join(md) + "\n", encoding="utf-8")
     return path
 

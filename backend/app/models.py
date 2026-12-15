@@ -225,6 +225,7 @@ class ShadeZone(Base):
     __tablename__ = "shade_zones"
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
     name: Mapped[str] = mapped_column(String(160))
+    name_ar: Mapped[Optional[str]] = mapped_column(String(160), nullable=True)  # how Rafiq says it (TO REVIEW)
     kind: Mapped[str] = mapped_column(String(16))
     lat: Mapped[float] = mapped_column(Float)
     lon: Mapped[float] = mapped_column(Float)

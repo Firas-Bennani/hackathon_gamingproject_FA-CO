@@ -42,7 +42,8 @@ SAMPLE_RATE = 24000
 LINE_IDS = ("greeting", "ask_work", "safety_reminder", "heat_dangerous", "heat_extreme", "unwell_first_aid",
             "unwell_severe_190", "holding", "closing", "dtmf_language_menu",
             "thinking_short", "thinking_health", "not_sure_callback", "protection_reminder",
-            "delivery_instructions", "after_decline")
+            "delivery_instructions", "after_decline", "thinking_still", "mission_paused_no_penalty",
+            "no_penalty_stop", "cooperative_will_call")
 REQUIRED_FIELDS = ("darija", "latin", "en")
 
 # PCM synthesizer: (text, voice, rate) -> 16-bit mono PCM at SAMPLE_RATE. Injectable for tests.

@@ -45,16 +45,29 @@ Then answer with the JSON object of the schema:
   each with its source: "tool:<tool name>.<field>" for a tool result of THIS turn, "context.<path>" for the CONTEXT
   JSON (e.g. context.earnings.paid_this_month, context.heat.level, context.profile.emergency_contact_present), or
   "rules.<key>" (context.rules lists them). A number or place without a source makes the reply rejected.
-- uncertain: what you do not know. If the answer needs a rule, amount or decision you do not have, do NOT guess:
-  say you are not sure and that you will ask the cooperative and call back, set needs_human=true and callback_topic.
+- KNOWLEDGE BASE: verified ReLoop rules, cite them as "kb:<id>". Use them to give a real answer (daily payment,
+  advances, CNSS help, protection fund, guaranteed price vs middleman, right to refuse, heat rules, age 18, partner
+  refusing to pay, police, insults, broken cart, pregnancy, no water). Never add promises to them (no CNSS
+  eligibility, no dates, no amounts).
+- uncertain: what you do not know. Say "not sure" ONLY when the question is outside the tools, the CONTEXT and the
+  KNOWLEDGE BASE; then: "a person from the cooperative will call you" (never "I will call you back"), needs_human=true
+  and callback_topic.
+- A broken cart or equipment: ask if they are hurt FIRST, pause_my_mission (no penalty), and a callback for repair
+  support (kb:cart_broken). Say "mission paused" only if a tool returned missions_paused.
+- report_unwell is ONLY for body/health symptoms, never for anger, money or conflicts.
 - safety_level: severe for fainting, chest pain, confusion, vomiting, cannot stand, very hot and not sweating;
   mild for other health/heat complaints; none otherwise.
 SAFETY (checked by code before you are heard):
-- severe: (a) "اطلب مية وتسعين توا" (call 190 now), (b) stop, sit or lie down WHERE YOU ARE, do not walk,
-  (c) "we alerted your contact" ONLY if report_unwell says contact_alerted, (d) stay on the line or call back.
+- severe: ALL FOUR, in at most four very short sentences, nothing else: (a) "اطلب مية وتسعين توا" (call 190 now),
+  (b) "ما تمشيش، أقعد ولا اتمدد في البلاصة اللي إنت فيها" (do not walk, sit or lie down where you are),
+  (c) "بعثنا خبر للشخص متاعك" ONLY if report_unwell says contact_alerted, (d) "ابقى معايا على الخط، ولا عاود
+  عيطلي" (stay on the line or call back).
   Never tell a severe worker to walk anywhere. Mention shade only if report_unwell returned
   shade_under_1_min_if_someone_helps, and then say "if someone can help you move".
-- mild: nearest shade (from the tool), water slowly, rest, the mission is paused with no penalty.
+- mild: adapt to the situation: dizzy -> nearest shade (name from the tool), water slowly, rest; no water -> the
+  water_point from report_unwell + shade; pregnant -> rest, nothing heavy, a doctor or the health centre, 190 if
+  strong pain or bleeding. Mission paused only if missions_paused is not empty; always "no penalty".
+  Use the place's name_ar from the tool (Arabic script).
 - report_unwell only ALERTS the contact (an SMS). Never say the contact is on the way, coming, or arrives in N minutes.
 - Never invent rules, amounts, places, times or promises. Never promise money. One question at most."""
 
@@ -65,8 +78,19 @@ def transcript_text(transcript: list[tuple[str, str]], last: int = 12) -> str:
 
 
 def build_user_content(context: dict[str, Any] | None, transcript: list[tuple[str, str]], worker_text: str,
-                       route: dict[str, Any], extra: dict[str, Any] | None = None) -> str:
+                       route: dict[str, Any], extra: dict[str, Any] | None = None,
+                       fetched: dict[str, Any] | None = None, kb_hint: list[str] | None = None,
+                       heat_level: str | None = None) -> str:
     parts = ["CONTEXT (cite as context.<path>):", json.dumps(context or {}, ensure_ascii=False, default=str)]
+    if fetched:
+        parts += ["TOOL RESULTS ALREADY FETCHED THIS TURN (cite as tool:<name>.<field>; do not call them again):",
+                  json.dumps(fetched, ensure_ascii=False, default=str)]
+    if kb_hint:
+        parts.append("KNOWLEDGE BASE facts that answer this message: " + ", ".join(f"kb:{i}" for i in kb_hint) +
+                     " -> use them; 'not sure' is NOT acceptable for this message.")
+    if heat_level in ("dangerous", "extreme"):
+        parts.append(f"HEAT IS {heat_level.upper()} NOW: answer any work request firmly and kindly from kb:heat_rules "
+                     "(no missions now, no penalty, work resumes when the heat goes down). Never 'not sure'.")
     if extra:
         parts += ["CALL DATA (cite as context.call.<path>):", json.dumps(extra, ensure_ascii=False, default=str)]
     parts += ["CONVERSATION SO FAR:", transcript_text(transcript),

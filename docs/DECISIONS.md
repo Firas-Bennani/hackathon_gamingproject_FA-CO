@@ -90,3 +90,31 @@ Format: **what** — why.
     - Seed: Bab Bnet, Halfaouine, Bab Jedid with DEMO coordinates (`verified: false`). The `no_mission_here` demo step holds Bab Souika's bags (status `held`).
     - `notify_when_available` is marked notified by dispatch when work appears in that area.
 57. **Pronunciation dictionary (Part E3).** `rafiq/prompts/pronunciation.yaml` (all entries TO REVIEW) respells words with tashkeel, applied only to the text sent to Arabic voices: logs, captions and history keep the normal spelling. The cache key includes a dictionary hash, so changing an entry re-synthesises.
+58. **Verified knowledge base instead of "I'm not sure"** (report `rafiq/eval/report_2026-12-15_21-49.md`).
+    - Diagnosis: the "not sure" answers for cnss, advance_50, middleman_price and heat_extreme_push were all 8 s **timeouts**, not fact-check rejections. Those topics also had **no facts** Rafiq could cite.
+    - Two fact-check false positives pushed answers into a slow rewrite: a place given in Latin by the tool ("Place Bab Souika"), and the worker's own "50" being repeated.
+    - Fix: `rafiq/prompts/knowledge_base.yaml` (TO REVIEW BY TEAM): 16 short facts with ids. Sources `kb:<id>` are accepted. The CNSS fact says the cooperative helps with the papers and never guarantees eligibility or dates.
+    - The deliberate prompt contains the knowledge base and the ids that match the message (`knowledge.match`).
+    - The fact check rejects "not sure" when the base covers the message (`not_sure_but_kb`), and also when the heat is dangerous or extreme.
+    - On timeout, the code speaks the matching fact's Darija text (+ a callback when the fact says so). "Not sure" is left only for questions outside tools + context + knowledge base.
+    - The worker's own non-money numbers may be repeated; **money amounts must always have a real source** (`money_not_in_facts`). Latin spellings of places from tools are accepted.
+    - `not_sure_callback` now says a person from the cooperative will call back, not "I'll call you back".
+59. **Timeouts measured, not guessed.** In the report, deliberate answers that succeeded took 5.5–9 s, including one tool round, and 7 of 17 deliberate turns hit the 8 s limit.
+    - Health/safety topics: `RAFIQ_THINK_TIMEOUT_HEALTH_S=15`, effort high. Other deliberate topics: `RAFIQ_THINK_TIMEOUT_S=12` (was 8), effort medium (faster, still adaptive thinking).
+    - A `thinking_still` line ("مازلت معاك") is said once after 6 s.
+    - Fewer model round trips: the context is fetched before the model call. For health messages, `report_unwell` runs before thinking, so the alert goes out first and its result is given to the model as an already-fetched tool result.
+    - The ~1.3 s before the holding line in the report is the scenario runner's one-time n8n health check (a new executor per scenario), not thinking time.
+60. **Severe answer always complete.** The severe reply was cut ("…أقعد وإلا ارقد و") with no fact-check problem. Most likely cause: the Arabic-script rewrite (Haiku, `max_tokens=300`, thinking counted) was truncated and its `stop_reason` was not checked.
+    - The rewriter now uses `max_tokens=1500` and raises on `max_tokens`.
+    - A rewritten reply is fact-checked again before it is spoken.
+    - A severe reply must contain all of these (`severe_missing:*`): 190, "do not walk", sit or lie down where you are, "contact alerted" (when `contact_alerted`), and "stay on the line / call me back". Otherwise the full fixed line `unwell_severe_190` is spoken.
+    - The scenario report now records script-guard events, to confirm the cause on the next run.
+61. **Situation-aware safety fallbacks, no invented pause.**
+    - Fallbacks by situation:
+      - pregnancy: rest, nothing heavy, doctor or health centre, 190 if strong pain or bleeding;
+      - no water: the nearest `water_point` from `report_unwell`, plus shade;
+      - dizzy/heat: first aid plus the nearest shade.
+    - Each place is said by its `name_ar` (new DEMO column on shade zones, TO REVIEW BY TEAM).
+    - "Mission paused" is said only when a tool returned `missions_paused`; otherwise "no penalty if you stop". The fact check also flags a pause claim with nothing paused.
+    - `report_unwell` is called by code only for health topics, or to escalate to severe. In the report, an angry price complaint sent false alerts to the contact and the supervisor.
+    - Broken cart: new Rafiq tool `pause_my_mission` (no penalty, n8n `rafiq/pause`) plus a callback for repair support (`kb:cart_broken`), also on timeout.

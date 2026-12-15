@@ -44,11 +44,13 @@ def _drive(brain, user_text, speculation=False, interrupt_after=None):
 
 
 def test_deliberate_voice_thinking_line_first_then_checked_sentences():
-    reply = "اطلب مية وتسعين توا. أقعد في البلاصة اللي إنت فيها. بعثنا خبر للشخص متاعك."
+    reply = ("اطلب مية وتسعين توا. ما تمشيش، أقعد في البلاصة اللي إنت فيها. بعثنا خبر للشخص متاعك. "
+             "ابقى معايا على الخط.")
     fake = FakeClient([], think=[answer(reply, [("alerted", "tool:report_unwell.contact_alerted")], "severe")])
     spoken, _, p = _drive(make(fake), "t7ayart w sadri yoja3ni")
     assert spoken[0] == line_text("thinking_health")
-    assert spoken[1:] == ["اطلب مية وتسعين توا.", "أقعد في البلاصة اللي إنت فيها.", "بعثنا خبر للشخص متاعك."]
+    assert spoken[1:] == ["اطلب مية وتسعين توا.", "ما تمشيش، أقعد في البلاصة اللي إنت فيها.",
+                          "بعثنا خبر للشخص متاعك.", "ابقى معايا على الخط."]  # the FULL severe answer, in order
     assert p.turns[0]["route"]["route"] == "deliberate"
 
 

@@ -12,6 +12,17 @@ copy .env.example .env        # then fill in (see "Tasks that need you")
 
 ---
 
+## 00000. Update (15 Dec, ~22:30): fixes from the first scenario report (decisions #58–#61)
+
+- **Diagnosis:** 7 of 17 deliberate turns hit the 8 s timeout. That explains the identical health replies and most of the "I'm not sure" answers. Two fact-check false positives and missing knowledge made it worse.
+- **Knowledge base:** `rafiq/prompts/knowledge_base.yaml` (TO REVIEW BY TEAM): daily cash pay, advances, CNSS help (no eligibility promise), protection fund, guaranteed price vs middleman, right to refuse, heat rules, age 18, partner refusing to pay, police, insults, broken cart, pregnancy, no water. "Not sure" is left only for questions it does not cover.
+- **Heat:** in dangerous or extreme heat, a work request gets the heat rule (no missions now, no penalty, work resumes when the heat drops), never "not sure".
+- **Timeouts:** 15 s for health topics and 12 s for the others, with a "still with you" line after 6 s. Fallbacks depend on the situation (pregnancy / no water / dizzy) and name the real shade or water point. "Mission paused" is said only if one was paused.
+- **Severe:** a complete answer is enforced (190, don't walk, stay where you are, contact alerted, stay on the line), and a cut rewrite can no longer be spoken.
+- **Broken cart:** the mission is paused with no penalty, plus a callback for repair support.
+- **API:** additive only: `report_unwell` gains `water_point` and `name_ar`, `find_shade` gains `name_ar`, and there is a new Rafiq tool `pause_my_mission`. Import the new n8n workflow `wf_tool_pause`.
+- **Tests:** 223 passed in `.venv` and 132 in `.venv-voice`. The scenarios have **not** been re-run against real Claude yet (paid: waiting for your OK).
+
 ## 0000. Update (15 Dec, ~21:30): a thinking Rafiq, the full mission lifecycle, daily pay, nearby work (decisions #49–#57)
 
 - **Safety (A):**

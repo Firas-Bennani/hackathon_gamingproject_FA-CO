@@ -8,6 +8,7 @@ from __future__ import annotations
 from typing import Any
 
 from fastapi import APIRouter, BackgroundTasks, Depends
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..db import get_db
@@ -29,7 +30,7 @@ TOOLS = ["get_worker_profile", "set_availability", "get_heat_status", "list_avai
          "find_shade", "end_call"]
 TOOLS += ["find_missions_nearby", "notify_when_available"]  # Part F
 TOOLS += ["get_delivery_summary", "get_earnings"]  # Part D: confirmation call after delivery, worker ledger
-TOOLS += ["request_human_callback", "get_worker_context"]  # Part B: honest uncertainty + deliberate-path context
+TOOLS += ["request_human_callback", "get_worker_context", "pause_my_mission"]  # Part B: honest uncertainty + deliberate-path context
 
 from ..services.money import money_words  # noqa: E402,F401  (moved to a service; still importable from here)
 
@@ -176,7 +177,11 @@ def _dispatch(tool: str, a: dict[str, Any], db: Session, conf: dict, fx: Effects
             if r["shade_under_1_min"]:
                 out["shade_under_1_min_if_someone_helps"] = r["shade_under_1_min"]
         else:
-            out["shade"] = [{"name": z["name"], "minutes": z["minutes"]} for z in r["shade"]]
+            out["shade"] = [{"name": z["name"], "name_ar": z.get("name_ar"), "kind": z["kind"],
+                             "minutes": z["minutes"]} for z in r["shade"]]
+            wp = r.get("water_point")
+            out["water_point"] = ({"name": wp["name"], "name_ar": wp.get("name_ar"), "minutes": wp["minutes"]}
+                                  if wp else None)
         return out
     if tool == "request_human_callback":  # Part B4: honest uncertainty -> a person calls back
         from .rafiq_support import request_callback
@@ -186,6 +191,18 @@ def _dispatch(tool: str, a: dict[str, Any], db: Session, conf: dict, fx: Effects
         al = request_callback(db, w, a.get("topic") or "(no topic)", urgency, conf, fx, a.get("reason"))
         return {"ok": True, "callback_id": al.id, "urgency": al.urgency,
                 "what_to_say": "a person from the cooperative will call back; no time is promised"}
+    if tool == "pause_my_mission":  # equipment broken / worker must stop: pause, never a penalty (decision #59)
+        from ..models import Mission
+        w = _worker(db, a.get("worker_id"))
+        paused = []
+        for m in db.scalars(select(Mission).where(Mission.worker_id == w.id,
+                                                  Mission.status.in_(["accepted", "in_progress"]))):
+            m.paused_from, m.status = m.status, "paused"
+            paused.append(m.id)
+            audit.log(db, w.id, "mission_paused", "mission", m.id,
+                      {"reason": a.get("reason") or "worker_request", "penalty": 0, "via": "rafiq"})
+        return {"ok": True, "missions_paused": paused, "penalty": 0,
+                "note": "nothing to pause" if not paused else "paused, resume any time with the cooperative"}
     if tool == "get_worker_context":  # Part B2: full context for the deliberate path
         from .rafiq_support import worker_context
 
@@ -194,7 +211,7 @@ def _dispatch(tool: str, a: dict[str, Any], db: Session, conf: dict, fx: Effects
         lat, lon, area = parse_place(a.get("area_or_coords"), conf)
         if lat is None:
             lat, lon = area_coords(area or conf["default_area"], conf) or area_coords(conf["default_area"], conf)
-        return {"zones": [{"name": z["name"], "kind": z["kind"], "minutes": z["minutes"]}
+        return {"zones": [{"name": z["name"], "name_ar": z.get("name_ar"), "kind": z["kind"], "minutes": z["minutes"]}
                           for z in shade.nearest(db, lat, lon, conf)]}
     if tool == "end_call":
         log = CallLog(worker_id=a.get("worker_id"), language=a.get("language") or "darija",

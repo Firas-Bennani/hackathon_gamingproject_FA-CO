@@ -45,6 +45,7 @@ import script_guard  # noqa: E402
 import deliberate as dl  # noqa: E402
 from fact_check import check_answer  # noqa: E402
 from turn_router import Route, TurnRouter  # noqa: E402
+import knowledge  # noqa: E402
 
 load_env()
 
@@ -53,8 +54,13 @@ load_env()
 class RafiqConfig:
     model: str = field(default_factory=lambda: os.environ.get("RAFIQ_LLM_MODEL", "claude-haiku-5-5"))
     think_model: str = field(default_factory=lambda: os.environ.get("RAFIQ_THINK_MODEL", "claude-sonnet-5-5"))
-    think_timeout_s: float = field(default_factory=lambda: float(os.environ.get("RAFIQ_THINK_TIMEOUT_S") or 8))
-    think_effort: str = "high"     # Sonnet 5.5 default is high; adaptive thinking decides how much to think
+    # decision #59: measured 5.5-9 s for a deliberate answer with one tool round -> 8 s was too tight
+    think_timeout_s: float = field(default_factory=lambda: float(os.environ.get("RAFIQ_THINK_TIMEOUT_S") or 12))
+    think_timeout_health_s: float = field(
+        default_factory=lambda: float(os.environ.get("RAFIQ_THINK_TIMEOUT_HEALTH_S") or 15))
+    still_after_s: float = 6.0     # "still with you" line if the answer is not ready yet
+    think_effort: str = "high"     # safety topics (Sonnet 5.5 default is high)
+    think_effort_other: str = "medium"  # other deliberate topics: faster, still adaptive thinking
     think_max_tokens: int = 4000   # thinking + the small JSON answer
     n8n_base_url: str = field(default_factory=lambda: os.environ.get("N8N_BASE_URL", ""))
     n8n_secret: str = field(default_factory=lambda: os.environ.get("N8N_SHARED_SECRET", ""))
@@ -122,6 +128,10 @@ TOOLS: list[dict[str, Any]] = [
      "input_schema": _obj({"worker_id": S, "topic": S,
                            "urgency": {"type": "string", "enum": ["low", "normal", "urgent"]}},
                           ["worker_id", "topic"])},
+    {"name": "pause_my_mission", "description": "Pause the worker's accepted / in-progress mission (broken cart, "
+                                                "must stop, conflict on the street). Never a penalty. Not for health: "
+                                                "report_unwell already pauses.",
+     "input_schema": _obj({"worker_id": S, "reason": S}, ["worker_id"])},
     {"name": "get_worker_context", "description": "The worker's profile, today's missions, heat, last missions, "
                                                   "earnings, previous call summaries, open contests and rules.",
      "input_schema": _obj({"worker_id": S}, ["worker_id"])},
@@ -151,10 +161,12 @@ WEBHOOKS = {
     "find_missions_nearby": "rafiq/nearby", "notify_when_available": "rafiq/notify",
     "request_human_callback": "rafiq/callback", "get_worker_context": "rafiq/context",
     "get_earnings": "rafiq/earnings", "get_delivery_summary": "rafiq/delivery-summary",
+    "pause_my_mission": "rafiq/pause",
 }
 WORKER_SCOPED = {"get_worker_profile", "set_availability", "list_available_missions", "accept_mission",
                  "decline_mission", "contest_price", "report_unwell", "end_call", "find_missions_nearby",
-                 "notify_when_available", "request_human_callback", "get_worker_context", "get_earnings"}
+                 "notify_when_available", "request_human_callback", "get_worker_context", "get_earnings",
+                 "pause_my_mission"}
 TOOL_SCHEMAS = {t["name"]: t["input_schema"] for t in TOOLS}
 LINES_AFTER_TOOL = {"accept_mission": ["protection_reminder", "delivery_instructions"],
                     "decline_mission": ["after_decline"]}
@@ -422,7 +434,8 @@ class RafiqBrain:
             {"type": "text", "text": load_system_prompt(), "cache_control": {"type": "ephemeral"}},
             {"type": "text", "text": context_block(worker_id, language, reason)},
         ]
-        self.think_system = self.system[0]["text"] + "\n\n" + dl.THINK_INSTRUCTIONS
+        self.think_system = (self.system[0]["text"] + "\n\n" + dl.THINK_INSTRUCTIONS + "\n\n" +
+                             knowledge.prompt_block())
         self.messages: list[dict[str, Any]] = []
         self.transcript: list[tuple[str, str]] = []   # (Worker|Rafiq, text) for the deliberate prompt and summaries
         self.ended = False
@@ -652,73 +665,129 @@ class RafiqBrain:
         return result
 
     # ------------------------------------------------------------ deliberate path
+    def _timeout_for(self, route: Route) -> float:
+        return self.cfg.think_timeout_health_s if route.is_safety else self.cfg.think_timeout_s
+
     async def _deliberate(self, user_text: str, route: Route, on_text: TextCallback | None,
                           on_line: LineCallback | None) -> list[str]:
+        """Thinking line at once -> (safety: alert first) -> think (with a 'still with you' line after ~6 s) ->
+        checked reply, or a fallback that depends on the situation (decisions #58-#61)."""
         t0 = time.perf_counter()
         said = [await self._say_line("thinking_health" if route.is_safety or route.topic in ("emotion",)
                                      else "thinking_short", on_text, on_line)]
-        rec: dict[str, Any] = {"type": "deliberate", "topic": route.topic, "safety_guess": route.safety}
+        kb = knowledge.match(user_text, route.topic)
+        rec: dict[str, Any] = {"type": "deliberate", "topic": route.topic, "safety_guess": route.safety,
+                               "kb_match": [f["id"] for f in kb]}
         self.events.append(rec)
-        known: dict[str, Any] = {"tool": self._turn_tools, "rules": {}, "context": {}}
+        known: dict[str, Any] = {"tool": self._turn_tools, "rules": {}, "context": {}, "kb": knowledge.by_id()}
+        timeout = self._timeout_for(route)
+        task = None
         try:
-            answer, problems = await asyncio.wait_for(self._think(user_text, route, known, rec),
-                                                      self.cfg.think_timeout_s)
-        except Exception as e:  # noqa: BLE001 - timeout, API error, bad JSON -> safe fixed line / honest fallback
+            await self._prefetch(user_text, route, known, rec)  # fast backend calls (ms), alerts first if safety
+            task = asyncio.create_task(self._think(user_text, route, known, rec, kb))
+            done, _ = await asyncio.wait({task}, timeout=min(self.cfg.still_after_s, timeout))
+            if not done and timeout <= self.cfg.still_after_s:
+                raise asyncio.TimeoutError
+            if not done:  # long thinking: reassure once, keep waiting until the topic's timeout
+                said.append(await self._say_line("thinking_still", on_text, on_line))
+                left = max(0.1, timeout - (time.perf_counter() - t0))
+                answer, problems = await asyncio.wait_for(task, left)
+            else:
+                answer, problems = task.result()
+        except Exception as e:  # noqa: BLE001 - timeout, API error, bad JSON -> situation-aware fallback
+            if task and not task.done():
+                task.cancel()
             rec["error"] = "timeout" if isinstance(e, asyncio.TimeoutError) else type(e).__name__
             said += await self._fallback(user_text, route.safety if route.is_safety else "none", route, on_text,
-                                         on_line, rec)
+                                         on_line, rec, known, kb)
             rec["ms"] = round((time.perf_counter() - t0) * 1000)
             self._history_pair(user_text, " ".join(said[1:]))
             return said
         severity = dl.max_severity(route.safety if route.is_safety else "none", answer.get("safety_level"))
         rec.update({"answer": answer, "problems": problems, "severity": severity})
-        if problems:
-            said += await self._fallback(user_text, severity, route, on_text, on_line, rec)
-        else:
+        spoken = None
+        if not problems:
             if answer.get("needs_human") and "request_human_callback" not in self._turn_tools:
                 await self._tool("request_human_callback", {"topic": answer.get("callback_topic") or user_text[:200],
                                                             "urgency": "urgent" if severity == "severe" else "normal"})
                 rec["callback"] = "created (needs_human)"
-            said += await self._speak_checked(answer["reply_darija"], on_text, on_line)
+            spoken = await self._speak_checked(answer, known, severity, user_text, kb, on_text, on_line, rec)
+        if spoken is None:
+            said += await self._fallback(user_text, severity, route, on_text, on_line, rec, known, kb)
+        else:
+            said += spoken
         rec["ms"] = round((time.perf_counter() - t0) * 1000)
         self._history_pair(user_text, " ".join(said[1:]))
         return said
 
-    async def _think(self, user_text: str, route: Route, known: dict[str, Any],
-                     rec: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
-        """Context -> thinking model (tools allowed) -> JSON answer -> fact check -> one rewrite if needed.
-        Returns (answer, remaining problems)."""
-        if self.worker_id:
-            ctx = await self._tool("get_worker_context", {"worker_id": self.worker_id})
-            known["context"] = ctx if isinstance(ctx, dict) else {}
-            known["rules"] = known["context"].get("rules") or {}
+    async def _prefetch(self, user_text: str, route: Route, known: dict[str, Any], rec: dict[str, Any]) -> None:
+        """Before the slow model: the worker's context (heat level, earnings, rules) and, for a health/safety
+        message, report_unwell NOW (contact + supervisor alerted at once; the model then needs no tool round)."""
+        if not self.worker_id:
+            return
+        ctx = await self._tool("get_worker_context", {"worker_id": self.worker_id})
+        known["context"] = ctx if isinstance(ctx, dict) else {}
+        known["rules"] = known["context"].get("rules") or {}
         if self.call_data:
             known["context"] = {**known["context"], "call": self.call_data}
+        if route.is_safety and "report_unwell" not in self._turn_tools:
+            await self._report_unwell(route.safety if route.safety != "none" else "mild", user_text)
+            rec["report_unwell"] = "before thinking"
+
+    async def _report_unwell(self, severity: str, user_text: str) -> None:
+        """Call report_unwell, or call it again only to ESCALATE mild -> severe."""
+        prev = self._turn_tools.get("report_unwell")
+        if isinstance(prev, dict) and (prev.get("severity") == "severe" or severity != "severe"):
+            return
+        await self._tool("report_unwell", {"severity": severity, "worker_words": user_text})
+
+    def _heat_level(self, known: dict[str, Any]) -> str:
+        heat = (known.get("context") or {}).get("heat") or {}
+        level = heat.get("level") if isinstance(heat, dict) else None
+        tool = self._turn_tools.get("get_heat_status")
+        if isinstance(tool, dict) and tool.get("level"):
+            level = tool["level"]
+        return level or "normal"
+
+    def _kb_ids(self, kb: list[dict[str, Any]], known: dict[str, Any]) -> list[str]:
+        ids = [f["id"] for f in kb]
+        if self._heat_level(known) in ("dangerous", "extreme") and "heat_rules" not in ids:
+            ids.append("heat_rules")  # in dangerous/extreme heat the rule always answers "can I work?"
+        return ids
+
+    async def _think(self, user_text: str, route: Route, known: dict[str, Any], rec: dict[str, Any],
+                     kb: list[dict[str, Any]]) -> tuple[dict[str, Any], list[str]]:
+        """Thinking model (tools allowed) -> JSON answer -> fact check -> one rewrite if needed.
+        Returns (answer, remaining problems)."""
+        fetched = {k: v for k, v in self._turn_tools.items() if k != "get_worker_context"}
         msgs: list[dict[str, Any]] = [{"role": "user", "content": dl.build_user_content(
-            known["context"], self.transcript[:-1], user_text, route.as_dict(), None)}]
-        answer = await self._think_call(msgs)
+            known["context"], self.transcript[:-1], user_text, route.as_dict(), None, fetched=fetched,
+            kb_hint=self._kb_ids(kb, known), heat_level=self._heat_level(known))}]
+        effort = self.cfg.think_effort if route.is_safety else self.cfg.think_effort_other
+        answer = await self._think_call(msgs, effort)
         severity = dl.max_severity(route.safety if route.is_safety else "none", answer.get("safety_level"))
-        if severity != "none" and "report_unwell" not in self._turn_tools and self.worker_id:
-            # safety first: the contact and a supervisor are alerted even if the model forgot the tool
-            await self._tool("report_unwell", {"severity": severity, "worker_words": user_text})
-            rec["report_unwell"] = "called by code"
-        problems = self._check(answer, known, severity)
+        if severity == "severe" and self.worker_id:
+            await self._report_unwell("severe", user_text)  # escalate (never alert for a non-health topic)
+            rec.setdefault("report_unwell", "escalated to severe")
+        problems = self._check(answer, known, severity, user_text, kb)
         rec["first_problems"] = problems
         if problems:
             msgs.append({"role": "user", "content": dl.fix_request(problems)})
-            answer = await self._think_call(msgs)
+            answer = await self._think_call(msgs, effort)
             severity = dl.max_severity(severity, answer.get("safety_level"))
-            problems = self._check(answer, known, severity)
+            problems = self._check(answer, known, severity, user_text, kb)
             rec["rewritten"] = True
         return answer, problems
 
-    def _check(self, answer: dict[str, Any], known: dict[str, Any], severity: str) -> list[str]:
+    def _check(self, answer: dict[str, Any], known: dict[str, Any], severity: str, user_text: str = "",
+               kb: list[dict[str, Any]] | None = None) -> list[str]:
         unwell = self._turn_tools.get("report_unwell") or {}
         return check_answer(answer, known, severe=severity == "severe",
                             shade_under_1_min=bool(isinstance(unwell, dict) and
-                                                   unwell.get("shade_under_1_min_if_someone_helps")))
+                                                   unwell.get("shade_under_1_min_if_someone_helps")),
+                            worker_text=user_text, kb_available=self._kb_ids(kb or [], known))
 
-    async def _think_call(self, msgs: list[dict[str, Any]]) -> dict[str, Any]:
+    async def _think_call(self, msgs: list[dict[str, Any]], effort: str | None = None) -> dict[str, Any]:
         """One structured answer, running the tools the model asks for (appends to msgs)."""
         for _ in range(self.cfg.max_tool_rounds):
             resp = await self.client.messages.create(
@@ -726,10 +795,12 @@ class RafiqBrain:
                 system=[{"type": "text", "text": self.think_system, "cache_control": {"type": "ephemeral"}},
                         {"type": "text", "text": self.system[1]["text"]}],
                 tools=THINK_TOOLS, messages=msgs, thinking={"type": "adaptive"},
-                output_config={"effort": self.cfg.think_effort,
+                output_config={"effort": effort or self.cfg.think_effort,
                                "format": {"type": "json_schema", "schema": dl.ANSWER_SCHEMA}})
             if resp.stop_reason == "refusal":
                 raise RuntimeError("refusal")
+            if resp.stop_reason == "max_tokens":
+                raise RuntimeError("answer truncated (max_tokens)")
             msgs.append({"role": "assistant", "content": resp.content})
             uses = [b for b in resp.content if getattr(b, "type", "") == "tool_use"]
             if not uses:
@@ -743,14 +814,24 @@ class RafiqBrain:
             msgs.append({"role": "user", "content": results})
         raise RuntimeError("too many tool rounds")
 
-    async def _speak_checked(self, reply: str, on_text: TextCallback | None, on_line: LineCallback | None) -> list[str]:
-        """Arabic-script check (existing guard), then sentence by sentence."""
+    async def _speak_checked(self, answer: dict[str, Any], known: dict[str, Any], severity: str, user_text: str,
+                             kb: list[dict[str, Any]], on_text: TextCallback | None,
+                             on_line: LineCallback | None, rec: dict[str, Any]) -> list[str] | None:
+        """Arabic-script check; a REWRITTEN reply is fact-checked again (a cut or changed rewrite is never spoken).
+        Then sentence by sentence. None = caller uses the fallback."""
+        reply = answer["reply_darija"]
         if self.check_script:
             status, reply, info = await script_guard.enforce_arabic_script(reply, self.rewriter, self.language)
             if status != "ok":
                 self.events.append({"type": "script_guard", "status": status, **info})
+                rec["script_guard"] = status
             if status == "failed":
-                return [await self._say_line("holding", on_text, on_line)]
+                return None
+            if status == "rewritten":
+                again = self._check({**answer, "reply_darija": reply}, known, severity, user_text, kb)
+                if again:
+                    rec["after_script_rewrite"] = again
+                    return None
         done, rest = script_guard.split_sentences(reply)
         out = []
         for s in done + ([rest] if rest.strip() else []):
@@ -758,21 +839,89 @@ class RafiqBrain:
             out.append(s.strip())
         return out
 
+    async def _say_text(self, text: str, on_text: TextCallback | None) -> str:
+        await _call(on_text, text.strip() + " ")
+        return text.strip()
+
+    @staticmethod
+    def _minutes_words(n: int) -> str:
+        from darija_numbers import to_words
+        n = int(n or 1)
+        return {1: "دقيقة", 2: "دقيقتين"}.get(n) or (f"{to_words(n)} دقايق" if n <= 10 else f"{to_words(n)} دقيقة")
+
     async def _fallback(self, user_text: str, severity: str, route: Route, on_text, on_line,
-                        rec: dict[str, Any]) -> list[str]:
-        """Safety topics -> the safe fixed line for the level (and the alert is sent); others -> honest 'I'm not
-        sure, I'll ask the cooperative and call you back' + a human callback."""
+                        rec: dict[str, Any], known: dict[str, Any] | None = None,
+                        kb: list[dict[str, Any]] | None = None) -> list[str]:
+        """No trustworthy model answer (timeout, failed checks). Deterministic, from tools + knowledge base:
+        - severe: the full safe line (190, don't walk, stay where you are, contact alerted, stay on the line);
+        - mild: depends on the situation (pregnancy / no water / dizzy-heat), names the real shade or water point
+          from report_unwell, and says "mission paused" ONLY if a mission was really paused;
+        - dangerous/extreme heat and a work/money question: the heat rule, firmly and kindly (never "not sure");
+        - a knowledge-base fact for the question (+ callback when the fact says so);
+        - otherwise: honest "I'm not sure, someone from the cooperative will call you" + callback."""
+        known = known or {}
+        kb = kb or []
+        ids = [f["id"] for f in kb]
+        out: list[str] = []
         if route.is_safety or severity != "none":
             sev = severity if severity != "none" else (route.safety if route.safety != "none" else "mild")
-            if "report_unwell" not in self._turn_tools and self.worker_id:
-                await self._tool("report_unwell", {"severity": sev, "worker_words": user_text})
-            rec["fallback"] = f"safety line ({sev})"
-            return [await self._say_line("unwell_severe_190" if sev == "severe" else "unwell_first_aid",
-                                         on_text, on_line)]
-        if "request_human_callback" not in self._turn_tools and self.worker_id:
-            await self._tool("request_human_callback", {"topic": user_text[:300], "urgency": "normal"})
+            if self.worker_id:
+                await self._report_unwell(sev, user_text)
+            unwell = self._turn_tools.get("report_unwell") or {}
+            if sev == "severe":
+                rec["fallback"] = "safety line (severe)"
+                return [await self._say_line("unwell_severe_190", on_text, on_line)]
+            facts = {f["id"]: f for f in knowledge.facts()}
+            if "pregnancy" in ids:
+                out.append(await self._say_text(facts["pregnancy"]["darija"], on_text))
+                rec["fallback"] = "safety: pregnancy"
+            elif "no_water" in ids:
+                out.append(await self._say_text(facts["no_water"]["darija"], on_text))
+                wp = unwell.get("water_point") if isinstance(unwell, dict) else None
+                if wp and wp.get("name_ar"):
+                    out.append(await self._say_text(
+                        f"أقرب ماء: {wp['name_ar']}، {self._minutes_words(wp.get('minutes'))} على ساقيك.", on_text))
+                rec["fallback"] = "safety: no water"
+            else:
+                out.append(await self._say_line("unwell_first_aid", on_text, on_line))
+                rec["fallback"] = "safety: first aid"
+            shade = (unwell.get("shade") or [None])[0] if isinstance(unwell, dict) else None
+            if shade and shade.get("name_ar") and "pregnancy" not in ids:
+                out.append(await self._say_text(
+                    f"أقرب ظل: {shade['name_ar']}، {self._minutes_words(shade.get('minutes'))} على ساقيك.", on_text))
+            paused = isinstance(unwell, dict) and unwell.get("missions_paused")
+            out.append(await self._say_line("mission_paused_no_penalty" if paused else "no_penalty_stop",
+                                            on_text, on_line))
+            return out
+        facts = {f["id"]: f for f in knowledge.facts()}
+        level = self._heat_level(known)
+        if level in ("dangerous", "extreme"):
+            out.append(await self._say_line("heat_extreme" if level == "extreme" else "heat_dangerous",
+                                            on_text, on_line))
+            out.append(await self._say_text(facts["heat_rules"]["darija"], on_text))
+            rec["fallback"] = f"heat rule ({level})"
+            extra = next((facts[i] for i in ids if i not in ("heat_rules",) and facts[i]["callback"]), None)
+            if extra:  # e.g. debts -> advance policy + a person from the cooperative calls back
+                out.append(await self._say_text(extra["darija"], on_text))
+                await self._callback_once(user_text)
+            return out
+        if kb:
+            best = kb[0]
+            out.append(await self._say_text(best["darija"], on_text))
+            if best["callback"]:
+                await self._callback_once(user_text)
+            if route.topic == "equipment" and self.worker_id:
+                res = await self._tool("pause_my_mission", {"reason": "equipment broken"})
+                rec["paused"] = bool(isinstance(res, dict) and res.get("missions_paused"))
+            rec["fallback"] = f"kb:{best['id']}"
+            return out
+        await self._callback_once(user_text)
         rec["fallback"] = "not sure + callback"
         return [await self._say_line("not_sure_callback", on_text, on_line)]
+
+    async def _callback_once(self, user_text: str) -> None:
+        if "request_human_callback" not in self._turn_tools and self.worker_id:
+            await self._tool("request_human_callback", {"topic": user_text[:300], "urgency": "normal"})
 
     def _history_pair(self, user_text: str, reply: str) -> None:
         """Deliberate turns enter the fast path's history as plain text (no thinking blocks cross models), with a

@@ -54,10 +54,11 @@ heat_extreme:
 unwell_first_aid:
   review: TO REVIEW BY NATIVE SPEAKER
   # Mild case (Part A3): nearest shade, water slowly, rest, mission paused with no penalty.
-  darija: "وقف الخدمة توا وارتاح في أقرب ظل. اشرب الماء بالشوية. الميسيون وقفناها، وما عليك حتى عقوبة. أنا معاك."
-  latin: "Wa9ef el khedma tawa w erta7 fi a9rab dhel. Echreb el ma bechwaya. El mission wa9afnaha, w ma 3lik 7atta 3o9oba. Ana m3ak."
-  en: "Stop working now and rest in the nearest shade. Drink water slowly. We paused the mission, with no penalty at all. I'm with you."
-  fr: "Arrêtez maintenant et reposez-vous à l'ombre la plus proche. Buvez de l'eau doucement. La mission est en pause, sans aucune pénalité. Je suis avec vous."
+  # "mission paused" is a separate line, said only when a tool really paused one (decision #61)
+  darija: "وقف الخدمة توا وارتاح في أقرب ظل. اشرب الماء بالشوية. أنا معاك."
+  latin: "Wa9ef el khedma tawa w erta7 fi a9rab dhel. Echreb el ma bechwaya. Ana m3ak."
+  en: "Stop working now and rest in the nearest shade. Drink water slowly. I'm with you."
+  fr: "Arrêtez maintenant et reposez-vous à l'ombre la plus proche. Buvez de l'eau doucement. Je suis avec vous."
 
 unwell_severe_190:
   review: TO REVIEW BY NATIVE SPEAKER
@@ -108,10 +109,11 @@ thinking_health:
 not_sure_callback:
   review: TO REVIEW BY NATIVE SPEAKER
   # Honest uncertainty (Part B3/B4): said when the checked answer cannot be trusted or the think step timed out.
-  darija: "موش متأكد، باش نسأل الكوبيراتيف ونعاودلك."
-  latin: "Mouch mt2akked, bech nes2el el coopérative w n3awedlek."
-  en: "I'm not sure, I'll ask the cooperative and call you back."
-  fr: "Je ne suis pas sûr, je demande à la coopérative et je vous rappelle."
+  # Only when the question is outside tools + context + knowledge base (decision #58). A PERSON calls back.
+  darija: "موش متأكد، باش نسأل الكوبيراتيف، وواحد منهم يعيطلك."
+  latin: "Mouch mt2akked, bech nes2el el coopérative, w wa7ed menhom y3aytlek."
+  en: "I'm not sure. I'll ask the cooperative, and someone from there will call you."
+  fr: "Je ne suis pas sûr. Je demande à la coopérative, et quelqu'un vous rappellera."
 
 protection_reminder:
   review: TO REVIEW BY NATIVE SPEAKER
@@ -136,3 +138,33 @@ after_decline:
   latin: "Ma fama 7atta mochkla. T7eb mission okhra lyoum, walla terta7 lyoum?"
   en: "No problem at all. Do you want another mission today, or rest today?"
   fr: "Aucun problème. Vous voulez une autre mission aujourd'hui, ou vous reposer aujourd'hui ?"
+
+thinking_still:
+  review: TO REVIEW BY NATIVE SPEAKER
+  # Said once if the deliberate answer is not ready after ~6 s (health topics may take up to 15 s).
+  darija: "مازلت معاك، لحظة برك."
+  latin: "Mazelt m3ak, la7dha bark."
+  en: "I'm still with you, just a moment."
+  fr: "Je suis toujours là, un instant."
+
+mission_paused_no_penalty:
+  review: TO REVIEW BY NATIVE SPEAKER
+  # Only when a tool returned missions_paused (never claimed otherwise).
+  darija: "الميسيون وقفناها، وما عليك حتى عقوبة."
+  latin: "El mission wa9afnaha, w ma 3lik 7atta 3o9oba."
+  en: "We paused the mission, with no penalty."
+  fr: "La mission est en pause, sans pénalité."
+
+no_penalty_stop:
+  review: TO REVIEW BY NATIVE SPEAKER
+  darija: "وما عليك حتى عقوبة كان توقف."
+  latin: "W ma 3lik 7atta 3o9oba ken two9ef."
+  en: "And there is no penalty if you stop."
+  fr: "Et aucune pénalité si vous arrêtez."
+
+cooperative_will_call:
+  review: TO REVIEW BY NATIVE SPEAKER
+  darija: "واحد من الكوبيراتيف باش يعيطلك."
+  latin: "Wa7ed men el coopérative bech y3aytlek."
+  en: "Someone from the cooperative will call you."
+  fr: "Quelqu'un de la coopérative va vous appeler."

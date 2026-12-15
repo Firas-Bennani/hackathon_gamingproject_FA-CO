@@ -68,7 +68,7 @@ def test_rafiq_tools_small_answers(client):
                                                                             "reoffered_to_other_worker": False}
     u = t("report_unwell", worker_id="w-karim", area_or_coords="36.8046,10.1690", severity="mild",
           worker_words="ma nhessech rou7i labes")
-    assert u["contact_alerted"] and set(u["shade"][0]) == {"name", "minutes"}
+    assert u["contact_alerted"] and set(u["shade"][0]) == {"name", "name_ar", "kind", "minutes"} and u["water_point"]["name_ar"]
     assert len(t("find_shade", area_or_coords="bab-souika")["zones"]) == 3
     assert t("end_call", worker_id="w-am-salah", summary="ok")["ok"]
     assert client.post(f"{API}/rafiq/tools/nope", json={}).status_code == 404

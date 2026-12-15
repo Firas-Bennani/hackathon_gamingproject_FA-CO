@@ -1,20 +1,155 @@
 {
-  "_note": "DEMO places around Bab Souika / Medina of Tunis. Names and coordinates are APPROXIMATE and UNVERIFIED. TEAM must check each one on site or on a map, then set verified=true.",
+  "_note": "DEMO places around Bab Souika / Medina of Tunis. Names and coordinates are APPROXIMATE and UNVERIFIED. TEAM must check each one on site or on a map, then set verified=true. name_ar = how Rafiq says the place (TO REVIEW BY TEAM).",
   "zones": [
-    {"id": "sz-01", "name": "Mosquée Sidi Mahrez (cour)", "kind": "mosque", "lat": 36.8030, "lon": 10.1690, "open_hours": "05:00-22:00", "verified": false},
-    {"id": "sz-02", "name": "Place Bab Souika (arcades)", "kind": "shaded_street", "lat": 36.8048, "lon": 10.1686, "open_hours": "24h", "verified": false},
-    {"id": "sz-03", "name": "Café de la place Halfaouine", "kind": "cafe", "lat": 36.8060, "lon": 10.1710, "open_hours": "06:00-23:00", "verified": false},
-    {"id": "sz-04", "name": "Fontaine publique rue Bab Souika", "kind": "water_point", "lat": 36.8040, "lon": 10.1675, "open_hours": "24h", "verified": false},
-    {"id": "sz-05", "name": "Micro-point ReLoop (Hanen)", "kind": "micropoint", "lat": 36.8052, "lon": 10.1698, "open_hours": "07:00-19:00", "verified": false},
-    {"id": "sz-06", "name": "Souk el Blat (rue couverte)", "kind": "shaded_street", "lat": 36.8005, "lon": 10.1680, "open_hours": "08:00-18:00", "verified": false},
-    {"id": "sz-07", "name": "Mosquée Saheb Ettabaa", "kind": "mosque", "lat": 36.8063, "lon": 10.1717, "open_hours": "05:00-22:00", "verified": false},
-    {"id": "sz-08", "name": "Café rue Sidi Mahrez", "kind": "cafe", "lat": 36.8025, "lon": 10.1700, "open_hours": "06:00-22:00", "verified": false},
-    {"id": "sz-09", "name": "Point d'eau Bab El Khadra", "kind": "water_point", "lat": 36.8085, "lon": 10.1760, "open_hours": "24h", "verified": false},
-    {"id": "sz-10", "name": "Rue couverte du Souk des Chéchias", "kind": "shaded_street", "lat": 36.7985, "lon": 10.1705, "open_hours": "08:00-18:00", "verified": false},
-    {"id": "sz-11", "name": "Mosquée Zitouna (galerie)", "kind": "mosque", "lat": 36.7973, "lon": 10.1712, "open_hours": "08:00-19:00", "verified": false},
-    {"id": "sz-12", "name": "Café Bab Saadoun", "kind": "cafe", "lat": 36.8075, "lon": 10.1610, "open_hours": "06:00-23:00", "verified": false},
-    {"id": "sz-13", "name": "Jardin Halfaouine (arbres)", "kind": "shaded_street", "lat": 36.8068, "lon": 10.1702, "open_hours": "24h", "verified": false},
-    {"id": "sz-14", "name": "Fontaine place Romdhane Bey", "kind": "water_point", "lat": 36.8010, "lon": 10.1650, "open_hours": "24h", "verified": false},
-    {"id": "sz-15", "name": "Café de la Médina, Bab Menara", "kind": "cafe", "lat": 36.7960, "lon": 10.1640, "open_hours": "06:00-22:00", "verified": false}
+    {
+      "id": "sz-01",
+      "name": "Mosquée Sidi Mahrez (cour)",
+      "kind": "mosque",
+      "lat": 36.803,
+      "lon": 10.169,
+      "open_hours": "05:00-22:00",
+      "verified": false,
+      "name_ar": "جامع سيدي محرز"
+    },
+    {
+      "id": "sz-02",
+      "name": "Place Bab Souika (arcades)",
+      "kind": "shaded_street",
+      "lat": 36.8048,
+      "lon": 10.1686,
+      "open_hours": "24h",
+      "verified": false,
+      "name_ar": "قوس ساحة باب سويقة"
+    },
+    {
+      "id": "sz-03",
+      "name": "Café de la place Halfaouine",
+      "kind": "cafe",
+      "lat": 36.806,
+      "lon": 10.171,
+      "open_hours": "06:00-23:00",
+      "verified": false,
+      "name_ar": "قهوة ساحة الحلفاوين"
+    },
+    {
+      "id": "sz-04",
+      "name": "Fontaine publique rue Bab Souika",
+      "kind": "water_point",
+      "lat": 36.804,
+      "lon": 10.1675,
+      "open_hours": "24h",
+      "verified": false,
+      "name_ar": "السبالة في نهج باب سويقة"
+    },
+    {
+      "id": "sz-05",
+      "name": "Micro-point ReLoop (Hanen)",
+      "kind": "micropoint",
+      "lat": 36.8052,
+      "lon": 10.1698,
+      "open_hours": "07:00-19:00",
+      "verified": false,
+      "name_ar": "الميكرو بوان متاع هنان"
+    },
+    {
+      "id": "sz-06",
+      "name": "Souk el Blat (rue couverte)",
+      "kind": "shaded_street",
+      "lat": 36.8005,
+      "lon": 10.168,
+      "open_hours": "08:00-18:00",
+      "verified": false,
+      "name_ar": "سوق البلاط"
+    },
+    {
+      "id": "sz-07",
+      "name": "Mosquée Saheb Ettabaa",
+      "kind": "mosque",
+      "lat": 36.8063,
+      "lon": 10.1717,
+      "open_hours": "05:00-22:00",
+      "verified": false,
+      "name_ar": "جامع صاحب الطابع"
+    },
+    {
+      "id": "sz-08",
+      "name": "Café rue Sidi Mahrez",
+      "kind": "cafe",
+      "lat": 36.8025,
+      "lon": 10.17,
+      "open_hours": "06:00-22:00",
+      "verified": false,
+      "name_ar": "قهوة نهج سيدي محرز"
+    },
+    {
+      "id": "sz-09",
+      "name": "Point d'eau Bab El Khadra",
+      "kind": "water_point",
+      "lat": 36.8085,
+      "lon": 10.176,
+      "open_hours": "24h",
+      "verified": false,
+      "name_ar": "السبالة في باب الخضراء"
+    },
+    {
+      "id": "sz-10",
+      "name": "Rue couverte du Souk des Chéchias",
+      "kind": "shaded_street",
+      "lat": 36.7985,
+      "lon": 10.1705,
+      "open_hours": "08:00-18:00",
+      "verified": false,
+      "name_ar": "سوق الشواشية"
+    },
+    {
+      "id": "sz-11",
+      "name": "Mosquée Zitouna (galerie)",
+      "kind": "mosque",
+      "lat": 36.7973,
+      "lon": 10.1712,
+      "open_hours": "08:00-19:00",
+      "verified": false,
+      "name_ar": "جامع الزيتونة"
+    },
+    {
+      "id": "sz-12",
+      "name": "Café Bab Saadoun",
+      "kind": "cafe",
+      "lat": 36.8075,
+      "lon": 10.161,
+      "open_hours": "06:00-23:00",
+      "verified": false,
+      "name_ar": "قهوة باب سعدون"
+    },
+    {
+      "id": "sz-13",
+      "name": "Jardin Halfaouine (arbres)",
+      "kind": "shaded_street",
+      "lat": 36.8068,
+      "lon": 10.1702,
+      "open_hours": "24h",
+      "verified": false,
+      "name_ar": "جنينة الحلفاوين"
+    },
+    {
+      "id": "sz-14",
+      "name": "Fontaine place Romdhane Bey",
+      "kind": "water_point",
+      "lat": 36.801,
+      "lon": 10.165,
+      "open_hours": "24h",
+      "verified": false,
+      "name_ar": "السبالة في ساحة رمضان باي"
+    },
+    {
+      "id": "sz-15",
+      "name": "Café de la Médina, Bab Menara",
+      "kind": "cafe",
+      "lat": 36.796,
+      "lon": 10.164,
+      "open_hours": "06:00-22:00",
+      "verified": false,
+      "name_ar": "قهوة المدينة في باب منارة"
+    }
   ]
 }

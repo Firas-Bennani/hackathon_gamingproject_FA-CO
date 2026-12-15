@@ -148,6 +148,7 @@ def report_unwell(db: Session, w: Worker, body: UnwellIn, conf: dict, fx: Effect
             area_coords(conf["default_area"], conf)
         lat, lon = coords
     zones = shade.nearest(db, lat, lon, conf)
+    water = shade.nearest(db, lat, lon, conf, top_n=1, kind="water_point")
     severity = body.severity
     rep = UnwellReport(worker_id=w.id, lat=lat if w.consent_gps or body.lat is None else None,
                        lon=lon if w.consent_gps or body.lat is None else None, severity=severity,
@@ -192,6 +193,7 @@ def report_unwell(db: Session, w: Worker, body: UnwellIn, conf: dict, fx: Effect
             "contact_status": "alert_sent" if contact_alerted else "no_contact_on_file",
             "supervisor_alerted": True, "supervisor_alert_id": alert.id, "missions_paused": paused,
             "do_not_walk": severity == "severe",
+            "water_point": water[0] if water else None,
             "shade_under_1_min": ({"name": near["name"], "distance_m": near["distance_m"]} if near else None)}
 
 

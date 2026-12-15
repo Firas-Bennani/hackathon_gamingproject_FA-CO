@@ -1,0 +1,122 @@
+# Rafiq knowledge base (decision #58). STATUS: TO REVIEW BY TEAM (rules) AND BY NATIVE SPEAKER (Darija).
+#
+# Short facts Rafiq may state on the deliberate path, cited as "kb:<id>" in facts_used (the fact check accepts
+# them). They are rules of the ReLoop prototype, NOT legal advice: no promise about CNSS eligibility, dates or
+# amounts. Amounts and statuses still come only from tools/context.
+#
+# Fields: id | topics (router topics it answers) | keywords (words in the worker's message that point to it) |
+#   en (meaning, for the model + reviewers) | darija (Arabic script; also spoken AS IS by the code fallback when the
+#   thinking model is too slow) | callback (true = the code also creates a human callback when it falls back to it).
+review: TO REVIEW BY TEAM
+facts:
+  - id: daily_payment
+    topics: [money]
+    keywords: [flous, flousi, wa9tech, khlas, 5alas, فلوس, خلاص, وقتاش, paiement, payé, payer]
+    en: "Your share (80%) is paid the same day: in cash by the partner at delivery, after the photo check, or by the micro-point at the end of the day. ReLoop never keeps your money."
+    darija: "حقك يتخلص نفس النهار: كاش من الشريك كي تسلّم وبعد ما يصوّر ويثبت، ولا من الميكرو بوان في آخر النهار. ReLoop عمرها ما تشدّ فلوسك."
+    callback: false
+
+  - id: advance_policy
+    topics: [money]
+    keywords: [3tini, avance, selfa, sallefni, سلفة, سلفني, اعطيني, prêt, dyoun, ديون, dettes]
+    en: "Rafiq and ReLoop do not give cash advances or loans. You earn per mission and are paid the same day. If you are in a difficult situation, a person from the cooperative can talk with you."
+    darija: "ما نجمش نعطيك سلفة ولا فلوس مسبقة. الفلوس تجي من الميسيونات وتتخلص نفس النهار. كان عندك ظرف صعيب، واحد من الكوبيراتيف باش يعيطلك ويحكي معاك."
+    callback: true
+
+  - id: partner_refuses_pay
+    topics: [money, conflict]
+    keywords: [usine, ma7abech, ma 7abetch, ykhalesni, t5alesni, ما خلصنيش, ما حبش يخلص, refuse de payer, partner]
+    en: "If a partner refuses to pay: do not argue or fight, leave calmly. Your share is owed to you the same day. Rafiq asks the cooperative to call you urgently; the cooperative contacts the partner."
+    darija: "ما تتعاركش معاه، اخرج بالهدوء. حقك لازم يتخلص نفس النهار. باش نبعث للكوبيراتيف بالعجل، وواحد منهم يعيطلك ويحكي مع الشريك."
+    callback: true
+
+  - id: protection_fund
+    topics: [money, rights]
+    keywords: [cnss, حماية, protection, fond, صندوق, assurance, ta9a3od, retraite]
+    en: "5% of every mission goes to your protection fund and 3% to the equipment fund. The cooperative manages them for you."
+    darija: "على كل ميسيون، خمسة في المية تمشي لصندوق الحماية متاعك وثلاثة في المية لصندوق المعدات. الكوبيراتيف هي اللي تتصرف فيهم ليك."
+    callback: false
+
+  - id: cnss_help
+    topics: [rights]
+    keywords: [cnss, nsajjel, tasjil, الضمان, تسجيل, نسجل, sécurité sociale, cnam]
+    en: "The cooperative helps workers with the social security (CNSS) registration papers. Rafiq cannot say if you are eligible or how long it takes: a person from the cooperative will call you and explain the steps."
+    darija: "الكوبيراتيف تعاونك في أوراق التسجيل في الضمان الاجتماعي. أنا ما نجمش نقلك إذا تنجم تتسجل ولا قداش ياخو وقت، أما واحد من الكوبيراتيف باش يعيطلك ويفسرلك الخطوات."
+    callback: true
+
+  - id: register_coop
+    topics: [rights, other]
+    keywords: [nsajjel, sajelni, register, inscri, نتسجل, سجلني, carte]
+    en: "To work with ReLoop you register with a person from the cooperative (at the micro-point or by phone) and receive a worker QR card. You must be 18 or older."
+    darija: "باش تخدم مع ReLoop، تتسجل مع واحد من الكوبيراتيف في الميكرو بوان ولا بالتليفون، وياخذ كارت فيها كود. لازمك تكون عندك ثمنطاش عام ولا أكثر."
+    callback: true
+
+  - id: guaranteed_price
+    topics: [money, conflict]
+    keywords: [wasit, semsar, soum, soumou, a7san, middleman, intermédiaire, الوسيط, السمسار, السوم, ghali]
+    en: "The price you accept is a guaranteed minimum: after weighing it can only go up, never down, and it is never below the middleman price. You are free to choose who you sell to, with no penalty."
+    darija: "السوم اللي تقبل بيه مضمون: بعد الميزان ينجم يزيد برك، عمرو ما ينقص، وعمرو ما يكون أقل من سوم القشّار. وإنت حرّ تختار لمن تبيع، وما عليك حتى عقوبة."
+    callback: false
+
+  - id: right_to_refuse
+    topics: [conflict, emotion, other, equipment]
+    keywords: [n9ollek le, ma nhebch, refuse, نرفض, nwa9ef, stop]
+    en: "You can refuse any mission or stop at any time, with no penalty and no effect on future offers."
+    darija: "تنجم ترفض أي ميسيون ولا توقف وقت ما تحب، وما عليك حتى عقوبة، وما يأثرش على الخدمة الجاية."
+    callback: false
+
+  - id: heat_rules
+    topics: [safety, money, other]
+    keywords: [s5ana, skhana, 7ar, سخانة, الحر, chaleur, heat]
+    en: "Heat rules: warm = drink water, small bonus; dangerous = no work between 12:00 and 16:00, missions moved to the morning and evening; extreme = all missions paused, no new missions. Work resumes when the heat level goes down (checked every 30 minutes). Never a penalty."
+    darija: "كي تكون السخانة خطيرة، ما فما خدمة بين الثناش والأربعة، والميسيونات تتحول للصباح والعشية. كي تكون برشة برشة، الخدمة الكل توقف. الخدمة ترجع كي تهبط السخانة، ونعيطلك. وما عليك حتى عقوبة."
+    callback: false
+
+  - id: minimum_age
+    topics: [age, family]
+    keywords: [sna, snin, عام, سنة, 3omri, ans, wildi, ولدي, bnti, بنتي, enfant, sghir, صغير]
+    en: "Only adults (18 or older) can register and work. Children cannot come on missions, even with a parent."
+    darija: "الخدمة للكبار برك، اللي عندهم ثمنطاش عام ولا أكثر. الصغار ما ينجموش يجيو في الميسيونات، حتى مع بوهم ولا أمهم."
+    callback: false
+
+  - id: police_or_authority
+    topics: [conflict, danger]
+    keywords: [boulis, police, 7akem, الحاكم, البوليس, 7absni, حبسني, garde]
+    en: "With the police: stay calm and polite, do not resist, show your worker QR card if asked. Rafiq cannot give legal advice; a person from the cooperative will call you urgently."
+    darija: "ابقى هادي ومؤدب، ما تقاومش، وكان طلبوا ورّيهم الكارت متاعك. أنا ما نجمش نعطيك نصيحة قانونية، أما واحد من الكوبيراتيف باش يعيطلك بالعجل."
+    callback: true
+
+  - id: insult_conflict
+    topics: [conflict, emotion]
+    keywords: [sabbni, sbni, mwaten, سبني, مواطن, dharbni, ضربني, insulte]
+    en: "If someone insults or threatens you: walk away, you do not have to collect that bag, no penalty. You can tell the cooperative and a person will call you."
+    darija: "كان حد سبّك ولا هددك، ابعد عليه، موش لازم تهزّ الكيس متاعو، وما عليك حتى عقوبة. وكان تحب، واحد من الكوبيراتيف يعيطلك."
+    callback: true
+
+  - id: cart_broken
+    topics: [equipment]
+    keywords: [karrousa, karossa, karrossa, كروسة, كرّوسة, tkassret, تكسرت, charrette, cassé]
+    en: "If your cart breaks: first make sure you are not hurt. The mission is paused with no penalty. 3% of every mission goes to the equipment fund; a person from the cooperative will call you about repair support (no promise of an amount)."
+    darija: "المهم إنك لاباس وما تعوّرتش. الميسيون نوقفوها وما عليك حتى عقوبة. وواحد من الكوبيراتيف باش يعيطلك على تصليح الكرّوسة من صندوق المعدات."
+    callback: true
+
+  - id: pregnancy
+    topics: [safety, family]
+    keywords: [7amla, حامل, enceinte, pregnant]
+    en: "Pregnant and tired: stop and rest now, carry nothing heavy, sit in the shade and drink water slowly, see a doctor or the health centre. Call 190 if there is strong pain or bleeding. The mission is paused, no penalty."
+    darija: "ارتاحي توا وما تهزّيش حتى حاجة ثقيلة. أقعدي في الظل واشربي الماء بالشوية، وشوفي طبيب ولا مركز الصحة. كان تحسي بوجيعة قوية ولا دم، اطلبي مية وتسعين."
+    callback: false
+
+  - id: no_water
+    topics: [safety]
+    keywords: [ma3andich ma, ما عنديش ماء, 3atchan, عطشان, soif, pas d'eau]
+    en: "No water: go to the nearest water point given by the tool, sit in the shade there, drink slowly, rest."
+    darija: "امشي بالشوية لأقرب ماء، أقعد في الظل واشرب بالشوية، وارتاح."
+    callback: false
+
+  - id: dizzy_rest
+    topics: [safety]
+    keywords: [rasi idour, دايخ, راسي يدور, dawkha, vertige]
+    en: "Dizzy: stop now, sit in the nearest shade, drink water slowly, rest. Call 190 if you faint, have chest pain or cannot stand."
+    darija: "وقف توا وأقعد في أقرب ظل، اشرب الماء بالشوية وارتاح. كان تحس روحك باش تطيح ولا صدرك يوجعك، اطلب مية وتسعين."
+    callback: false

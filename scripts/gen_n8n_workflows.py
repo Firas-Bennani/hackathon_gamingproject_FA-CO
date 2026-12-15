@@ -125,6 +125,8 @@ TOOLS = [
      {"worker_id": "w-am-salah", "topic": "asks how to register with the CNSS", "urgency": "normal"}),
     ("wf_tool_context", "rafiq/context", "get_worker_context", ["worker_id"], {"worker_id": "w-am-salah"}),
     ("wf_tool_earnings", "rafiq/earnings", "get_earnings", ["worker_id"], {"worker_id": "w-am-salah"}),
+    ("wf_tool_pause", "rafiq/pause", "pause_my_mission", ["worker_id"],
+     {"worker_id": "w-am-salah", "reason": "cart broken"}),
     ("wf_tool_delivery_summary", "rafiq/delivery-summary", "get_delivery_summary", ["mission_id"],
      {"mission_id": "REPLACE_WITH_DELIVERED_MISSION_ID"}),
 ]

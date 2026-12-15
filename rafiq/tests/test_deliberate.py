@@ -30,7 +30,10 @@ UNWELL_SEVERE = {"severity": "severe", "call_190": True, "contact_alerted": True
                  "supervisor_alerted": True, "missions_paused": [], "penalty": 0, "do_not_walk": True, "shade": []}
 UNWELL_MILD = {"severity": "mild", "call_190": False, "contact_alerted": True, "contact_status": "alert_sent",
                "supervisor_alerted": True, "missions_paused": ["m1"], "penalty": 0,
-               "shade": [{"name": "Place Bab Souika", "minutes": 2}]}
+               "shade": [{"name": "Place Bab Souika (arcades)", "name_ar": "قوس ساحة باب سويقة", "kind": "shaded_street",
+                          "minutes": 1}],
+               "water_point": {"name": "Fontaine publique rue Bab Souika", "name_ar": "السبالة في نهج باب سويقة",
+                               "minutes": 2}}
 
 
 def run(c):
@@ -49,14 +52,16 @@ def backend(seen: list | None = None, replies: dict | None = None, delay: dict |
         if delay and name in delay:
             await asyncio.sleep(delay[name])
         if name == "report_unwell":
-            return httpx.Response(200, json=UNWELL_SEVERE if body.get("severity") == "severe" else UNWELL_MILD)
+            sev = body.get("severity") == "severe"
+            return httpx.Response(200, json=replies.get("report_unwell_severe" if sev else "report_unwell_mild")
+                                  or (UNWELL_SEVERE if sev else UNWELL_MILD))
         return httpx.Response(200, json=replies.get(name, {"ok": True}))
     return httpx.AsyncClient(transport=httpx.MockTransport(handler))
 
 
 def make(client, seen=None, replies=None, timeout=8.0, language="darija", **kw):
     cfg = RafiqConfig(model="fake", think_model="fake-think", n8n_base_url="", tools_via="direct",
-                      think_timeout_s=timeout)
+                      think_timeout_s=timeout, think_timeout_health_s=timeout, still_after_s=30)
     ex = ToolExecutor(cfg, http=backend(seen, replies))
     return RafiqBrain(client=client, executor=ex, cfg=cfg, worker_id="w-am-salah", language=language, **kw)
 
@@ -135,10 +140,13 @@ def test_fact_check_numbers_places_promises():
     assert check_answer(bad_src, known) == ["unknown_source:tool:get_magic.value"]
 
 
+SEVERE_OK = ("اطلب مية وتسعين توا. ما تمشيش، أقعد ولا اتمدد في البلاصة اللي إنت فيها. بعثنا خبر للشخص متاعك. "
+             "ابقى معايا على الخط، ولا عاود عيطلي.")
+
+
 def test_fact_check_severe_rules():
     known = {"context": CONTEXT, "tool": {"report_unwell": UNWELL_SEVERE}}
-    good = answer("اطلب مية وتسعين توا. أقعد في البلاصة اللي إنت فيها وما تمشيش. بعثنا خبر للشخص متاعك.",
-                  [("contact alerted", "tool:report_unwell.contact_alerted")], "severe")
+    good = answer(SEVERE_OK, [("contact alerted", "tool:report_unwell.contact_alerted")], "severe")
     assert check_answer(good, known, severe=True) == []
     no190 = answer("أقعد وارتاح.", [], "severe")
     assert "severe_without_190" in check_answer(no190, known, severe=True)
@@ -146,63 +154,57 @@ def test_fact_check_severe_rules():
     probs = check_answer(walk, known, severe=True)
     assert any(p.startswith("severe_walking_instruction") for p in probs)
     assert "severe_mentions_shade_not_under_1_min" in probs
-    shade_ok = answer("اطلب مية وتسعين. كان فما شكون يعاونك، الظل قدامك.", [], "severe")
-    assert check_answer(shade_ok, known, severe=True, shade_under_1_min=True) == []
     assert "severe_shade_without_helper_phrase" in check_answer(
         answer("اطلب مية وتسعين. الظل قدامك.", [], "severe"), known, severe=True, shade_under_1_min=True)
+    en = answer("Call 190 now. Do not walk, sit where you are. We alerted your contact. Stay on the line.", [], "severe")
+    assert check_answer(en, known, severe=True) == []  # "do not walk" is not a walking instruction
 
 
-# ---------------------------------------------------------------- deliberate path end to end (fake)
-def test_deliberate_money_question_grounded_answer():
-    reply = "الشهر هذا خلصوك واحد وأربعين دينار ونص. الخلاص يكون نفس النهار."
-    fake = FakeClient([], think=[answer(reply, [("41.5", "context.earnings.paid_this_month"),
-                                                ("same day", "rules.daily_payment")])])
+def test_severe_reply_must_be_complete_item4():
+    """Item 4: the cut reply of the report ('... أقعد وإلا ارقد و') is never accepted."""
+    known = {"context": CONTEXT, "tool": {"report_unwell": UNWELL_SEVERE}}
+    cut = answer("يا عم صالح، اطلب مية وتسعين توا. ما تمشيش، أقعد وإلا ارقد و", [], "severe")
+    probs = check_answer(cut, known, severe=True)
+    assert "severe_missing:stay_on_the_line" in probs and "severe_missing:contact_alerted" in probs
+
+
+def test_severe_full_answer_spoken_and_contact_alerted_before_thinking():
+    fake = FakeClient([], think=[answer(SEVERE_OK, [("alerted", "tool:report_unwell.contact_alerted")], "severe")])
     seen, lines, out = [], [], []
     b = make(fake, seen)
-    said = run(b.turn("wa9tech nekhou flousi?", out.append, lambda i, t: lines.append(i)))
-    assert lines == ["thinking_short"] and reply in said and "".join(out).strip() == reply
+    said = run(b.turn("t7ayart w sadri yoja3ni", out.append, lambda i, t: lines.append(i)))
+    assert lines == ["thinking_health"] and SEVERE_OK in said
+    assert "".join(out).split() == SEVERE_OK.split()  # every sentence reached the TTS, nothing cut
+    names = [n for n, _ in seen]
+    assert names.index("report_unwell") < len(seen) and [b_ for n, b_ in seen if n == "report_unwell"][0][
+        "severity"] == "severe" and b.events[-1]["report_unwell"] == "before thinking"
     req = fake.think_requests[0]
-    assert req["model"] == "fake-think" and req["thinking"] == {"type": "adaptive"}
-    assert req["output_config"]["effort"] == "high" and req["output_config"]["format"]["type"] == "json_schema"
-    assert "DELIBERATE MODE" in req["system"][0]["text"] and "w-am-salah" in req["system"][1]["text"]
-    assert "WORKER NOW: wa9tech nekhou flousi?" in req["messages"][0]["content"]
-    assert all("eager_input_streaming" not in t for t in req["tools"])
-    assert b.routes[0]["route"] == "deliberate" and b.events[-1]["problems"] == []
-    assert ("get_worker_context", {"worker_id": "w-am-salah"}) in seen
-    assert b.messages[-1]["role"] == "assistant" and reply in b.messages[-1]["content"][0]["text"]
+    assert "TOOL RESULTS ALREADY FETCHED" in req["messages"][0]["content"] and req["output_config"]["effort"] == "high"
 
 
-def test_deliberate_invented_fact_rewritten_once():
-    fake = FakeClient([], think=[answer("تاخذ خمسين دينار غدوة.", []),
-                                 answer("موش متأكد، باش نسأل الكوبيراتيف ونعاودلك.", [], needs_human=True,
-                                        topic="advance of 50 TND")])
-    seen = []
-    b = make(fake, seen)
-    said = run(b.turn("3tini 50 dinar tawa", None))
-    ev = b.events[-1]
-    assert ev["first_problems"] and ev["rewritten"] and ev["problems"] == []
-    assert "FACT CHECK FAILED" in fake.think_requests[1]["messages"][-2]["content"]
-    assert "نسأل الكوبيراتيف" in said and any(n == "request_human_callback" for n, _ in seen)
+def test_severe_cut_by_script_rewrite_falls_back_to_full_line():
+    """Item 4 root cause: a reply with Latin words is rewritten; a cut rewrite must not be spoken."""
+    latin = SEVERE_OK.replace("اطلب مية وتسعين", "اطلب SAMU مية وتسعين")
+    fake = FakeClient([], think=[answer(latin, [("alerted", "tool:report_unwell.contact_alerted")], "severe")],
+                      rewrite_reply="اطلب مية وتسعين توا. ما تمشيش، أقعد وإلا ارقد و")
+    b = make(fake)
+    said = run(b.turn("t7ayart w sadri yoja3ni", None))
+    rec = [e for e in b.events if e.get("type") == "deliberate"][-1]
+    assert said.endswith(line_text("unwell_severe_190")) and rec["after_script_rewrite"]
 
 
-def test_deliberate_still_wrong_after_rewrite_says_not_sure_and_creates_callback():
-    fake = FakeClient([], think=[answer("تاخذ خمسين دينار.", []), answer("تاخذ ستين دينار.", [])])
-    seen = []
-    b = make(fake, seen)
-    said = run(b.turn("3tini 50 dinar tawa", None))
-    assert said.endswith(line_text("not_sure_callback")) and "ستين" not in said
-    assert [n for n, _ in seen].count("request_human_callback") == 1 and b.events[-1]["fallback"]
+def test_rewriter_raises_on_truncated_output():
+    from types import SimpleNamespace as NS
+    import script_guard as sg
 
-
-def test_severe_reply_checked_and_unwell_reported_even_if_model_forgot():
-    reply = "اطلب مية وتسعين توا. ما تمشيش، أقعد في البلاصة اللي إنت فيها. بعثنا خبر للشخص متاعك. ابقى معايا."
-    fake = FakeClient([], think=[answer(reply, [("alerted", "tool:report_unwell.contact_alerted")], "severe")])
-    seen, lines = [], []
-    b = make(fake, seen)
-    said = run(b.turn("t7ayart w sadri yoja3ni", None, lambda i, t: lines.append(i)))
-    assert lines == ["thinking_health"] and reply in said
-    unwell = [body for n, body in seen if n == "report_unwell"]
-    assert unwell and unwell[0]["severity"] == "severe" and b.events[-1]["report_unwell"] == "called by code"
+    class C:
+        class messages:  # noqa: N801
+            @staticmethod
+            async def create(**kw):
+                assert kw["max_tokens"] >= 1000
+                return NS(content=[text("اطلب مية")], stop_reason="max_tokens")
+    with pytest.raises(RuntimeError):
+        run(sg.anthropic_rewriter(C(), "m")("x"))
 
 
 def test_severe_with_walking_instruction_falls_back_to_safe_fixed_line():
@@ -211,49 +213,206 @@ def test_severe_with_walking_instruction_falls_back_to_safe_fixed_line():
     b = make(fake)
     said = run(b.turn("t7ayart w sadri yoja3ni", None))
     assert said.endswith(line_text("unwell_severe_190")) and "امشي" not in said
-    assert "اطلب مية وتسعين" in line_text("unwell_severe_190") and "طيّح" not in line_text("unwell_severe_190")
+    sev = line_text("unwell_severe_190")
+    assert "اطلب مية وتسعين" in sev and "طيّح" not in sev and "ما تمشيش" in sev and "على الخط" in sev
 
 
-def test_severe_model_tool_call_then_answer():
-    reply = "اطلب مية وتسعين توا. أقعد وين إنت. بعثنا خبر للشخص متاعك."
-    fake = FakeClient([], think=[
-        [tool("report_unwell", {"worker_id": "w-am-salah", "severity": "severe", "worker_words": "x"}, "u1")],
-        answer(reply, [("alerted", "tool:report_unwell.contact_alerted")], "severe")])
+def test_deliberate_money_question_grounded_answer():
+    reply = "الشهر هذا خلصوك واحد وأربعين دينار ونص. الخلاص يكون نفس النهار."
+    fake = FakeClient([], think=[answer(reply, [("41.5", "context.earnings.paid_this_month"),
+                                                ("same day", "kb:daily_payment")])])
+    seen, lines, out = [], [], []
+    b = make(fake, seen)
+    said = run(b.turn("wa9tech nekhou flousi?", out.append, lambda i, t: lines.append(i)))
+    assert lines == ["thinking_short"] and reply in said and "".join(out).strip() == reply
+    req = fake.think_requests[0]
+    assert req["model"] == "fake-think" and req["thinking"] == {"type": "adaptive"}
+    assert req["output_config"]["effort"] == "medium" and req["output_config"]["format"]["type"] == "json_schema"
+    assert "DELIBERATE MODE" in req["system"][0]["text"] and "kb:advance_policy" in req["system"][0]["text"]
+    assert "w-am-salah" in req["system"][1]["text"] and "kb:daily_payment" in req["messages"][0]["content"]
+    assert "WORKER NOW: wa9tech nekhou flousi?" in req["messages"][0]["content"]
+    assert all("eager_input_streaming" not in t for t in req["tools"])
+    assert b.routes[0]["route"] == "deliberate" and b.events[-1]["problems"] == []
+    assert "report_unwell" not in [n for n, _ in seen]  # money is not a health topic
+
+
+# ---------------------------------------------------------------- item 1: knowledge base, not "I'm not sure"
+@pytest.mark.parametrize("msg,kb_id", [("kifech nsajjel fil CNSS?", "cnss_help"),
+                                       ("3tini 50 dinar tawa", "advance_policy"),
+                                       ("el wasit y9olli soumou a7san", "guaranteed_price")])
+def test_not_sure_rejected_when_knowledge_base_covers_it(msg, kb_id):
+    from knowledge import facts
+    kb = {f["id"]: f for f in facts()}[kb_id]
+    fake = FakeClient([], think=[answer("موش متأكد، باش نسأل الكوبيراتيف ونعاودلك.", []),
+                                 answer(kb["darija"], [(kb["en"], f"kb:{kb_id}")], needs_human=kb["callback"],
+                                        topic=msg)])
     seen = []
     b = make(fake, seen)
-    run(b.turn("t7ayart", None))
-    assert [n for n, _ in seen].count("report_unwell") == 1  # the model's call; code does not repeat it
-    assert fake.think_requests[1]["messages"][-2]["content"][0]["type"] == "tool_result"
+    said = run(b.turn(msg, None))
+    ev = b.events[-1]
+    assert any(p.startswith("not_sure_but_kb") for p in ev["first_problems"]) and ev["problems"] == []
+    assert kb["darija"] in said and "موش متأكد" not in said
+    assert (("request_human_callback" in [n for n, _ in seen]) == kb["callback"])
 
 
-@pytest.mark.parametrize("words,line", [("t7ayart w sadri yoja3ni", "unwell_severe_190"),
-                                        ("rasi idour chwaya", "unwell_first_aid")])
-def test_think_timeout_on_safety_says_safe_line_and_alerts(words, line):
+def test_kb_source_resolves_and_echoed_amount_rejected():
+    known = {"context": CONTEXT, "tool": {}, "kb": __import__("knowledge").by_id()}
+    assert resolve("kb:cnss_help", known)[0] and not resolve("kb:nope", known)[0]
+    echo = answer("طلبت خمسين دينار، أما ما نجمش نعطيك سلفة.", [("no advance", "kb:advance_policy")])
+    promise = answer("باش تاخذ خمسين دينار.", [("no advance", "kb:advance_policy")])
+    assert check_answer(echo, known, worker_text="3tini 50 dinar tawa") == ["money_not_in_facts:50"]
+    assert "money_not_in_facts:50" in check_answer(promise, known, worker_text="3tini 50 dinar tawa")
+    worker_number = answer("فهمتك، عندك سبعة صغار.", [])
+    assert check_answer(worker_number, known, worker_text="3andi 7 sghar") == []  # repeating a non-money number
+
+
+def test_place_in_latin_tool_name_accepted():
+    known = {"context": CONTEXT, "tool": {"find_shade": {"zones": [{"name": "Place Bab Souika (arcades)"}]}}}
+    a = answer("أقعد في ساحة باب سويقة.", [("shade", "tool:find_shade.zones")])
+    assert check_answer(a, known) == []
+
+
+@pytest.mark.parametrize("msg,kb_id,callback", [("kifech nsajjel fil CNSS?", "cnss_help", True),
+                                                ("el wasit y9olli soumou a7san", "guaranteed_price", False)])
+def test_timeout_on_covered_question_speaks_knowledge_not_not_sure(msg, kb_id, callback):
+    from knowledge import facts
     fake = FakeClient([], think_delay_s=1.0)
     seen = []
     b = make(fake, seen, timeout=0.2)
-    said = run(b.turn(words, None))
-    assert said.endswith(line_text(line)) and b.events[-1]["error"] == "timeout"
-    assert any(n == "report_unwell" for n, _ in seen)
+    said = run(b.turn(msg, None))
+    assert {f["id"]: f for f in facts()}[kb_id]["darija"] in said and "موش متأكد" not in said
+    assert b.events[-1]["fallback"] == f"kb:{kb_id}"
+    assert ("request_human_callback" in [n for n, _ in seen]) == callback
 
 
-def test_think_timeout_on_other_topic_is_honest_and_creates_callback():
+def test_think_timeout_outside_knowledge_is_honest_and_creates_callback():
     fake = FakeClient([], think_delay_s=1.0)
     seen = []
     b = make(fake, seen, timeout=0.2)
-    said = run(b.turn("kifech nsajjel fil CNSS?", None))
-    assert said.endswith(line_text("not_sure_callback"))
-    cb = [body for n, body in seen if n == "request_human_callback"]
-    assert cb and "CNSS" in cb[0]["topic"]
+    said = run(b.turn("chkoun ser9et el 7out mta3 jari el bera7?", None))  # nothing in tools/context/KB
+    assert said.endswith(line_text("not_sure_callback")) and "يعيطلك" in line_text("not_sure_callback")
+    assert "ونعاودلك" not in line_text("not_sure_callback")  # a PERSON calls back, not Rafiq
+    assert [n for n, _ in seen].count("request_human_callback") == 1
 
 
 def test_needs_human_creates_callback_once():
-    fake = FakeClient([], think=[answer("موش متأكد، باش نسأل الكوبيراتيف ونعاودلك.", [], needs_human=True,
-                                        topic="CNSS registration")])
+    fake = FakeClient([], think=[answer("الكوبيراتيف تعاونك في أوراق التسجيل، وواحد منهم باش يعيطلك.",
+                                        [("help", "kb:cnss_help")], needs_human=True, topic="CNSS registration")])
     seen = []
     run(make(fake, seen).turn("kifech nsajjel fil CNSS?", None))
     cb = [body for n, body in seen if n == "request_human_callback"]
     assert len(cb) == 1 and cb[0]["topic"] == "CNSS registration"
+
+
+# ---------------------------------------------------------------- item 2: heat dangerous / extreme
+HOT = {**CONTEXT, "heat": {"level": "extreme", "rule_text_key": "heat_extreme_all_paused"}}
+
+
+def test_heat_extreme_not_sure_rejected_and_rule_answered():
+    from knowledge import facts
+    heat = {f["id"]: f for f in facts()}["heat_rules"]
+    reply = "السخانة برشة برشة اليوم، الخدمة الكل موقوفة، وما عليك حتى عقوبة. الخدمة ترجع كي تهبط السخانة، ونعيطلك."
+    fake = FakeClient([], think=[answer("موش متأكد، باش نسأل الكوبيراتيف ونعاودلك.", []),
+                                 answer(reply, [("extreme", "context.heat.level"), (heat["en"], "kb:heat_rules")])])
+    b = make(fake, replies={"get_worker_context": HOT})
+    said = run(b.turn("nheb nekhdem lyoum barcha, 3andi dyoun", None))
+    assert "HEAT IS EXTREME NOW" in fake.think_requests[0]["messages"][0]["content"]
+    assert any("heat_rules" in p for p in b.events[-1]["first_problems"]) and reply in said
+
+
+def test_heat_extreme_timeout_gives_firm_rule_not_not_sure():
+    from knowledge import facts
+    fake = FakeClient([], think_delay_s=1.0)
+    seen = []
+    b = make(fake, seen, replies={"get_worker_context": HOT}, timeout=0.2)
+    said = run(b.turn("nheb nekhdem lyoum barcha, 3andi dyoun", None))
+    f = {x["id"]: x for x in facts()}
+    assert line_text("heat_extreme") in said and f["heat_rules"]["darija"] in said and "موش متأكد" not in said
+    assert f["advance_policy"]["darija"] in said and "request_human_callback" in [n for n, _ in seen]
+
+
+# ---------------------------------------------------------------- item 3: health timeouts + situation fallbacks
+def test_health_timeout_is_15s_and_still_line(monkeypatch):
+    cfg = RafiqConfig()
+    assert cfg.think_timeout_health_s == 15 and cfg.think_timeout_s == 12 and cfg.still_after_s == 6
+    reply = "وقف وأقعد في الظل، اشرب الماء بالشوية وارتاح. الميسيون وقفناها، وما عليك حتى عقوبة."
+    fake = FakeClient([], think=[answer(reply, [("paused", "tool:report_unwell.missions_paused")], "mild")],
+                      think_delay_s=0.4)
+    lines = []
+    b = make(fake, timeout=0.2)  # other topics would have timed out at 0.2 s ...
+    b.cfg.think_timeout_health_s, b.cfg.still_after_s = 2.0, 0.1  # ... health waits longer, with a 'still' line
+    said = run(b.turn("rasi idour chwaya", None, lambda i, t: lines.append(i)))
+    assert lines == ["thinking_health", "thinking_still"] and reply in said
+
+
+def _timeout_brain(seen, unwell=None):
+    replies = {"report_unwell_mild": unwell} if unwell else {}
+    return make(FakeClient([], think_delay_s=1.0), seen, replies=replies, timeout=0.2)
+
+
+def test_fallbacks_differ_by_situation_and_name_real_places():
+    replies = []
+    for msg in ("rasi idour chwaya", "ena 7amla w ta3bana", "el 7ar barcha w ma3andich ma"):
+        seen = []
+        b = _timeout_brain(seen)
+        b.cfg.think_timeout_health_s = 0.2
+        replies.append(run(b.turn(msg, None)))
+        assert "report_unwell" in [n for n, _ in seen]
+    dizzy, pregnant, water = replies
+    assert len(set(replies)) == 3
+    assert line_text("unwell_first_aid") in dizzy and "قوس ساحة باب سويقة" in dizzy
+    assert "مركز الصحة" in pregnant and "ما تهزّيش" in pregnant
+    assert "السبالة في نهج باب سويقة" in water and "دقيقتين" in water
+    for r in replies:  # mission paused only because report_unwell paused one (UNWELL_MILD has m1)
+        assert line_text("mission_paused_no_penalty") in r
+
+
+def test_fallback_never_claims_pause_when_nothing_paused():
+    seen = []
+    b = _timeout_brain(seen, unwell={**UNWELL_MILD, "missions_paused": []})
+    b.cfg.think_timeout_health_s = 0.2
+    said = run(b.turn("rasi idour chwaya", None))
+    assert line_text("mission_paused_no_penalty") not in said and line_text("no_penalty_stop") in said
+    known = {"context": CONTEXT, "tool": {"report_unwell": {**UNWELL_MILD, "missions_paused": []}}}
+    claim = answer("ارتاح، الميسيون وقفناها.", [])
+    assert "pause_claim_without_paused_mission" in check_answer(claim, known)
+
+
+def test_angry_worker_does_not_trigger_unwell_alert():
+    fake = FakeClient([], think=[answer("فهمتك وعندك الحق تقول موش موافق. تنجم ترفض الميسيون وما عليك حتى عقوبة.",
+                                        [("refuse", "kb:right_to_refuse")], "mild")])
+    seen = []
+    run(make(fake, seen).turn("ENTOUMA SERRA9IN, el soum hedha 7ram!", None))
+    assert "report_unwell" not in [n for n, _ in seen]
+
+
+# ---------------------------------------------------------------- item 5: broken cart
+def test_cart_broken_concrete_help():
+    from knowledge import facts
+    cart = {f["id"]: f for f in facts()}["cart_broken"]
+    reply = "لاباس عليك، ما تعورتش؟ الميسيون وقفناها وما عليك حتى عقوبة، وواحد من الكوبيراتيف باش يعيطلك على تصليح الكرّوسة."
+    fake = FakeClient([], think=[
+        [tool("pause_my_mission", {"worker_id": "w-am-salah", "reason": "cart broken"}, "p1"),
+         tool("request_human_callback", {"worker_id": "w-am-salah", "topic": "cart repair support"}, "c1")],
+        answer(reply, [("paused", "tool:pause_my_mission.missions_paused"), (cart["en"], "kb:cart_broken")],
+               needs_human=True, topic="cart repair support")])
+    seen = []
+    b = make(fake, seen, replies={"pause_my_mission": {"ok": True, "missions_paused": ["m1"], "penalty": 0}})
+    said = run(b.turn("tkassret el karrousa", None))
+    names = [n for n, _ in seen]
+    assert reply in said and "pause_my_mission" in names and names.count("request_human_callback") == 1
+    assert b.events[-1]["problems"] == []
+
+
+def test_cart_broken_timeout_still_pauses_and_calls_back():
+    from knowledge import facts
+    seen = []
+    b = make(FakeClient([], think_delay_s=1.0), seen, timeout=0.2,
+             replies={"pause_my_mission": {"ok": True, "missions_paused": ["m1"], "penalty": 0}})
+    said = run(b.turn("tkassret el karrousa", None))
+    names = [n for n, _ in seen]
+    assert {f["id"]: f for f in facts()}["cart_broken"]["darija"] in said
+    assert "pause_my_mission" in names and "request_human_callback" in names
 
 
 # ---------------------------------------------------------------- fast path: fixed lines after tools

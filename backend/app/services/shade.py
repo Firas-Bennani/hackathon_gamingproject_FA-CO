@@ -22,10 +22,11 @@ def rank_zones(zones: list[dict[str, Any]], lat: float, lon: float, cfg: dict[st
     return out[:top_n]
 
 
-def nearest(db: Session, lat: float, lon: float, cfg: dict[str, Any], top_n: int | None = None) -> list[dict[str, Any]]:
+def nearest(db: Session, lat: float, lon: float, cfg: dict[str, Any], top_n: int | None = None,
+            kind: str | None = None) -> list[dict[str, Any]]:
     zones = [
-        {"id": z.id, "name": z.name, "kind": z.kind, "lat": z.lat, "lon": z.lon,
+        {"id": z.id, "name": z.name, "name_ar": z.name_ar, "kind": z.kind, "lat": z.lat, "lon": z.lon,
          "open_hours": z.open_hours, "verified": z.verified}
-        for z in db.scalars(select(ShadeZone))
+        for z in db.scalars(select(ShadeZone)) if kind is None or z.kind == kind
     ]
     return rank_zones(zones, lat, lon, cfg, top_n)

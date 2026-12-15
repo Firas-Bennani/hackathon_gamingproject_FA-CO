@@ -54,7 +54,7 @@ def make_http(n8n_behaviour, backend_reply=None, seen=None):
 
 def test_every_tool_has_a_webhook_and_schema():
     names = {t["name"] for t in TOOLS}
-    assert names == set(WEBHOOKS) and len(names) == 17
+    assert names == set(WEBHOOKS) and len(names) == 18
     assert all(t["input_schema"]["type"] == "object" for t in TOOLS)
 
 
