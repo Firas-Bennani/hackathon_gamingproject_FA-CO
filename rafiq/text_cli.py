@@ -15,6 +15,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from brain import RafiqBrain, RafiqConfig, ToolExecutor  # noqa: E402
+from voice_lines import line_text  # noqa: E402  (fixed lines by id: rafiq/prompts/fixed_lines.yaml)
 
 
 def _print(t: str) -> None:
@@ -28,7 +29,8 @@ async def main() -> None:
     ap.add_argument("--fake", action="store_true", help="scripted fake LLM, no Anthropic call")
     a = ap.parse_args()
     cfg = RafiqConfig()
-    executor = ToolExecutor(cfg, on_holding=lambda _: print("\n[Rafiq] (holding) لحظة، نثبت...", flush=True))
+    executor = ToolExecutor(cfg, on_holding=lambda line_id: print(
+        f"\n[Rafiq] ({line_id}) {line_text(line_id, a.language)}", flush=True))
     client = None
     if a.fake:
         from tests.fake_llm import scripted_demo_client

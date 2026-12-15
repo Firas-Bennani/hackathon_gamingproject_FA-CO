@@ -8,8 +8,11 @@ __pycache__/
 *.sqlite3
 backend/data/
 rafiq/eval/reports/
-rafiq/audio/recorded/*.wav
-!rafiq/audio/recorded/.gitkeep
+rafiq/audio/recorded_raw/*
+!rafiq/audio/recorded_raw/.gitkeep
+rafiq/audio/cache/*
+!rafiq/audio/cache/.gitkeep
+*.tmp
 node_modules/
 .DS_Store
 .venv-voice/

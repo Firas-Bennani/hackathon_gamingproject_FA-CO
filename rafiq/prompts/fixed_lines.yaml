@@ -1,0 +1,87 @@
+# Rafiq fixed sentences — the ONLY place their text lives. Code refers to them by id (rafiq/voice_lines.py).
+#
+# Status: ALL DARIJA BELOW IS "TO REVIEW BY NATIVE SPEAKER" (drafts; spelling, words, tone).
+# Fields per line:
+#   darija : Tunisian Darija in Arabic script (what the TTS reads / what the teammate records)
+#   latin  : Latin-script transcription (Tunisian chat style: 3=ع, 7=ح, 9=ق, 5/kh=خ) — for the person recording
+#   en     : English meaning (for the team / judges)
+#   fr     : French version, used when the worker chose French (TTS voice RAFIQ_VOICE_FR)
+#
+# Audio for a line (spec §11.1 fallbacks, decision #38):
+#   rafiq/audio/recorded/<id>.wav  (real recording, always wins)  >  rafiq/audio/cache/ (edge-tts, pre-generated)
+#   >  edge-tts live  >  recorded "holding" + text on screen.
+# Workflow: drop phone recordings named <id>.m4a/.mp3/.ogg/.wav in rafiq/audio/recorded_raw/, then
+#   .venv-voice/Scripts/python scripts/convert_recordings.py
+#   .venv-voice/Scripts/python scripts/pregenerate_audio.py     (fills the cache, shows recording vs TTS per id)
+#   .venv-voice/Scripts/python scripts/play_line.py greeting    (listen)
+# Safety wording follows spec §11.5: stop, sit in the shade, drink water slowly, call 190 if severe. No other advice.
+
+greeting:
+  review: TO REVIEW BY NATIVE SPEAKER
+  darija: "عسلامة، معاك رفيق من ريلوب. لاباس عليك؟"
+  latin: "3aslema, m3ak Rafiq men ReLoop. Labes 3lik?"
+  en: "Hello, this is Rafiq from ReLoop. How are you?"
+  fr: "Bonjour, c'est Rafiq de ReLoop. Comment ça va ?"
+
+ask_work:
+  review: TO REVIEW BY NATIVE SPEAKER
+  darija: "تحب تخدم اليوم؟ عندي خدمة قريبة ليك، بعيد على وقت السخانة."
+  latin: "T7eb tekhdem lyoum? 3andi khedma 9rib lik, b3id 3la wa9t es-skhana."
+  en: "Do you want to work today? I have a job near you, away from the hottest hours."
+  fr: "Vous voulez travailler aujourd'hui ? J'ai une mission près de chez vous, en dehors des heures chaudes."
+
+safety_reminder:
+  review: TO REVIEW BY NATIVE SPEAKER
+  darija: "ما تنساش: اشرب الماء، البس الكاسكيت والقفازات، وارتاح في الظل. كان تحس روحك موش لاباس، عيطلي."
+  latin: "Ma tensech: echreb el ma, elbes el casquette w el gants, w erta7 fel dhel. Ken t7es rou7ek mouch labes, 3aytli."
+  en: "Don't forget: drink water, wear your cap and gloves, and rest in the shade. If you don't feel well, call me."
+  fr: "N'oubliez pas : buvez de l'eau, portez la casquette et les gants, reposez-vous à l'ombre. Si vous ne vous sentez pas bien, appelez-moi."
+
+heat_dangerous:
+  review: TO REVIEW BY NATIVE SPEAKER
+  darija: "رفيق معاك: السخانة خطيرة اليوم. ما تخدمش بين الثناش والأربعة العشية. الخدمة تحولت للصباح والعشية."
+  latin: "Rafiq m3ak: es-skhana khatira lyoum. Ma tekhdemch bin et-thnach w el arb3a l3chiya. El khedma t7awlet lel sbe7 w el 3chiya."
+  en: "Rafiq here: the heat is dangerous today. Don't work between noon and 4 pm. Work has moved to the morning and the evening."
+  fr: "Ici Rafiq : la chaleur est dangereuse aujourd'hui. Ne travaillez pas entre midi et 16 h. Le travail est déplacé au matin et au soir."
+
+heat_extreme:
+  review: TO REVIEW BY NATIVE SPEAKER
+  darija: "رفيق معاك: السخانة برشة برشة اليوم، الخدمة الكل موقوفة. ارتاح في الظل واشرب الماء بالشوية."
+  latin: "Rafiq m3ak: es-skhana barcha barcha lyoum, el khedma lkol maw9oufa. Erta7 fel dhel w echreb el ma bechwaya."
+  en: "Rafiq here: it is extremely hot today, all work is stopped. Rest in the shade and drink water slowly."
+  fr: "Ici Rafiq : il fait extrêmement chaud aujourd'hui, tout le travail est arrêté. Reposez-vous à l'ombre et buvez de l'eau doucement."
+
+unwell_first_aid:
+  review: TO REVIEW BY NATIVE SPEAKER
+  darija: "وقف الخدمة توا. أقعد في الظل واشرب الماء بالشوية. أنا معاك."
+  latin: "Wa9ef el khedma tawa. O93ed fel dhel w echreb el ma bechwaya. Ana m3ak."
+  en: "Stop working now. Sit in the shade and drink water slowly. I'm with you."
+  fr: "Arrêtez de travailler maintenant. Asseyez-vous à l'ombre et buvez de l'eau doucement. Je suis avec vous."
+
+unwell_severe_190:
+  review: TO REVIEW BY NATIVE SPEAKER
+  darija: "هذا خطير. عيط توا للسامو على مية وتسعين، واحد تسعة صفر. أقعد في الظل وما تبقاش وحدك."
+  latin: "Hedha khatir. 3ayet tawa lel SAMU 3la mya w tes3in, wa7ed tes3a sfer. O93ed fel dhel w ma tob9ach wa7dek."
+  en: "This is serious. Call SAMU now on 190 — one, nine, zero. Sit in the shade and don't stay alone."
+  fr: "C'est grave. Appelez le SAMU maintenant au 190 : un, neuf, zéro. Asseyez-vous à l'ombre et ne restez pas seul."
+
+holding:
+  review: TO REVIEW BY NATIVE SPEAKER
+  darija: "لحظة برك، نثبت ونرجعلك."
+  latin: "La7dha bark, nthabbet w nraja3lek."
+  en: "Just a moment, I'm checking and I'll be right back."
+  fr: "Un instant, je vérifie."
+
+closing:
+  review: TO REVIEW BY NATIVE SPEAKER
+  darija: "يعيشك، ربي يعينك. بالسلامة."
+  latin: "Y3aychek, rabbi y3inek. Bessléma."
+  en: "Thank you, take care. Goodbye."
+  fr: "Merci, bon courage. Au revoir."
+
+dtmf_language_menu:
+  review: TO REVIEW BY NATIVE SPEAKER
+  darija: "للدارجة، انزل على واحد. للفرنسية، انزل على اثنين. للإنجليزية، انزل على ثلاثة."
+  latin: "Lel darja, enzel 3la wa7ed. Lel fransiya, enzel 3la thnin. Lel inglizia, enzel 3la thletha."
+  en: "For Darija, press 1. For French, press 2. For English, press 3."
+  fr: "Pour la darija, appuyez sur 1. Pour le français, appuyez sur 2. Pour l'anglais, appuyez sur 3."

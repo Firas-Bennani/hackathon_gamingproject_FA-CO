@@ -12,6 +12,37 @@ copy .env.example .env        # then fill in (see "Tasks that need you")
 
 ---
 
+## 0. Update (15 Dec, evening): Rafiq's voice without Azure
+
+Azure is not available, so Rafiq now speaks with **edge-tts** (`TTS_PROVIDER=edge`, the default; Azure is still there with `TTS_PROVIDER=azure`). Decisions #37–#41.
+
+- **Fixed sentences** live only in `rafiq/prompts/fixed_lines.yaml` (10 ids: greeting, ask_work, safety_reminder, heat_dangerous, heat_extreme, unwell_first_aid, unwell_severe_190, holding, closing, dtmf_language_menu). Each has Darija in Arabic script, a Latin transcription, the English meaning and a French version. All are marked **TO REVIEW BY NATIVE SPEAKER**. The code uses ids only; a test fails if a sentence is retyped in code.
+- **Audio order:** recording `rafiq/audio/recorded/<id>.wav` > cache `rafiq/audio/cache/` > edge-tts live (then cached) > "holding" line + text on screen.
+- **Done and tested:**
+  - All 20 line/voice pairs (Darija `ar-TN-HediNeural` + French) are already generated in the cache, so the fixed lines now play **without internet**.
+  - Live sentences are cached too, so anything said once replays offline.
+  - `scripts/convert_recordings.py` was checked on MP3, OGG/Opus and M4A/AAC.
+  - **ffmpeg is NOT needed**: PyAV from the voice venv decodes everything. ffmpeg is used only if it is on PATH, and only `--trim` requires it.
+  - Tests: **78 passed** in `.venv`. `rafiq/tests/test_voice_lines.py` gives **13 passed** in `.venv-voice`, including the custom Pipecat `EdgeTTSService` and the bot helpers.
+- **Measured:** live edge-tts needs **1–2.5 s before the first audio**, so live LLM sentences are slower than the < 2 s target. Fixed lines are instant (~10 ms from the cache). Without internet the LLM and STT don't work anyway; only the fixed lines and cached sentences are offline.
+- **Not tested:** a real call through the browser with edge-tts (needs the Anthropic and Groq keys); whether the RTVI `rafiq_caption` text appears in the prebuilt page (fallback: `GET http://localhost:7860/calls/captions` or the console).
+
+```powershell
+.venv-voice\Scripts\pip install -r rafiq\requirements-voice.txt     # adds edge-tts==7.4.2
+.venv-voice\Scripts\python scripts\pregenerate_audio.py              # cache all lines + table "recording vs TTS"
+.venv-voice\Scripts\python scripts\pregenerate_audio.py --status     # table only, offline
+.venv-voice\Scripts\python scripts\play_line.py greeting             # listen (--tts skips the recording, --voice ar-TN-ReemNeural)
+# recordings: put greeting.m4a, safety_reminder.ogg ... (French: greeting.fr.m4a) in rafiq\audio\recorded_raw\ then
+.venv-voice\Scripts\python scripts\convert_recordings.py
+.venv-voice\Scripts\python -m pytest rafiq\tests\test_voice_lines.py -q
+```
+
+**For the teammate who records:** read the `latin` line from `fixed_lines.yaml` (fix the Darija first if it sounds wrong, then update the yaml). Record in a quiet room, phone 20 cm away, one file per id, named `<id>.m4a`. Recordings are committed to git; the raw files and the cache are not.
+
+**Contract:** the game API is unchanged. On the voice runner (port 7860), `POST /calls/start` now also reads `level` (to pick heat_dangerous or heat_extreme), and `GET /calls/captions` was added.
+
+---
+
 ## 1. Done and tested (with the command to check it)
 
 | What | How to check |
@@ -25,7 +56,7 @@ copy .env.example .env        # then fill in (see "Tasks that need you")
 | Audit log, SMS stub, fraud flags for human review | `GET /api/v1/admin/audit`, `/admin/sms-outbox`, `/admin/fraud-flags` |
 | **Rafiq text mode** (`brain.py`): streaming Messages API, tool loop, n8n with a 2 s timeout → holding sentence → retry → direct backend. Tested with a fake LLM, both on mocked HTTP and on the real backend app | `.venv\Scripts\python rafiq\text_cli.py --worker w-am-salah --fake` (no API call; the prices shown come from real tools) |
 | **Dashboard + collector page**, checked in headless Chrome against the live API | http://localhost:8000/dashboard/index.html · http://localhost:8000/dashboard/collector.html?worker=w-am-salah |
-| `bot.py` (Pipecat 1.18.0): the pipeline builds with no deprecated API. The runner starts, `POST /calls/start` works (401 without the key) and the prebuilt WebRTC page loads | `.venv-voice\Scripts\python rafiq\bot.py` (needs keys; see below) |
+| `bot.py` (Pipecat 1.18.0): the pipeline builds with no deprecated API. The runner starts, `POST /calls/start` works (401 without the key) and the prebuilt WebRTC page loads | `.venv-voice\Scripts\python rafiq\bot.py` (needs the Anthropic and Groq keys; TTS is edge-tts, no key) |
 | `rafiq/eval/run_eval.py`: WER (Arabic-normalised), intent accuracy, latency, dry-run mode | `.venv\Scripts\python rafiq\eval\run_eval.py --manifest rafiq\eval\utterances\manifest.example.yaml --dry-run` |
 
 ## 2. Done but untested
@@ -34,7 +65,7 @@ copy .env.example .env        # then fill in (see "Tasks that need you")
 - **n8n workflows** (11 tool workflows plus drafts of `wf_agent_heat_guardian` and `wf_agent_wellbeing`). The JSON was generated without an n8n instance and is marked *TO VERIFY IN EDITOR*. I checked only that the connections are consistent. `scripts/check_n8n.py` was run without n8n, so every call failed, as expected.
 - **Real Claude call** in `brain.py`: the code follows the documented SDK pattern, but no request went out tonight (no key, and your instructions).
 - **Open-Meteo**: implemented behind `HEAT_LIVE=1` (cached 30 min, 3 s timeout, offline fallback), but never called live.
-- **Voice**: no live audio test (no keys or microphone). Groq, Azure TTS, VAD tuning, barge-in and DTMF from a real phone are all untested.
+- **Voice**: no live call test (no keys). Groq, VAD tuning, barge-in and DTMF from a real phone are untested. edge-tts itself was tested (section 0); Azure TTS was never tested and is not available.
 - **`POST /vision/classify`**: returns `503 vision_model_missing` until Chaima's files arrive. The dHash image fingerprint (`image_phash`) works. The generic ONNX path is a guess until it is checked against her preprocessing spec.
 
 ## 3. Failed or skipped, and why
@@ -50,7 +81,7 @@ copy .env.example .env        # then fill in (see "Tasks that need you")
 2. **`.env`** (copy `.env.example`):
    - `QR_SECRET`, `N8N_SHARED_SECRET`: any long random strings.
    - `ANTHROPIC_API_KEY` for Rafiq, and the n8n credential too.
-   - `GROQ_API_KEY` (Whisper), `AZURE_SPEECH_KEY` + `AZURE_SPEECH_REGION` (ar-TN voices).
+   - `GROQ_API_KEY` (Whisper). TTS needs no key (`TTS_PROVIDER=edge`); pick the voice with `RAFIQ_VOICE_AR` (Hedi or Reem: compare with `play_line.py --voice`).
    - Optional: `HEAT_LIVE=1` (Open-Meteo, free), `REQUIRE_SERVICE_KEY=1` once n8n works.
 3. **Start Docker Desktop → `docker compose up -d`**: check the backend on Postgres (`/health` shows `"db": "postgresql+psycopg"`) and that the demo passes: `python scripts\run_demo.py`.
 4. **n8n** (http://localhost:5678), following `n8n/README.md`:
@@ -63,12 +94,13 @@ copy .env.example .env        # then fill in (see "Tasks that need you")
 6. **Darija review by a native speaker.** Everything marked `TO REVIEW BY NATIVE SPEAKER` / `status: draft`:
    - `rafiq/prompts/system_rafiq.md` (price-line phrases), `glossary.yaml`, `stt_hint.txt`.
    - `fewshot_darija.yaml`: write the 30 dialogues (§11.6).
-   - `RECORDED_TEXT` in `rafiq/bot.py`.
+   - `rafiq/prompts/fixed_lines.yaml` (10 fixed lines: Darija + Latin). After editing, re-run `pregenerate_audio.py`.
    - The fallback heat messages in `scripts/gen_n8n_workflows.py` (re-run it).
    - The Arabic labels in `dashboard/collector.html`.
    - The intent keywords in `rafiq/eval/run_eval.py`.
 7. **Recordings:**
-   - `rafiq/audio/recorded/{greeting,holding,safety,heat_alert,dtmf_menu,goodbye}.wav` (16-bit PCM mono).
+   - A Tunisian teammate records the 10 ids of `fixed_lines.yaml` → `rafiq/audio/recorded_raw/<id>.m4a` → `scripts/convert_recordings.py` → check with `pregenerate_audio.py --status` and `play_line.py <id>`. Commit `rafiq/audio/recorded/*.wav`.
+   - On the demo laptop, run `pregenerate_audio.py` once with internet before the demo.
    - 30 eval utterances in `rafiq/eval/utterances/` + `manifest.yaml` (copy the example), then `run_eval.py`.
 8. **Real data:**
    - `backend/app/seed/partners.json`: pick 3 partners from the n8n list (now `TODO`).
@@ -77,6 +109,7 @@ copy .env.example .env        # then fill in (see "Tasks that need you")
    - Phone numbers are fake (`+21600000…`) and must stay fake for the demo.
 9. **Voice tests** (§11.7): `.venv-voice\Scripts\python rafiq\bot.py` → http://localhost:7860.
    - Try both ar-TN voices, street noise, a cheap microphone and barge-in. Tune `VADParams(stop_secs)`.
+   - Cut the network during a call: fixed lines must still play; live sentences give "holding" + caption.
    - Measure end of speech → first audio (< 2 s).
 10. Day 2 agents (section 3 list) + `wf_events_router`.
 
