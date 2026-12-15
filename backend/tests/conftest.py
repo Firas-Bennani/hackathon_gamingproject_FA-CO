@@ -1,0 +1,44 @@
+import os
+import sys
+import tempfile
+from pathlib import Path
+
+_TMP = Path(tempfile.mkdtemp(prefix="reloop_test_"))
+os.environ["DATABASE_URL"] = f"sqlite:///{(_TMP / 'test.db').as_posix()}"
+os.environ["MOCK_MODE"] = "0"
+os.environ["N8N_BASE_URL"] = ""
+os.environ["HEAT_LIVE"] = "0"
+os.environ["QR_SECRET"] = "test-secret"
+os.environ["REQUIRE_SERVICE_KEY"] = "0"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import pytest  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
+
+from app.config import get_config  # noqa: E402
+from app.db import SessionLocal  # noqa: E402
+from app.main import app  # noqa: E402
+from app.services.clock import set_local_now  # noqa: E402
+
+API = "/api/v1"
+
+
+@pytest.fixture()
+def cfg():
+    return get_config()
+
+
+@pytest.fixture()
+def client():
+    with TestClient(app) as c:
+        r = c.post(f"{API}/admin/demo/reset")
+        assert r.status_code == 200, r.text
+        yield c
+    set_local_now(None)
+
+
+@pytest.fixture()
+def db():
+    s = SessionLocal()
+    yield s
+    s.close()

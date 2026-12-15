@@ -1,0 +1,62 @@
+# ALL values here are DEMO placeholders (spec §6). Replace with real partner/health-expert values (TEAM).
+split:            { worker: 0.80, social_fund: 0.05, equipment_fund: 0.03, platform: 0.12 }
+materials:        # DEMO prices in TND per kg - replace with real partner prices (TEAM)
+  pet:       { base_price: 0.80, middleman_price: 0.55, kg_per_item: 0.03 }
+  can:       { base_price: 2.00, middleman_price: 1.50, kg_per_item: 0.015 }
+  cardboard: { base_price: 0.25, middleman_price: 0.15, kg_per_item: 0.20 }
+  glass:     { base_price: 0.10, middleman_price: 0.05, kg_per_item: 0.35 }
+  organic:   { base_price: 0.00, middleman_price: 0.00, kg_per_item: 0.30 }   # routed to composting partner
+mission_fees:
+  per_km_after_first: 0.40
+  medina_difficulty_flat: 1.50     # stairs / narrow streets flag on pickup points
+  per_extra_stop: 0.30
+bonuses:
+  quality_pct: 0.10                # material confirmed clean and sorted
+  heat_warm_pct: 0.15              # accepted in "warm" level outside paused hours
+points:
+  per_object_correct_sort: 10
+  handover_pickup_multiplier: 1.5
+  handover_micropoint_multiplier: 1.2
+  quality_bonus_pct: 0.20
+  streak_7_days_bonus: 50
+  daily_cap_per_household: 300
+heat:             # DEMO thresholds on apparent temperature (C) - validate with health experts (TEAM)
+  warm: 32
+  dangerous: 37
+  extreme: 41
+  paused_hours_when_dangerous: ["12:00", "16:00"]
+  cache_minutes: 30
+  override_minutes: 180            # how long an admin override stays valid
+  offline_fallback: { level: normal, apparent_temp: 24.0 }   # used when Open-Meteo is off/unreachable
+qr: { ttl_seconds: 60 }
+fraud:
+  max_same_hash_per_user_per_day: 1
+  max_objects_per_user_per_day: 60
+  max_kg_per_deposit: 50
+  flag_bags_same_citizen_per_collector_per_day: 3   # more than this -> flag for human review
+  flag_weight_vs_estimate_factor: 3.0               # real kg > factor * estimate -> flag
+dispatch:
+  cluster_radius_m: 600
+  max_stops: 15
+  # Candidate mission windows (local time). Dangerous heat removes windows overlapping paused hours.
+  windows: [["06:00", "09:00"], ["16:30", "19:00"]]
+  utc_offset_hours: 1             # Tunisia = UTC+1, no DST (avoids tzdata on Windows)
+shade:
+  walking_m_per_min: 75
+  top_n: 3
+neighbourhood:
+  progress_pct_per_bag: 3          # street revival per collected bag
+  boss_reward: collective_mobile_data
+pollueurs: { pet: plastikor, can: canetor, glass: verrax, cardboard: kartonix, organic: organox }
+# Area name -> coordinates (DEMO, used for heat and "area" lookups)
+areas:
+  bab-souika: { lat: 36.8046, lon: 10.1690, label: "Bab Souika" }
+  medina:     { lat: 36.7987, lon: 10.1706, label: "Médina de Tunis" }
+  ettadhamen: { lat: 36.8395, lon: 10.1010, label: "Ettadhamen" }
+  ben-arous:  { lat: 36.7531, lon: 10.2189, label: "Ben Arous" }
+  ariana:     { lat: 36.8625, lon: 10.1956, label: "Ariana" }
+  manouba:    { lat: 36.8081, lon: 10.0972, label: "Manouba" }
+default_area: bab-souika
+esg:              # DEMO kg CO2e avoided per kg recycled - replace with partner/LCA factors (TEAM)
+  co2_avoided_per_kg: { pet: 1.5, can: 9.0, cardboard: 0.9, glass: 0.3, organic: 0.5 }
+  pseudonym_salt_env: QR_SECRET    # collector ids are pseudonymised with a salted hash

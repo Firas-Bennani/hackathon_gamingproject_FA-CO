@@ -1,0 +1,11 @@
+[
+  {"id": "partner-recycler-todo", "name": "TODO Recycleur PET/canettes (choisir dans la liste n8n)",
+   "type": "recycler", "materials_accepted": ["pet", "can", "cardboard"], "lat": 36.8160, "lon": 10.1580,
+   "city": "Tunis", "todo": true},
+  {"id": "partner-composter-todo", "name": "TODO Compostage (choisir dans la liste n8n)",
+   "type": "composter", "materials_accepted": ["organic"], "lat": 36.8270, "lon": 10.1720,
+   "city": "Tunis", "todo": true},
+  {"id": "partner-factory-todo", "name": "TODO Usine avec déchets carton/verre (choisir dans la liste n8n)",
+   "type": "factory", "materials_accepted": ["glass", "cardboard"], "lat": 36.7900, "lon": 10.1900,
+   "city": "Ben Arous", "todo": true}
+]

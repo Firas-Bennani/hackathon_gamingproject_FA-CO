@@ -1,0 +1,146 @@
+"""Rafiq tool endpoints: POST /rafiq/tools/{tool} takes the LLM tool input and returns the SMALL JSON of spec §10.3.
+
+Used by (1) every n8n tool workflow (one HTTP Request node) and (2) the direct-backend fallback in rafiq/brain.py.
+Shaping lives here once, so n8n and the fallback always answer the same thing.
+"""
+from __future__ import annotations
+
+from typing import Any
+
+from fastapi import APIRouter, BackgroundTasks, Depends
+from sqlalchemy.orm import Session
+
+from ..db import get_db
+from ..deps import bad, cfg
+from ..models import CallLog, Contest, Worker
+from ..schemas import ToolCall, UnwellIn
+from ..security import require_service_key
+from ..services import audit, shade
+from ..services import mission_ops as ops
+from ..services.geo import area_coords, normalise_area
+from ..services.heat import current_status
+from ..ws import Effects
+from .worker import available_missions, report_unwell
+
+router = APIRouter(prefix="/rafiq/tools", tags=["rafiq-tools"], dependencies=[Depends(require_service_key)])
+
+TOOLS = ["get_worker_profile", "set_availability", "get_heat_status", "list_available_missions",
+         "get_price_breakdown", "accept_mission", "decline_mission", "contest_price", "report_unwell",
+         "find_shade", "end_call"]
+
+
+def parse_place(v: Any, conf: dict) -> tuple[float | None, float | None, str | None]:
+    """area_or_coords: 'bab-souika' | 'Bab Souika' | '36.80,10.16' | {lat, lon} | {area}."""
+    if isinstance(v, dict):
+        if v.get("lat") is not None and v.get("lon") is not None:
+            return float(v["lat"]), float(v["lon"]), None
+        v = v.get("area")
+    if isinstance(v, str) and "," in v:
+        try:
+            a, b = (float(x) for x in v.split(",", 1))
+            return a, b, None
+        except ValueError:
+            pass
+    if isinstance(v, str) and v.strip():
+        return None, None, normalise_area(v, conf)
+    return None, None, None
+
+
+def _worker(db: Session, wid: str | None) -> Worker:
+    w = db.get(Worker, wid) if wid else None
+    if not w:
+        raise bad("worker_not_found", 404)
+    return w
+
+
+@router.get("", summary="List tool names")
+def list_tools():
+    return {"tools": TOOLS}
+
+
+@router.post("/{tool}", summary="Execute one Rafiq tool (small JSON answer)")
+def run_tool(tool: str, body: ToolCall, bg: BackgroundTasks, db: Session = Depends(get_db), conf: dict = Depends(cfg)):
+    a = body.model_dump()
+    fx = Effects()
+    try:
+        out = _dispatch(tool, a, db, conf, fx)
+    except ops.FlowError as e:
+        db.rollback()
+        return {"ok": False, "error": e.code}
+    db.commit()
+    fx.schedule(bg)
+    return out
+
+
+def _dispatch(tool: str, a: dict[str, Any], db: Session, conf: dict, fx: Effects) -> Any:
+    if tool == "get_worker_profile":
+        w = _worker(db, a.get("worker_id"))
+        return {"worker_id": w.id, "name": w.display_name, "language": w.language, "level": w.level,
+                "area": w.last_known_area, "role": w.role, "available_today": w.available_today}
+    if tool == "set_availability":
+        w = _worker(db, a.get("worker_id"))
+        w.available_today = bool(a.get("available"))
+        if a.get("area"):
+            w.last_known_area = normalise_area(a["area"], conf)
+        audit.log(db, w.id, "availability_set", "worker", w.id, {"available_today": w.available_today, "via": "rafiq"})
+        return {"ok": True, "available_today": w.available_today, "area": w.last_known_area}
+    if tool == "get_heat_status":
+        h = current_status(db, normalise_area(a.get("area"), conf), conf)
+        return {"level": h["level"], "apparent_temp": h["apparent_temp"], "rule_text_key": h["rules"]["rule_text_key"],
+                "paused_hours": h["rules"]["paused_hours"]}
+    if tool == "list_available_missions":
+        w = _worker(db, a.get("worker_id"))
+        res = available_missions(db, w, conf)
+        return {"heat_level": res["heat_level"], "missions": [
+            {"mission_id": m["mission_id"], "area": m["area"], "homes": m["homes"], "window": m["window"],
+             "total_tnd": m["total_tnd"]} for m in res["missions"][:2]]}
+    if tool == "get_price_breakdown":
+        m = ops.get_mission(db, a.get("mission_id", ""))
+        pq = ops.current_quote(db, m)
+        if not pq:
+            return {"ok": False, "error": "no_quote"}
+        return {"mission_id": m.id, "total": pq.total, "worker_share": pq.worker_share,
+                "lines": [{"key": ln["explanation_key"], "amount": ln["amount"]} for ln in pq.breakdown],
+                "floor_applied": pq.floor_applied, "kind": pq.kind}
+    if tool == "accept_mission":
+        m = ops.get_mission(db, a.get("mission_id", ""))
+        ops.accept(db, m, a.get("worker_id"), conf)
+        return {"ok": True, "mission_id": m.id, "window": ops.mission_public(db, m, conf)["window"]}
+    if tool == "decline_mission":
+        m = ops.get_mission(db, a.get("mission_id", ""))
+        ops.decline(db, m, a.get("worker_id"))
+        return {"ok": True, "penalty": 0}
+    if tool == "contest_price":
+        m = ops.get_mission(db, a.get("mission_id", ""))
+        c = Contest(mission_id=m.id, worker_id=a.get("worker_id") or m.worker_id,
+                    reason_text=a.get("reason_text") or "(no reason given)")
+        db.add(c)
+        db.flush()
+        pq = ops.current_quote(db, m)
+        audit.log(db, c.worker_id or "unknown", "contest_opened", "contest", c.id, {"mission_id": m.id, "via": "rafiq"})
+        fx.n8n("contest_opened", {"contest_id": c.id, "mission_id": m.id, "worker_id": c.worker_id,
+                                  "reason_text": c.reason_text, "quote": ops.quote_public(pq, conf) if pq else None})
+        return {"contest_id": c.id}
+    if tool == "report_unwell":
+        w = _worker(db, a.get("worker_id"))
+        lat, lon, area = parse_place(a.get("area_or_coords"), conf)
+        sev = a.get("severity") if a.get("severity") in ("mild", "severe") else "mild"
+        r = report_unwell(db, w, UnwellIn(lat=lat, lon=lon, area=area, severity=sev,
+                                          worker_words=a.get("worker_words")), conf, fx)
+        return {"shade": [{"name": z["name"], "minutes": z["minutes"]} for z in r["shade"]],
+                "contact_alerted": r["contact_alerted"], "call_190": r["call_190"], "report_id": r["report_id"]}
+    if tool == "find_shade":
+        lat, lon, area = parse_place(a.get("area_or_coords"), conf)
+        if lat is None:
+            lat, lon = area_coords(area or conf["default_area"], conf) or area_coords(conf["default_area"], conf)
+        return {"zones": [{"name": z["name"], "kind": z["kind"], "minutes": z["minutes"]}
+                          for z in shade.nearest(db, lat, lon, conf)]}
+    if tool == "end_call":
+        log = CallLog(worker_id=a.get("worker_id"), language=a.get("language") or "darija",
+                      transcript=a.get("transcript"), summary=a.get("summary"),
+                      tools_called=a.get("tools_called") or [], outcome=a.get("outcome"),
+                      duration_s=a.get("duration_s"))
+        db.add(log)
+        db.flush()
+        return {"ok": True, "call_log_id": log.id}
+    raise bad("unknown_tool", 404, tools=TOOLS)
