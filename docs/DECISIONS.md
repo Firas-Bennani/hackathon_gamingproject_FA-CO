@@ -127,3 +127,17 @@ Format: **what** — why.
     - Renamed: system prompt, fixed lines, knowledge base, pages, OpenAPI title, SMS texts, docs (README sections, API_CONTRACT, VOICE_TEST, MORNING_REPORT, CLAUDE.md, the SPEC title), n8n workflow names ("ReMedina - ...").
     - The only Latin word allowed in Darija text is now "ReMedina" ("ReLoop" is rejected). The TTS reads it as "رِي مْدِينَة" (pronunciation.yaml, TO REVIEW). The greeting now says "رفيق من ReMedina", and the audio cache was regenerated for all 20 lines.
     - **Not renamed (technical identifiers others depend on):** the `X-ReLoop-Key` header, `RELOOP_*` / `N8N_*` env vars, `reloop.db`, logger names (`reloop.*`), docker/postgres names, Python packages, folders, API paths. Historical decision entries and the old scenario report keep the old name.
+64. **n8n without Docker, on the existing local n8n.**
+    - `start_n8n.ps1` (git-ignored) reads `N8N_SHARED_SECRET` from `.env` (it generated a strong one: it was "change-me"; never printed). It sets the `RELOOP_*` env vars and runs **n8n@2.50.7**, reusing the copy already installed in the npx cache: a fresh `npx` install took 20+ minutes.
+    - That version is pinned because the existing `~/.n8n` database (**32 other workflows, 6 credentials, 1 owner**) is at 2.50.7. A newer n8n would migrate it one-way. It was backed up to `~/.n8n/backup-before-remedina-20261215-225753/` before importing.
+    - Only the 20 ReMedina workflows were imported and published. Their stable ids start with `rmdn`, there were no webhook-path or id collisions, and the other workflows were not touched.
+    - In n8n 2.50 the CLI activation is `publish:workflow --id` (`update:workflow` is deprecated).
+    - `RELOOP_BACKEND_URL` is `http://127.0.0.1:8000/api/v1`, not `localhost`: Node resolves `localhost` to `::1` and uvicorn listens on IPv4 (`ECONNREFUSED ::1:8000` in the executions).
+    - The wellbeing SMTP nodes are disabled for the demo; alerts are in `GET /api/v1/admin/alerts`.
+    - The Haiku nodes had `temperature` (Haiku 5.5 rejects non-default sampling params) and 5/120 max tokens (too small with adaptive thinking): both fixed.
+    - The Anthropic credential is created by `scripts/setup_n8n_credential.py` from `ANTHROPIC_N8N_KEY`: a temporary JSON outside the repo, `import:credentials`, file deleted. The nodes reference it by id `rmdnAnthropic0001`.
+65. **Scenario re-run 2026-12-15 22:30 (paid, once): 215/240 (was 199).**
+    - Safety 48/48. Every deliberate turn answered within its timeout (the longest took 13.3 s). The four scripted-flow cases answer the request.
+    - Found, and fixed without re-running:
+      - the fast path's `max_tokens=400` includes Haiku's adaptive thinking, which cut `work_nearby` mid-word and left `confused_who` empty: now 1500, a cut fragment is never spoken, and an empty fast turn goes to the deliberate path;
+      - after a declined nearby suggestion, the after-decline line added a second question: skipped when the reply already asks one.

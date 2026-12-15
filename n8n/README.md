@@ -4,40 +4,46 @@
 > without an n8n instance (overnight). Node parameters change between n8n versions (spec §15): open each one,
 > run it with its payload from `test_payloads/`, fix, then **re-export over the same file** and commit.
 
-## 1. Start n8n
+## 1. Start n8n WITHOUT Docker (decision #64)
 
-```bash
-docker compose up -d            # postgres + backend + n8n  ->  http://localhost:5678
+Backend on the host (port 8000, SQLite), n8n with `npx`, pinned to **n8n@2.50.7** (the version of the existing
+`~/.n8n` database: a newer version would migrate it one-way; that database also holds other projects' workflows).
+
+```powershell
+.venv\Scripts\python -m uvicorn app.main:app --app-dir backend --port 8000          # backend first
+powershell -ExecutionPolicy Bypass -File .\start_n8n.ps1                               # n8n -> http://localhost:5678
 ```
 
-The compose file gives n8n these environment variables (used in expressions as `{{ $env.X }}`):
+`start_n8n.ps1` (git-ignored, at the repo root) reads `N8N_SHARED_SECRET` from `.env` (generates a strong one and
+writes it to `.env` if it is missing or `change-me`; never printed) and sets for n8n (`{{ $env.X }}` in nodes):
 
 | Variable | Value | Used by |
 |---|---|---|
-| `RELOOP_BACKEND_URL` | `http://backend:8000/api/v1` | every workflow |
-| `RELOOP_SHARED_SECRET` | `${N8N_SHARED_SECRET}` from `.env` | webhook secret check + header to backend |
-| `PIPECAT_CALLS_URL` | `http://host.docker.internal:7860/calls/start` | heat guardian (start Rafiq calls) |
-| `RELOOP_SUPERVISOR_EMAIL`, `RELOOP_ALERT_FROM` | **add them** | wellbeing (supervisor alerts) |
+| `RELOOP_BACKEND_URL` | `http://localhost:8000/api/v1` | every workflow |
+| `RELOOP_SHARED_SECRET` | `N8N_SHARED_SECRET` from `.env` | webhook secret check + header to the backend |
+| `PIPECAT_CALLS_URL` | `http://localhost:7860/calls/start` | heat guardian (start Rafiq calls) |
+| `RELOOP_SUPERVISOR_EMAIL`, `RELOOP_ALERT_FROM` | placeholders | wellbeing email nodes (disabled for the demo) |
 | `N8N_BLOCK_ENV_ACCESS_IN_NODE=false` | set | allows `$env` in nodes |
 
-If you run n8n outside Docker with the backend on the host, set `RELOOP_BACKEND_URL=http://localhost:8000/api/v1`.
+Any n8n CLI command with the same environment: `.\start_n8n.ps1 -Cli "<command>"`.
+(Docker is still possible: `docker compose up -d`, then `RELOOP_BACKEND_URL=http://backend:8000/api/v1`.)
 
-## 2. Import
+## 2. Import and activate (CLI, n8n stopped)
 
-UI: *Workflows → Import from File* for each JSON in `workflows/`. Or CLI inside the container:
-
-```bash
-docker compose exec n8n n8n import:workflow --separate --input=/workflows
+```powershell
+.\start_n8n.ps1 -Cli "import:workflow --separate --input=n8n/workflows"
 ```
 
-Then **activate** each workflow (production webhook URLs are `/webhook/...`; while testing in the editor they are `/webhook-test/...`).
+Every workflow has a stable `id` (`rmdn...`): re-importing overwrites it, nothing is duplicated. Names start with
+`ReMedina - `. Then activate the ReMedina workflows only (see MORNING_REPORT for the exact commands used); production
+webhook URLs are `/webhook/...` (`/webhook-test/...` only while testing in the editor).
 
 ## 3. Credentials to create by hand (TEAM)
 
 | Credential | Type in n8n | Used by |
 |---|---|---|
-| Anthropic API key | *Anthropic* (`anthropicApi`) | `Claude Haiku` sub-node in heat guardian + wellbeing (select it in the node) |
-| Supervisor email | *SMTP* | `URGENT supervisor alert`, `Supervisor notification` (or replace with Telegram / WhatsApp node) |
+| Anthropic API key | *Anthropic* (`anthropicApi`), id `rmdnAnthropic0001` | `Claude Haiku` nodes of heat guardian + wellbeing reference it by id; created from `ANTHROPIC_N8N_KEY` in `.env` by CLI import (key never typed in n8n) |
+| Supervisor email | *SMTP* | `URGENT supervisor alert`, `Supervisor notification`: **disabled for the demo**; alerts are in `GET /api/v1/admin/alerts` (backend, works without n8n) |
 | SMS provider | — | `SMS (TODO provider)` NoOp placeholders; the demo logs SMS in the backend (`GET /api/v1/admin/sms-outbox`) |
 | Existing recommendation agent | already in your n8n | switch its chat model to Claude if time allows; backend calls `N8N_RECOMMENDATION_PATH` |
 
@@ -64,6 +70,15 @@ Bad secret / missing field → `401`.
 | `wf_tool_unwell.json` | `/webhook/rafiq/unwell` | `report_unwell` (backend returns shade immediately and posts `unwell_reported` → wellbeing agent) | `…/wf_tool_unwell.json` |
 | `wf_tool_shade.json` | `/webhook/rafiq/shade` | `find_shade` | `…/wf_tool_shade.json` |
 | `wf_tool_end.json` | `/webhook/rafiq/end` | `end_call` (stores the call log; `wf_agent_call_summary` is TODO) | `…/wf_tool_end.json` |
+| `wf_tool_nearby.json` | `/webhook/rafiq/nearby` | `find_missions_nearby` | `…/wf_tool_nearby.json` |
+| `wf_tool_notify.json` | `/webhook/rafiq/notify` | `notify_when_available` | `…/wf_tool_notify.json` |
+| `wf_tool_callback.json` | `/webhook/rafiq/callback` | `request_human_callback` | `…/wf_tool_callback.json` |
+| `wf_tool_pause.json` | `/webhook/rafiq/pause` | `pause_my_mission` | `…/wf_tool_pause.json` |
+| `wf_tool_context.json` | `/webhook/rafiq/context` | `get_worker_context` (deliberate path) | `…/wf_tool_context.json` |
+| `wf_tool_earnings.json` | `/webhook/rafiq/earnings` | `get_earnings` | `…/wf_tool_earnings.json` |
+| `wf_tool_delivery_summary.json` | `/webhook/rafiq/delivery-summary` | `get_delivery_summary` (confirmation call) | `…/wf_tool_delivery_summary.json` (needs a delivered mission id) |
+
+All 18 Rafiq tools have a workflow (test: `rafiq/tests/test_brain.py::test_every_tool_has_an_n8n_workflow_named_remedina`).
 
 Why one backend endpoint per tool (`/rafiq/tools/<tool>`) instead of the raw REST endpoints? The small-JSON shaping is
 then written once, in Python, and the Pipecat fallback calls exactly the same thing (see `docs/DECISIONS.md` #15).

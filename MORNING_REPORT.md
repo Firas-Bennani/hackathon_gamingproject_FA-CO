@@ -12,6 +12,16 @@ copy .env.example .env        # then fill in (see "Tasks that need you")
 
 ---
 
+## 000000. Update (15 Dec, ~23:15): scripted flow, ReMedina, scenario re-run, n8n without Docker (decisions #62–#65)
+
+- **Scripted flow:** the wellbeing question is asked once per call and never instead of an answer; requests are answered in the same turn.
+- **Rename:** user-facing name is now **ReMedina**. Technical identifiers are unchanged (`X-ReLoop-Key`, `RELOOP_*`, `reloop.db`).
+- **Scenarios (real Claude, one run):** 215/240, up from 199. Report: `rafiq/eval/report_2026-12-15_22-30.md`.
+- **n8n (no Docker):** `start_n8n.ps1` runs n8n@2.50.7 on your existing `~/.n8n`, backed up first. The 18 tool workflows are imported and published, and `check_n8n.py --prepare` passes **18/18** (avg 186 ms). `text_cli.py` uses tools via n8n.
+- **Blocked:** `ANTHROPIC_N8N_KEY` is missing from `.env`, so there is no n8n Anthropic credential yet. The 2 agent workflows (heat guardian, wellbeing) are imported but not published, and `check_n8n.py --agents` was not run.
+- **Delete the Anthropic key reloop-n8n-hackathon in the Console after the hackathon (by 30 Dec 2026).**
+- The backend on :8000 was restarted with the new code (it was still running the old one).
+
 ## 00000. Update (15 Dec, ~22:30): fixes from the first scenario report (decisions #58–#61)
 
 - **Diagnosis:** 7 of 17 deliberate turns hit the 8 s timeout. That explains the identical health replies and most of the "I'm not sure" answers. Two fact-check false positives and missing knowledge made it worse.
