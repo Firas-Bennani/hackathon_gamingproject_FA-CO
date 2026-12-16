@@ -6,11 +6,14 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/SampleScene.unity
-    guid: 99c9720ab356a0642a771bea13969a05
+    path: Assets/ReMedina/Scenes/S1_RoleSelect.unity
+    guid: f827783ee2eeb81439499a95b5d79827
   - enabled: 1
-    path: Assets/ReLoopTN/Scenes/MedinaStreet.unity
-    guid: 8374698cc1214ed4ca6aba0c67085666
+    path: Assets/ReMedina/Scenes/S2_Intro.unity
+    guid: ad6dc9c863a19e64b9fc0e0ae2ba7840
+  - enabled: 1
+    path: Assets/ReMedina/Scenes/S3_Neighbourhood.unity
+    guid: 4082834c31f50054186cd5a9b89c5fea
   - enabled: 1
     path: Assets/ReMedina/Scenes/S4_Villain.unity
     guid: e1c4f2a442bdefe4e8e3a591a70df0ec
@@ -24,17 +27,23 @@ EditorBuildSettings:
     path: Assets/ReMedina/Scenes/S7_Rewards.unity
     guid: cdb086db1e6458c4f86e1fc444ccb217
   - enabled: 1
-    path: Assets/ReMedina/Scenes/S1_RoleSelect.unity
-    guid: f827783ee2eeb81439499a95b5d79827
-  - enabled: 1
-    path: Assets/ReMedina/Scenes/S2_Intro.unity
-    guid: ad6dc9c863a19e64b9fc0e0ae2ba7840
-  - enabled: 1
-    path: Assets/ReMedina/Scenes/S3_Neighbourhood.unity
-    guid: 4082834c31f50054186cd5a9b89c5fea
-  - enabled: 1
     path: Assets/ReMedina/Scenes/W_WorkerMode.unity
     guid: ae2f2880c1e94ef458a92307aac4a12a
+  - enabled: 1
+    path: Assets/ReLoopTN/Scenes/MedinaStreet.unity
+    guid: 8374698cc1214ed4ca6aba0c67085666
+  - enabled: 1
+    path: Assets/ReLoopTN/Scenes/PlayerTesting.unity
+    guid: 058d3a4c4dddf034bb7ca778e3852078
+  - enabled: 1
+    path: Assets/Dev2/Scenes/CharactersAndNPCs.unity
+    guid: 9a36bc5b5851f1543a67132009e2784f
+  - enabled: 1
+    path: Assets/Dev2/Scenes/PollueursTesting.unity
+    guid: 99eb1056033f68743a8050e6bfc70115
+  - enabled: 1
+    path: Assets/Dev2/Scenes/UISandbox.unity
+    guid: 36612f46f9c7551488abbff431f8b89b
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
