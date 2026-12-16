@@ -51,6 +51,7 @@ public static class ReMedinaBuild
         foreach (var guid in AssetDatabase.FindAssets("t:Scene", new[] { "Assets/ReMedina" }))
         {
             string p = AssetDatabase.GUIDToAssetPath(guid);
+            if (p.Contains("/Characters/")) continue;   // preview scenes stay out of the build
             if (!list.Contains(p)) list.Insert(Math.Min(list.Count, 8), p);
         }
         return list.ToArray();

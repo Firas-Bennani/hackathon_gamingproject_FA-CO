@@ -9,6 +9,8 @@ namespace ReMedina
     public class TopBar : MonoBehaviour
     {
         public static TopBar I { get; private set; }
+        /// <summary>Distance from the top edge (reference px): below the "Menu" button of Amal's Dev2GameplayHUD (top-right).</summary>
+        public const float TopOffset = 150f;
         private Canvas _canvas;
         private Text _muteLabel;
         private GameObject _panel;
@@ -19,10 +21,10 @@ namespace ReMedina
         {
             I = this;
             _canvas = UiKit.Canvas("ReMedinaTopBar", 800, transform);
-            var gear = UiKit.Button(_canvas.transform, "⚙", ToggleSettings, new Vector2(1, 1), new Vector2(-24, -24), new Vector2(110, 110), UiKit.Dark);
+            var gear = UiKit.Button(_canvas.transform, "⚙", ToggleSettings, new Vector2(1, 1), new Vector2(-24, -TopOffset), new Vector2(110, 110), UiKit.Dark);
             gear.GetComponentInChildren<Text>().fontSize = 64;
             gear.name = "Btn_Settings";
-            var mute = UiKit.Button(_canvas.transform, "", ToggleMute, new Vector2(1, 1), new Vector2(-150, -24), new Vector2(110, 110), UiKit.Dark);
+            var mute = UiKit.Button(_canvas.transform, "", ToggleMute, new Vector2(1, 1), new Vector2(-150, -TopOffset), new Vector2(110, 110), UiKit.Dark);
             mute.name = "Btn_Mute";
             _muteLabel = mute.GetComponentInChildren<Text>();
             _muteLabel.fontSize = 26;

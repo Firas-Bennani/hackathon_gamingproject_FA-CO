@@ -11,7 +11,8 @@ namespace ReMedina
         public static Session S;                // persistent player state (PlayerPrefs)
         public static GameObject Root;
 
-        public const string NeighbourhoodId = "bab-souika";
+        /// <summary>Neighbourhood of the player (Session, default from remedina_config.json).</summary>
+        public static string NeighbourhoodId => S != null && !string.IsNullOrEmpty(S.NeighbourhoodId) ? S.NeighbourhoodId : "bab-souika";
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Boot()

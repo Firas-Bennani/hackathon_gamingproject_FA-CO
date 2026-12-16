@@ -11,13 +11,18 @@ namespace ReMedina
     {
         public string Role = "citizen";      // "citizen" | "worker" | "collaborator"
         public string AvatarGender = "male"; // "male" | "female"
-        public string CitizenId = "";        // created on first online call (POST /citizens) if empty
+        public string CitizenId = "";        // default from remedina_config.json (seed persona cit-yasmine); POST /citizens only if it 404s
+        public string NeighbourhoodId = "";  // default from remedina_config.json (bab-souika)
         public string WorkerId = "w-am-salah";
         public string ServerUrl = "";
         public string DisplayName = "Player";
         public int PlayerPoints, PlayerLevel = 1, NeighbourhoodPoints, NeighbourhoodLevel = 1;
         public int Week = 1;
         public bool Muted;
+        public int TaskBonusNeighbourhood;   // game task points added on top of the backend collective points
+
+        /// <summary>Adds to the local neighbourhood bonus (game tasks) and returns the running total.</summary>
+        public int LocalNeighbourhoodBonus(int add) { TaskBonusNeighbourhood += add; return TaskBonusNeighbourhood; }
 
         private const string Key = "remedina.session.v1";
 
@@ -36,7 +41,10 @@ namespace ReMedina
                 try { s = JsonUtility.FromJson<Session>(raw); } catch { s = null; }
             }
             if (s == null) s = new Session();
+            var cfg = Config();
             if (string.IsNullOrEmpty(s.ServerUrl)) s.ServerUrl = DefaultServerUrl();
+            if (string.IsNullOrEmpty(s.CitizenId)) s.CitizenId = cfg.citizen_id ?? "";
+            if (string.IsNullOrEmpty(s.NeighbourhoodId)) s.NeighbourhoodId = string.IsNullOrEmpty(cfg.neighbourhood_id) ? "bab-souika" : cfg.neighbourhood_id;
             s.ServerUrl = s.ServerUrl.TrimEnd('/');
             return s;
         }
@@ -44,22 +52,22 @@ namespace ReMedina
         /// <summary>Wipe progress (keeps server URL and mute).</summary>
         public void ResetProgress()
         {
-            PlayerPoints = 0; PlayerLevel = 1; NeighbourhoodPoints = 0; NeighbourhoodLevel = 1; Week = 1; CitizenId = "";
+            PlayerPoints = 0; PlayerLevel = 1; NeighbourhoodPoints = 0; NeighbourhoodLevel = 1; Week = 1; CitizenId = Config().citizen_id ?? ""; TaskBonusNeighbourhood = 0;
             Save();
         }
 
-        [Serializable] private class Cfg { public string server_url; }
+        [Serializable] public class Cfg { public string server_url, citizen_id, neighbourhood_id; }
+        private static Cfg _cfg;
 
-        public static string DefaultServerUrl()
+        /// <summary>StreamingAssets/remedina_config.json {"server_url","citizen_id","neighbourhood_id"} (cached).</summary>
+        public static Cfg Config()
         {
-#if UNITY_EDITOR
-            return "http://127.0.0.1:8000";
-#else
+            if (_cfg != null) return _cfg;
+            string json = null;
             try
             {
                 string path = Path.Combine(Application.streamingAssetsPath, "remedina_config.json");
-                string json = null;
-                if (path.Contains("://") || path.Contains(":///"))
+                if (path.Contains("://"))
                 {
                     using (var req = UnityWebRequest.Get(path))
                     {
@@ -70,14 +78,20 @@ namespace ReMedina
                     }
                 }
                 else if (File.Exists(path)) json = File.ReadAllText(path);
-                if (!string.IsNullOrEmpty(json))
-                {
-                    var c = JsonUtility.FromJson<Cfg>(json);
-                    if (c != null && !string.IsNullOrEmpty(c.server_url)) return c.server_url.TrimEnd('/');
-                }
             }
             catch (Exception e) { Debug.LogWarning("[ReMedina] config read failed: " + e.Message); }
-            return "http://192.168.100.3:8000";
+            try { if (!string.IsNullOrEmpty(json)) _cfg = JsonUtility.FromJson<Cfg>(json); } catch { }
+            if (_cfg == null) _cfg = new Cfg { server_url = "http://192.168.100.3:8000", citizen_id = "cit-yasmine", neighbourhood_id = "bab-souika" };
+            return _cfg;
+        }
+
+        public static string DefaultServerUrl()
+        {
+#if UNITY_EDITOR
+            return "http://127.0.0.1:8000";
+#else
+            var c = Config();
+            return string.IsNullOrEmpty(c.server_url) ? "http://192.168.100.3:8000" : c.server_url.TrimEnd('/');
 #endif
         }
     }
