@@ -25,3 +25,6 @@ backend/vision_model/*.onnx
 
 # ReMedina: game builds (APK/Windows) are never committed
 builds/
+backend/vision_model/clip/*.onnx
+backend/vision_model/clip/*.part
+backend/vision_model/clip/tokenizer.json

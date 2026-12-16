@@ -29,6 +29,23 @@ from app.main import FIXTURES_PATH, app  # noqa: E402
 
 API = "/api/v1"
 fx: dict[str, dict] = {}
+# /vision/classify examples (real answers of Chaima's YOLO + CLIP on test photos, Workstream D)
+CLASSIFY_SURE = {"material": "can", "confidence": 0.8369, "image_phash": "c3cbcee6e6676763", "status": "sure",
+                 "guesses": [{"material": "can", "confidence": 0.8369, "source": "yolo+clip"}], "unsure_reasons": [],
+                 "count_mode": "items", "model_label": "can", "detections": 1,
+                 "second_opinion": {"engine": "clip", "status": "ok", "ms": 151, "reason": "",
+                                    "probs": {"pet": 0.3021, "can": 0.5167, "glass": 0.1313, "cardboard": 0.0292,
+                                              "organic": 0.0036}},
+                 "elapsed_ms": 461}
+CLASSIFY_UNSURE = {"material": "can", "confidence": 0.4514, "image_phash": "050509190e70454e", "status": "unsure",
+                   "guesses": [{"material": "can", "confidence": 0.4514, "source": "yolo+clip"},
+                               {"material": "cardboard", "confidence": 0.3775, "source": "clip"}],
+                   "unsure_reasons": ["low_confidence_class", "models_disagree"], "count_mode": "weight_only",
+                   "model_label": "can", "detections": 1,
+                   "second_opinion": {"engine": "clip", "status": "ok", "ms": 127, "reason": "",
+                                      "probs": {"pet": 0.0899, "can": 0.0888, "glass": 0.0177, "cardboard": 0.755,
+                                                "organic": 0.0211}},
+                   "elapsed_ms": 808}
 
 
 def rec(key: str, r, events=None, note=None):
@@ -204,8 +221,11 @@ with TestClient(app) as c:
     c.post(f"{API}/admin/demo/reset")
     rec("POST /admin/demo/step/{name}", c.post(f"{API}/admin/demo/step/morning"), note="example for name=morning")
     rec("POST /admin/demo/reset", c.post(f"{API}/admin/demo/reset"))
-    fx["POST /vision/classify"] = {"response": {"material": "pet", "confidence": 0.91, "image_phash": "8f0f1e3c3c1e0f8f"},
-                                   "status": 200}
+    fx["POST /vision/classify"] = {"response": CLASSIFY_SURE, "status": 200,
+                                   "note": "status=sure example; see the unsure example below"}
+    fx["GET /vision/status"] = {"response": {"yolo": "ok", "clip": {
+        "engine": "clip-vit-b32-int8-onnx", "status": "ready", "reason": "", "warm_ms": 148, "timeout_s": 2.0,
+        "switch": "auto"}}, "status": 200}
 
 # keep only the last few audit lines / events small
 fx["GET /admin/ws-events"]["response"] = fx["GET /admin/ws-events"]["response"][-5:]

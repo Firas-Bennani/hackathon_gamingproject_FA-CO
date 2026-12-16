@@ -121,8 +121,12 @@ SECTIONS: list[tuple[str, list[tuple]]] = [
          "/rafiq/tools/list_available_missions", {"worker_id": "w-am-salah"}, ""),
     ]),
     ("7. Vision fallback (Chaima)", [
-        ("POST /vision/classify", "game (fallback only)", "multipart `image`. 503 `vision_model_missing` until Chaima's model "
-         "is in `backend/vision_model/`.", "/vision/classify", "MULTIPART", ""),
+        ("POST /vision/classify", "game (phone camera photo, JPEG multipart)", "multipart `image`. Chaima's YOLO "
+         "(`pet_plastic` -> `pet`) + a local CLIP second opinion. `status` = `sure` (1 guess) | `unsure` (2 guesses: "
+         "show 2 buttons) | `none` (nothing recognised). 503 `vision_model_missing` until Chaima's model is in "
+         "`backend/vision_model/`. Budget < 3 s.", "/vision/classify", "MULTIPART", ""),
+        ("GET /vision/status", "debug / demo check", "YOLO installed? CLIP second opinion state "
+         "(`ready` | `loading` | `disabled` | `unavailable`, with the reason).", "/vision/status", None, ""),
         ("POST /vision/detect", "collaborator platform", "multipart `image`. Every detection with its box `[x1, y1, x2, y2]` "
          "(original pixels). Never fails: `status` = `ok` | `model_missing` | `bad_image` | `error`.",
          "/vision/detect", "MULTIPART", ""),
@@ -191,6 +195,36 @@ def j(x) -> str:
     return json.dumps(x, indent=2, ensure_ascii=False)
 
 
+
+CLASSIFY_UNSURE = {"material": "can", "confidence": 0.4514, "image_phash": "050509190e70454e", "status": "unsure",
+                   "guesses": [{"material": "can", "confidence": 0.4514, "source": "yolo+clip"},
+                               {"material": "cardboard", "confidence": 0.3775, "source": "clip"}],
+                   "unsure_reasons": ["low_confidence_class", "models_disagree"], "count_mode": "weight_only",
+                   "model_label": "can", "detections": 1,
+                   "second_opinion": {"engine": "clip", "status": "ok", "ms": 127, "reason": "",
+                                      "probs": {"pet": 0.0899, "can": 0.0888, "glass": 0.0177, "cardboard": 0.755,
+                                                "organic": 0.0211}},
+                   "elapsed_ms": 808}
+EXTRA = {"POST /vision/classify": (
+    "\nUnsure example (crushed cardboard: YOLO says `can` 0.81, CLIP says cardboard): show 2 buttons, "
+    "`guesses[0]` / `guesses[1]`, and send the chosen material to `POST /scans`.\n```json\n"
+    + json.dumps(CLASSIFY_UNSURE, indent=2) + "\n```\n"
+    "\nFields added Dec 16 (Workstream D, additions only; `material`, `confidence`, `image_phash` unchanged):\n\n"
+    "| field | meaning |\n|---|---|\n"
+    "| `status` | `sure` \\| `unsure` \\| `none`. `material`/`confidence` = `guesses[0]` (null/0.0 when `none`) |\n"
+    "| `guesses` | `[{material, confidence, source}]`: 1 when sure, 2 when unsure, 0 when none. `source` = "
+    "`yolo` \\| `clip` \\| `yolo+clip` \\| `confusion` (usual look-alike, confidence 0) |\n"
+    "| `unsure_reasons` | `low_confidence` (YOLO top < 0.50), `no_detection`, `low_confidence_class` (cardboard or "
+    "paper is a candidate: YOLO mAP50 0.04 on cardboard), `models_disagree` (CLIP >= 0.5 on another material) |\n"
+    "| `count_mode` | `items` \\| `weight_only`. Cardboard and every unsure answer: weight only (no per-item "
+    "count), like delivery verification (`collab.vision_low_confidence`) |\n"
+    "| `model_label` | Chaima's raw class of the best box (`pet_plastic`, `can`, ...) or null |\n"
+    "| `detections` | number of YOLO boxes |\n"
+    "| `second_opinion` | `{engine: \"clip\", status: ok\\|disabled\\|unavailable\\|loading\\|timeout\\|error, ms, "
+    "reason, probs?}`. Paper counts as cardboard. Not `ok` -> YOLO-only rule |\n"
+    "| `elapsed_ms` | server time for the request |\n")}
+
+
 def main() -> None:
     L = []
     w = L.append
@@ -247,6 +281,8 @@ def main() -> None:
                 w(f"Response (HTTP {fx.get('status', 200)}):\n```json\n{j(fx['response'])}\n```\n")
             if fx and fx.get("note"):
                 w(f"_Note: {fx['note']}_\n")
+            if key in EXTRA:
+                w(EXTRA[key])
     w("\n### Rafiq tools — every tool\n")
     w("| tool | input | answer |\n|---|---|---|\n")
     tools = [
@@ -277,7 +313,10 @@ def main() -> None:
     w("\n## 9. Changelog\n- v0.1.0 (Dec 15, overnight): first version.\n"
       "- Dec 16: collaborator platform (section 7b), `POST /vision/detect`, Rafiq tool `confirm_cash_received`, mission "
       "status `payment_dispute`, `collab_order_id` in mission objects, demo steps `collab_publish_need`, "
-      "`collab_end_of_mission`, `payment_check_yes`, `payment_check_no`. Additions only; game endpoints unchanged.\n")
+      "`collab_end_of_mission`, `payment_check_yes`, `payment_check_no`. Additions only; game endpoints unchanged.\n"
+      "- Dec 16 (Workstream D): `POST /vision/classify` adds `status` (sure/unsure/none), `guesses`, "
+      "`unsure_reasons`, `count_mode`, `model_label`, `detections`, `second_opinion`, `elapsed_ms` (CLIP second "
+      "opinion, cardboard/unsure counted by weight only); new `GET /vision/status`. Additions only.\n")
     OUT.write_text("\n".join(L), encoding="utf-8")
     print(f"wrote {OUT}")
 
