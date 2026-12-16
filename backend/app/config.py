@@ -41,8 +41,31 @@ class Settings(BaseSettings):
         return self.database_url or DEFAULT_SQLITE
 
 
+def load_dotenv_shared() -> bool:
+    """Load <repo>/.env into os.environ with the shared parser of rafiq/envload.py (UTF-16/BOM files, CRLF, quotes,
+    duplicates; RELOOP_ENV_FILE overrides the path). Only variables ABSENT from the process are set: an explicit empty
+    value (tests, gen_fixtures: N8N_BASE_URL="") is kept. Never prints values. Returns False when the loader is
+    unavailable (pydantic's env_file below still reads a plain UTF-8 .env)."""
+    try:
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location("reloop_envload", REPO_DIR / "rafiq" / "envload.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        p = mod.env_path()
+        if not p.is_file():
+            return False
+        for k, v in mod.read_env_file(p).items():
+            if k not in os.environ:
+                os.environ[k] = v
+        return True
+    except Exception:  # noqa: BLE001 - python-dotenv missing / file moved: fall back to pydantic's env_file
+        return False
+
+
 @lru_cache
 def get_settings() -> Settings:
+    load_dotenv_shared()
     return Settings()
 
 

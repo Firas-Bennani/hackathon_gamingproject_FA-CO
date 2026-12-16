@@ -7,6 +7,8 @@ _TMP = Path(tempfile.mkdtemp(prefix="reloop_test_"))
 os.environ["DATABASE_URL"] = f"sqlite:///{(_TMP / 'test.db').as_posix()}"
 os.environ["MOCK_MODE"] = "0"
 os.environ["N8N_BASE_URL"] = ""
+# the shared .env loader fills EMPTY variables from .env: point it at a file that does not exist
+os.environ["RELOOP_ENV_FILE"] = str(_TMP / "no.env")
 os.environ["HEAT_LIVE"] = "0"
 os.environ["DEMO_CLOCK"] = ""  # tests control time themselves (a DEMO_CLOCK in the real .env must not leak in)
 os.environ["QR_SECRET"] = "test-secret"

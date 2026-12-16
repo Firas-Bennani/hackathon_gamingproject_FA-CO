@@ -100,8 +100,8 @@
 </main>
 <script>
 const params = new URLSearchParams(location.search);
-const API = params.get("api") || (location.protocol.startsWith("http") && location.port === "8000"
-  ? `${location.origin}/api/v1` : "http://localhost:8000/api/v1");
+const API = params.get("api") || (location.protocol.startsWith("http")
+  ? `${location.origin}/api/v1` : "http://localhost:8000/api/v1");  // served by the backend: same origin (phone on LAN)
 const MATS = [["pet","PET","بوتيلات"],["can","Canettes","كانيتات"],["cardboard","Carton","كرطون"],["glass","Verre","بلّار"],["organic","Organique","ماكلة"]];
 const KEYS = { base_material:"Matière / الحاجة", distance:"Distance / الطريق", medina_stairs:"Médina, escaliers / الدروج",
   extra_stops:"Arrêts en plus / ديار زايدة", quality_bonus:"Bonus qualité / بونيس الفرز", heat_bonus:"Bonus chaleur / بونيس السخانة",
