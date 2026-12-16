@@ -14,8 +14,9 @@ namespace ReMedina.Scenes1
         [SerializeField] private int pointsPerPickup = 10;
         [SerializeField] private int bonusPerRightBin = 15;
 
-        private int _points, _collected, _sortedRight;
-        private Text _hud, _gain;
+        private int _points, _collected, _sortedRight, _pendingSort;
+        private WasteType _lastCollectedCategory = WasteType.PET;
+        private Text _hud, _gain, _sortBtnLabel;
         private ScannerAndSortingUI _sorting;
 
         private const string PrefKey = "remedina.worker.points";
@@ -57,18 +58,22 @@ namespace ReMedina.Scenes1
         private void BuildUi()
         {
             var c = UiKit.Canvas("W_WorkerUI", 30);
-            var box = S1Kit.Box(c.transform, S1Kit.Card, new Vector2(0.5f, 1f), new Vector2(0, -96), new Vector2(1000, 120), "WorkerHud");
+            var box = S1Kit.Box(c.transform, S1Kit.Card, new Vector2(0.5f, 1f), new Vector2(0, -108), new Vector2(820, 74), "WorkerHud");
             box.raycastTarget = false;
-            _hud = UiKit.Label(box.transform, "", 38, TextAnchor.MiddleCenter, Color.white);
-            _gain = UiKit.Label(c.transform, "", 46, TextAnchor.MiddleCenter, S1Kit.Green);
-            UiKit.Place(_gain.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 200), new Vector2(1200, 70));
+            _hud = UiKit.Label(box.transform, "", 30, TextAnchor.MiddleCenter, Color.white);
+            _gain = UiKit.Label(c.transform, "", 38, TextAnchor.MiddleCenter, S1Kit.Green);
+            UiKit.Place(_gain.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 185), new Vector2(1200, 64));
             _gain.gameObject.AddComponent<Outline>().effectColor = Color.black;
-            UiKit.Button(c.transform, "Roles", () => SceneFlow.Go(SceneFlow.S1), new Vector2(0f, 0f), new Vector2(30, 300), new Vector2(220, 110), new Color(0, 0, 0, 0.6f));
+            UiKit.Button(c.transform, "Roles", () => SceneFlow.Go(SceneFlow.S1), new Vector2(0f, 0f), new Vector2(28, 300), new Vector2(180, 76), new Color(0, 0, 0, 0.65f));
+            var sortBtn = UiKit.Button(c.transform, "Sort Batch (0)", OpenManualSort, new Vector2(0f, 0f), new Vector2(220, 300), new Vector2(240, 76), S1Kit.Teal);
+            _sortBtnLabel = sortBtn.GetComponentInChildren<Text>();
+            if (_sortBtnLabel != null) _sortBtnLabel.fontSize = 24;
         }
 
         private void Refresh()
         {
-            _hud.text = "Worker · " + _points + " pts   ·   collected " + _collected + "   ·   right bin " + _sortedRight;
+            _hud.text = "Worker · " + _points + " pts · collected " + _collected + " · sorted " + _sortedRight;
+            if (_sortBtnLabel != null) _sortBtnLabel.text = "Sort (" + _pendingSort + ")";
         }
 
         private void Gain(int pts, string why)
@@ -90,8 +95,14 @@ namespace ReMedina.Scenes1
             if (Time.unscaledTime - _lastCollect < 1.0f) return;
             _lastCollect = Time.unscaledTime;
             _collected++;
+            _pendingSort++;
+            _lastCollectedCategory = r.Category;
             Gain(pointsPerPickup, "collected " + r.Category);
-            StartCoroutine(OpenSortFor(r.Category));
+        }
+
+        private void OpenManualSort()
+        {
+            StartCoroutine(OpenSortFor(_lastCollectedCategory));
         }
 
         /// <summary>Opens her sorting mini-game on the collected category (private StartRound via reflection; falls back to her public API).</summary>
@@ -119,6 +130,7 @@ namespace ReMedina.Scenes1
         private void OnSorted(WasteType type, bool ok, int pts)
         {
             StartCoroutine(CloseSortLater());
+            if (_pendingSort > 0) _pendingSort--;
             if (ok)
             {
                 _sortedRight++;
