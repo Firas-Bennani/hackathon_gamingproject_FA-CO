@@ -61,11 +61,11 @@ namespace ReMedina.Scenes1
 
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Exponential;
-            RenderSettings.fogColor = new Color(0.42f, 0.42f, 0.40f);
-            RenderSettings.fogDensity = 0.022f;
-            RenderSettings.ambientLight = new Color(0.45f, 0.45f, 0.45f);
+            RenderSettings.fogColor = new Color(0.58f, 0.58f, 0.56f);
+            RenderSettings.fogDensity = 0.010f;
+            RenderSettings.ambientLight = new Color(0.55f, 0.55f, 0.55f);
             foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None))
-                if (l.type == LightType.Directional) { l.color = new Color(0.72f, 0.70f, 0.66f); l.intensity *= 0.6f; }
+                if (l.type == LightType.Directional) { l.color = new Color(0.72f, 0.70f, 0.66f); l.intensity *= 1.1f; }
             _cam.clearFlags = CameraClearFlags.SolidColor;
             _cam.backgroundColor = new Color(0.46f, 0.46f, 0.45f);
 
@@ -82,8 +82,8 @@ namespace ReMedina.Scenes1
             // Litter piles + black smoke along the street and at the shore.
             var rnd = new System.Random(7);
             var spots = new List<Vector3>();
-            for (int i = 0; i < 6; i++) spots.Add(Vector3.Lerp(_spawn, _fish, i / 5f) + new Vector3((float)rnd.NextDouble() * 8 - 4, 0, (float)rnd.NextDouble() * 6 - 3));
-            spots.Add(_spawn + new Vector3(4, 0, 8)); spots.Add(_spawn + new Vector3(-5, 0, 5));
+            for (int i = 0; i < 7; i++) spots.Add(_spawn + new Vector3((float)rnd.NextDouble() * 20 - 10, 0, (float)rnd.NextDouble() * 24 - 6));
+            for (int i = 0; i < 4; i++) spots.Add(_fish + new Vector3((float)rnd.NextDouble() * 16 - 8, 0, -(float)rnd.NextDouble() * 10));
             foreach (var s in spots)
             {
                 if (litterPrefabs != null && litterPrefabs.Length > 0)
@@ -93,12 +93,12 @@ namespace ReMedina.Scenes1
                         if (p == null) continue;
                         var pos = Ground(s + new Vector3((float)rnd.NextDouble() * 3 - 1.5f, 0, (float)rnd.NextDouble() * 3 - 1.5f));
                         var go = Instantiate(p, pos, Quaternion.Euler(0, rnd.Next(360), rnd.Next(2) == 0 ? 90 : 0));
-                        go.transform.localScale *= 1.6f;
+                        go.transform.localScale *= 2.5f;
                         foreach (var c in go.GetComponentsInChildren<Collider>()) c.enabled = false;
                     }
                 if (fliesPrefab != null) Instantiate(fliesPrefab, Ground(s) + Vector3.up * 0.5f, Quaternion.identity);
             }
-            for (int i = 0; i < spots.Count; i += 2) Smoke(Ground(spots[i]) + new Vector3(2, 0, 1));
+            for (int i = 0; i < spots.Count; i += 2) Smoke(Ground(spots[i]) + new Vector3(2, 0, 6));
             Smoke(_coast + new Vector3(6, 0, 4));
             Smoke(_spawn + new Vector3(-12, 6, 20));
             Smoke(_spawn + new Vector3(14, 7, 26));
@@ -128,7 +128,7 @@ namespace ReMedina.Scenes1
             main.startLifetime = new ParticleSystem.MinMaxCurve(5f, 8f);
             main.startSpeed = new ParticleSystem.MinMaxCurve(1.2f, 2.4f);
             main.startSize = new ParticleSystem.MinMaxCurve(2.5f, 5f);
-            main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.06f, 0.06f, 0.06f, 0.75f), new Color(0.2f, 0.2f, 0.2f, 0.6f));
+            main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.08f, 0.08f, 0.08f, 0.6f), new Color(0.22f, 0.22f, 0.22f, 0.45f));
             main.startRotation = new ParticleSystem.MinMaxCurve(0, Mathf.PI * 2);
             main.maxParticles = 120;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
@@ -151,12 +151,15 @@ namespace ReMedina.Scenes1
         private IEnumerator Run()
         {
             // A. Polluted medina fly-through (~10 s)
-            Vector3 a0 = _spawn + new Vector3(-6, 14, 18), a1 = _spawn + new Vector3(2, 5, 2), a2 = _fish + new Vector3(-4, 3.2f, 7);
-            Vector3 l0 = _spawn, l1 = Vector3.Lerp(_spawn, _fish, 0.5f), l2 = _fish;
+            // A1: above Bab Bhar square, smoke and litter; A2: the shore with the dead fish.
             StartCoroutine(Captions(new[] { "Tunis medina. Today.", "Black smoke. Litter in every street.", "Dead fish on the shore. A grey sky." }, 3.3f));
-            yield return Fly(a0, l0, a1, l1, 5f);
+            yield return Fly(_spawn + new Vector3(-10, 16, -14), _spawn + new Vector3(0, 0, 6), _spawn + new Vector3(4, 6, -6), _spawn + new Vector3(0, 0, 14), 5.5f);
             if (_skipped) yield break;
-            yield return Fly(a1, l1, a2, l2, 5f);
+            yield return ScreenFader.I.Fade(1f, 0.25f);
+            Vector3 fishMid = _fish + new Vector3(7, 0, 1);
+            _cam.transform.position = fishMid + new Vector3(-3, 5, -14);
+            StartCoroutine(ScreenFader.I.Fade(0f, 0.3f));
+            yield return Fly(fishMid + new Vector3(-3, 5, -14), fishMid, fishMid + new Vector3(1, 2.2f, -6), fishMid, 4.5f);
             if (_skipped) yield break;
 
             // B. At home, on the phone (ad < 15 s)
@@ -275,7 +278,7 @@ namespace ReMedina.Scenes1
             _phone = new GameObject("Phone", typeof(RectTransform), typeof(Image));
             _phone.transform.SetParent(_canvas.transform, false);
             _phone.GetComponent<Image>().color = new Color(0.05f, 0.05f, 0.06f);
-            UiKit.Place((RectTransform)_phone.transform, new Vector2(0.75f, 0.5f), new Vector2(0, 20), new Vector2(560, 940));
+            UiKit.Place((RectTransform)_phone.transform, new Vector2(0.75f, 0.5f), new Vector2(0, 0), new Vector2(520, 860));
             var screen = UiKit.Panel(_phone.transform, new Color(0.04f, 0.32f, 0.30f), "Screen");
             screen.rectTransform.offsetMin = new Vector2(22, 60); screen.rectTransform.offsetMax = new Vector2(-22, -60);
             var notch = S1Kit.Box(_phone.transform, new Color(0.1f, 0.1f, 0.1f), new Vector2(0.5f, 1f), new Vector2(0, -22), new Vector2(140, 18), "Notch");

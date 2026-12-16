@@ -96,11 +96,11 @@ namespace ReMedina.Scenes1
             UiKit.Place(_distance.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -226), new Vector2(1000, 60));
             _distance.gameObject.AddComponent<Outline>().effectColor = Color.black;
             _hint = UiKit.Label(root, "", 34, TextAnchor.MiddleCenter, new Color(1f, 0.92f, 0.7f));
-            UiKit.Place(_hint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 300), new Vector2(1200, 60));
+            UiKit.Place(_hint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 410), new Vector2(1200, 60));
             _hint.gameObject.AddComponent<Outline>().effectColor = Color.black;
 
             // Main action button (bottom centre, above her bottom bar)
-            _action = UiKit.Button(root, "", OnAction, new Vector2(0.5f, 0f), new Vector2(0, 150), new Vector2(640, 130), S1Kit.Saffron);
+            _action = UiKit.Button(root, "", OnAction, new Vector2(0.5f, 0f), new Vector2(0, 260), new Vector2(640, 130), S1Kit.Saffron);
             _action.name = "Btn_MissionAction";
             _actionLabel = _action.GetComponentInChildren<Text>();
 
@@ -142,7 +142,7 @@ namespace ReMedina.Scenes1
 
         private void BuildBinPanel(Transform root)
         {
-            var p = S1Kit.Box(root, S1Kit.Card, new Vector2(0.5f, 0f), new Vector2(0, 140), new Vector2(1500, 260), "BinPanel");
+            var p = S1Kit.Box(root, S1Kit.Card, new Vector2(0.5f, 0f), new Vector2(0, 260), new Vector2(1500, 260), "BinPanel");
             _binPanel = p.gameObject;
             var t = UiKit.Label(p.transform, "Which bin?", 40, TextAnchor.UpperCenter, Color.white);
             t.rectTransform.offsetMax = new Vector2(0, -10);
@@ -343,7 +343,7 @@ namespace ReMedina.Scenes1
             _beacon = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             _beacon.name = "CollectionBeacon";
             Destroy(_beacon.GetComponent<Collider>());
-            _beacon.transform.position = pos + Vector3.up * 6f;
+            _beacon.transform.position = pos + rot * new Vector3(0, 0, 2.5f) + Vector3.up * 6f; // behind the bins
             _beacon.transform.localScale = new Vector3(0.6f, 6f, 0.6f);
             var r = _beacon.GetComponent<Renderer>();
             r.material.color = new Color(1f, 0.75f, 0.2f);
@@ -378,8 +378,11 @@ namespace ReMedina.Scenes1
 
         private Vector3 _cpPos;
 
+        private float _hudCheck;
+
         private void Update()
         {
+            if ((_hudCheck -= Time.unscaledDeltaTime) <= 0f) { _hudCheck = 0.5f; MedinaRig.HideHudObjects(hideHerHud); }
             if (CurrentTask != 2) return;
             Vector3 p = MedinaRig.PlayerPos;
             Vector3 d = _cpPos - p; d.y = 0;
@@ -387,9 +390,9 @@ namespace ReMedina.Scenes1
             _distance.text = "Collection point: " + Mathf.CeilToInt(dist) + " m";
             if (_arrow != null)
             {
-                _arrow.transform.position = p + Vector3.up * 2.6f;
+                _arrow.transform.position = p + (d.sqrMagnitude > 0.01f ? d.normalized : Vector3.forward) * 1.6f + Vector3.up * 0.35f;
                 if (d.sqrMagnitude > 0.01f) _arrow.transform.rotation = Quaternion.LookRotation(d.normalized);
-                _arrow.transform.localScale = Vector3.one * (1f + 0.08f * Mathf.Sin(Time.time * 6f));
+                _arrow.transform.localScale = Vector3.one * 1.6f * (1f + 0.08f * Mathf.Sin(Time.time * 6f));
             }
             if (dist <= arriveDistance) Complete(2, "You reached the collection point!");
         }
