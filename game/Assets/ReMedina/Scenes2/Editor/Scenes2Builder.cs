@@ -31,8 +31,13 @@ namespace ReMedina.Scenes2.EditorTools
         static string Build(string name, float restoration, bool keepPopulation, bool hidePlayer, System.Action<GameObject> setup)
         {
             string path = Dir + name + ".unity";
-            if (File.Exists(path)) AssetDatabase.DeleteAsset(path); // only our own generated scene
-            if (!AssetDatabase.CopyAsset(Src, path)) return name + ": copy FAILED";
+            if (File.Exists(path))
+            {
+                // overwrite in place so the scene keeps its GUID (build list + git stay stable)
+                File.Copy(Src, path, true);
+                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+            }
+            else if (!AssetDatabase.CopyAsset(Src, path)) return name + ": copy FAILED";
             var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
 
             foreach (var root in scene.GetRootGameObjects())
@@ -130,7 +135,11 @@ namespace ReMedina.Scenes2.EditorTools
         {
             var list = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
             foreach (var p in ScenePaths)
-                if (!list.Exists(s => s.path == p)) list.Add(new EditorBuildSettingsScene(p, true));
+            {
+                int i = list.FindIndex(s => s.path == p);
+                var entry = new EditorBuildSettingsScene(p, true); // refreshes the GUID
+                if (i >= 0) { entry.enabled = list[i].enabled; list[i] = entry; } else list.Add(entry);
+            }
             EditorBuildSettings.scenes = list.ToArray();
         }
     }
