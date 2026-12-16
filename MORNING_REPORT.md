@@ -22,7 +22,7 @@ In progress. Workstreams run in parallel: backend-repo worktrees in `C:\ReMedina
 
 ## Workstream E — submission (16 Dec night)
 Added `submission/GDD.md` (scenes S1–S7, Rafiq, pay, SDGs, art, continuity; built vs in progress vs planned), `submission/DEMO_SCRIPT.md` (3-minute timed script + fallbacks) and `submission/CHECKLIST.md`.
-To verify: game scenes marked "In progress", the accept one-liner in the demo script, and `builds/` is not yet git-ignored.
+Updated after the game build: S1–S7 + W_WorkerMode marked Built (play-tested), demo uses the real game flow (S5–S7 on the Windows build), 21 game screenshots in `submission/screenshots/game/`. To do: Android Build Support → APK; rehearse the accept one-liner.
 ## Workstream D — vision (16 Dec, decision #69)
 
 - `POST /api/v1/vision/classify` uses **Chaima's YOLO11s** unchanged (`pet_plastic -> pet`), checked on the 9 Unity `YoloSamples` photos (same labels as her renders), plus a **local CLIP second opinion** (int8 ONNX, CPU, no torch, no paid API, no new dependency).

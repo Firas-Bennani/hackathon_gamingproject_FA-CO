@@ -2,7 +2,7 @@
 
 Hackathon, Tunis, 15–17 December 2026. Tagline: **"You sort, they are protected, the medina revives."**
 
-> Status legend used in this document: **Built** = in the repository and tested/run; **In progress** = being integrated during the final sprint (verify on the build before the jury); **Planned** = pitch / post-hackathon.
+> Status legend: **Built** = in the repository and play-tested in the Unity editor or run with tests; **Not built yet** = to do before the jury; **Planned** = pitch / post-hackathon. Game: Unity 6 (6000.7), URP, code in `game/Assets/ReMedina` (branch `game-integration`), on top of Amal's medina (`Assets/ReLoopTN`, `Assets/Dev2`). Play-test screenshots: `submission/screenshots/game/`.
 
 ---
 
@@ -22,59 +22,77 @@ The game is the hook; the fair, explainable pay and the heat protection of worke
 
 | Role | Interface | What they do | Status |
 |---|---|---|---|
-| **Citizen** (12+) | Android game (Unity, URP) | Scan, sort, hand over real waste; fight Pollueurs; weekly boss; partner rewards | Built (scenes and systems, see §3) / In progress (backend link) |
-| **Worker** (18+), male or female avatar | Voice call with Rafiq (no app); in game as NPC/avatar (`MaleWorker`, `FemaleWorker`, `BarbechaWorker` prefabs) | Accept missions, collect, deliver, get paid in cash the same day | Built (Rafiq text + voice, backend); avatars Built as prefabs |
-| **Collaborator** | Web platform `dashboard/index.html` (FR / EN / AR, right-to-left) | Order material, pay the estimate, declare end of mission with photos, pay the worker in cash | Built |
+| **Citizen** (12+), female or male avatar | Game (Android target; Windows build as fallback) | Scan, sort, hand over real waste; fight Pollueurs; weekly boss; partner rewards | Built (S1–S7) |
+| **Worker** (18+), female or male avatar, equal prominence | Real life: voice call with Rafiq (no app). In game: `W_WorkerMode` | Real life: accept missions, collect, deliver, get paid in cash the same day. In game: collect waste in the medina and sort it | Built (Rafiq text + voice, backend, `W_WorkerMode`) |
+| **Collaborator** | Web platform `/dashboard/` (FR / EN / AR, right-to-left); S1 card opens it | Order material, pay the estimate, declare end of mission with photos, pay the worker in cash | Built |
 | Supervisor (cooperative) | Admin endpoints + alerts list | Reviews contests, disputes, health alerts, callbacks | Built (API), no dedicated UI |
 
-Equal treatment by design: the worker avatar choice is cosmetic. The price formula has no gender, age or speed input (missions are offered by availability, level and fewest missions today, never by speed).
+Equal treatment by design: the avatar choice is cosmetic. The price formula has no gender, age or speed input (missions are offered by availability, level and fewest missions today, never by speed).
 
 ## 3. Game scenes (S1–S7)
 
-| Scene | Content | Status |
-|---|---|---|
-| S1 Choose role | Citizen (female / male avatar) or Worker (female / male avatar). Collaborators are redirected to the web platform. | Built: citizen avatar selection (`CharacterSelectionManager`, `CitizenCharacterId` Female/Male). Worker branch: In progress |
-| S2 Intro animation | See §3.2 | In progress |
-| S3 Neighbourhood + missions | See §3.3 | Built in `MedinaStreet.unity` (street, waste spawn, handover zones, shade zones, daily missions UI, on-device YOLO). Backend link: In progress |
-| S4 Villain encounter | See §3.4 | Built: Pollueur prefabs (Plastikor, Canetor, Verrax, Kartonix, Organox) with `PollueurEnemy`, sorting UI. Exact rules: In progress |
-| S5 Final boss (end of week) | See §3.5 | Built: boss Pollueur (`isBoss`, Plastic Monster), boss gear shop UI; backend weekly boss (kg target, `boss_win` demo step). Combat tuning: In progress |
-| S6 Victory animation | See §3.6 | In progress |
-| S7 Rewards | See §3.7 | Built: rewards/shop UI text; backend `boss_defeated` event with `collective_mobile_data`. Real partner rewards: Planned |
+The game talks to the backend through `Core/ReMedinaApi` (UnityWebRequest, 8 s timeout, 20 s for images; WebSocket + 2 s polling for events). The **server URL** is set in the **settings gear** (top right, with a connection test). If the server cannot be reached, the game keeps going: points are saved locally, bags get a local id, and a toast says "Offline — saved locally".
+
+| Scene | Status |
+|---|---|
+| S1 `S1_RoleSelect` | Built, play-tested |
+| `W_WorkerMode` | Built, play-tested |
+| S2 `S2_Intro` | Built, play-tested |
+| S3 `S3_Neighbourhood` | Built, play-tested against the live backend |
+| S4 `S4_Villain` | Built, play-tested |
+| S5 `S5_Boss` | Built, play-tested (boss weakened 41 % by 820/1000 kg) |
+| S6 `S6_Victory` | Built, play-tested |
+| S7 `S7_Rewards` | Built, play-tested (live `/rewards`, redeem, New week) |
 
 ### 3.1 S1 — Choose role
-One screen, two big cards: **Citizen** and **Worker**, each with a female and a male avatar. No text needed beyond the role names; icons and voice-over. Choosing Worker explains that real workers use Rafiq by phone and shows the worker's side of the story.
+Three cards: **Citizen**, **Worker** and **Collaborator**. Citizen and Worker each offer a female and a male avatar with equal prominence. **Collaborator** opens the web platform (`/dashboard/` on the configured server). Worker goes to `W_WorkerMode`.
 
-### 3.2 S2 — Intro animation (< 15 s, skippable)
-- The medina is polluted: black smoke over the rooftops, litter in the alleys, dead fish at the lake shore, a grey sky.
-- The citizen is at home, scrolling on the phone. An ad plays on the phone screen (< 15 s):
+### 3.2 W_WorkerMode — the worker's side
+The chosen worker avatar walks Amal's medina, collects waste with her pickup system and sorts it with her sorting mini-game: +10 points per pickup, +15 per item in the right bin (local points). It shows the worker's side of the story; real workers use Rafiq by phone.
+
+### 3.3 S2 — Intro animation (~26 s, skippable)
+- Polluted medina fly-through: black smoke over Bab Bhar square, litter in every street, dead fish on the shore, a grey sky, with captions.
+- The citizen is at home on the phone. A **12 s ad** plays on the phone screen:
   > "You don't have to be a superhero to make a difference. Just an active, responsible citizen."
-- Cut to the game: the phone becomes the scanner.
+- The citizen stands up → S3.
 
-### 3.3 S3 — Neighbourhood and missions
-- HUD: **player level** (individual points) and **neighbourhood collective level** (street progress %, from the backend `GET /neighbourhoods/{id}`).
+### 3.4 S3 — Neighbourhood and missions
+- HUD: **player level** (individual points) and **neighbourhood collective level** (`GET /citizens/{id}/progress`: individual + collective, with boss progress).
 - Mission **"Waste collection"**, a checklist:
-  - **T1 Scan the waste with the phone camera.** YOLO11s classifies it on the device (Unity Inference Engine, `reloop_yolo11s.onnx`, 5 classes: PET, aluminium can, glass, cardboard, organic). The matching Pollueur appears. If the model is unsure, the game asks **"Cardboard or paper?"** with 2 buttons (cardboard is the weakest class of the model, see §5.4).
-  - **T2 Take a photo with the waste + phone GPS.** The bag becomes a real **mission for workers** (`POST /bags` → grouped by dispatch into a collection mission with a deterministic price).
-  - **T3 Walk to the virtual collection point** in the 3D medina (micro-point / handover zone).
-  - **T4 Drop the item in the right bin.**
-- Rewards: **individual points** (10 per correct sort, ×1.5 pickup / ×1.2 micro-point, +20 % quality, +50 for a 7-day streak, daily cap 300) and **collective points** (street progress +3 % per collected bag, boss kg). Points are pending until the worker confirms the bag (QR signed, valid 60 s).
+  - **T1 Scan the waste with the phone camera.** The photo goes to `POST /vision/classify`: Chaima's YOLO11s plus a CLIP second opinion (§5.5). `sure` → the matching Pollueur appears (e.g. Plastikor for PET). `unsure` → **"Which one is it? A or B?"** with 2 buttons (the 2 best guesses, e.g. cardboard or organic). `none` → retake the photo.
+  - **T2 Selfie with the waste + phone GPS** → `POST /scans` then `POST /bags`. The bag becomes a real **mission for workers** at the next dispatch (deterministic price). The backend tells n8n (`events/bag_created`).
+  - **T3 Walk to the virtual collection point**: Amal's MicroPoint on Rue Zitouna, about 46 m away, with a waypoint arrow and a beacon.
+  - **T4 Drop the item in the right bin.** A wrong bin gives feedback and you try again.
+- Rewards:
+  - In game: +10 game points per task.
+  - Backend: real points (10 per correct sort, ×1.5 pickup or ×1.2 micro-point, +20 % quality, +50 for a 7-day streak, daily cap 300). They stay pending until a worker confirms the bag with a signed QR code that expires after 60 s.
+  - Collective: street progress +3 % per collected bag, plus the kg that feed the boss.
 
-### 3.4 S4 — Villain encounter
-- Sort **3 items against a timer**.
-- **Exactly 2 evil spirits** (Pollueurs) roam the scene. They **rarely attack**; the player **can attack them**.
-- Failing the timer costs nothing real: no points are removed, the street simply does not revive.
+### 3.5 S4 — Villain encounter (90 s)
+- Sort **3 items** (PET, cans, cardboard) into tinted bins against a **90 s timer**; a wrong bin costs 5 s.
+- **Exactly 2 evil spirits** (Plastikor + Canetor) with health bars. Each attacks rarely, every **6–8 s** (5 damage, a dodgeable glob). Every 11–15 s one spirit tips a sorted item back out.
+- The player can hit them with the **attack button**. Win bonus = 60 + 40 per spirit defeated + seconds left. Losing costs nothing real.
 
-### 3.5 S5 — End-of-week final boss
-- Before the fight the player spends **individual + neighbourhood points** on a **sword, an ability or a shield** (the built shop also offers a water blaster, an eco-bomb, an energy boost and a collector tool).
-- The boss is **harder to hit and attacks more** than S4 spirits.
-- Boss health is tied to the **backend weekly boss**: real kg collected in the neighbourhood this week (`boss_current_kg` / `boss_target_kg`, WebSocket `boss_progress`, `boss_defeated`).
+### 3.6 S5 — End-of-week final boss
+- **Shop** before the fight, paid with **individual points first, then neighbourhood points**:
+  - sword: 60, or 120 for level 2;
+  - special: 80, hits through the boss's guard at 50 %;
+  - shield: 50.
+  - Gear is kept for the week, so a retry keeps it.
+- **Boss HP = 800 × (1 − 0.5 × current_kg / target_kg)**. The kg come from the backend (`GET /neighbourhoods/bab-souika`), so the real tonnage collected by the neighbourhood **weakens the boss**. Offline estimate: 600 kg.
+- The boss is **harder to hit and attacks more**:
+  - it attacks every **2.4–3.4 s**;
+  - it can only be hit during a **1.6 s opening** (green ring) after each attack;
+  - even then it **dodges 20 %** of hits.
+- **Win:** the shop is refunded, plus **+150 / +100** points. **Lose:** a retry panel.
 
-### 3.6 S6 — Victory animation (mirror of S2)
-Same camera path as S2, restored: clean medina, blue sky, birds, people in the streets, colours back on doors and walls. Driven by `MedinaEnvironmentController` restoration progress 0 → 1.
+### 3.7 S6 — Victory animation (~20 s, mirror of S2)
+Restored medina: blue sky, birds (procedural song), people in the streets, colours back on doors and walls; the camera ends on the mosque.
 
-### 3.7 S7 — Rewards
-- Partner rewards, for example **5 GB of mobile data**, or **save** points for next week.
-- Button **"New week"**: a new boss target, missions reset, street keeps its restored base.
+### 3.8 S7 — Rewards
+- **Live catalogue from `GET /rewards?citizen_id=`**: individual rewards cost credited points. The collective "5 GB for the neighbourhood" is free once a week after the boss is defeated.
+- **Redeem** → `POST /citizens/{id}/redeem` (DEMO voucher, audited). If offline or refused, the reward is reserved locally so the demo never blocks.
+- **Save** points for next week, or **New week** → `POST /neighbourhoods/{id}/new-week`: the boss goes back to 0 kg, the street stays revived, and the game returns to S3 for week 2.
 
 ## 4. Core loop
 
@@ -116,14 +134,21 @@ scan (T1) -> Pollueur appears -> sort -> photo + GPS (T2) -> bag = worker missio
 - **AI need parser:** "J'ai besoin de 500 kg de bouteilles PET avant vendredi" → material, kg, deadline, missions, deposit. Deterministic, explainable (shows the matched words), multilingual including Darija in Arabic and Latin script.
 - **Supply** by neighbourhood, **recommendations** of buyers (distance 35 %, price 25 %, capacity 25 %, rating 15 %), **deposit** (DEMO checkout, no real money), **end of mission** with photos: YOLO draws boxes and counts items; a photo showing more than the scale flags review, never a penalty for the worker. Reports as CSV / print to PDF.
 
-### 5.5 Computer vision — YOLO used twice
-1. **Citizen scan in the game** (on device, Unity Inference Engine, YOLO11s 5 classes). Built.
-2. **Delivery counting on the platform** (backend `POST /vision/detect`, numpy + Pillow port of the team's ONNX inference, letterbox 640, conf 0.30, NMS 0.45). Built.
-- **CLIP second opinion for cardboard:** the YOLO cardboard class is weak (val mAP50 0.04), so cardboard is never counted from the photo (weight only) and the game asks "cardboard or paper?". A CLIP zero-shot second opinion is **In progress** (final sprint, not in the main branch at the time of writing).
+### 5.5 Computer vision — YOLO used twice, plus CLIP (Built)
+1. **Citizen scan in the game:** S3 sends the photo to `POST /vision/classify`, which runs Chaima's YOLO11s (5 classes: PET, can, glass, cardboard, organic) on the laptop. Amal's on-device detector (Unity Inference Engine, `reloop_yolo11s.onnx`) is still in the project.
+2. **Delivery counting on the platform:** `POST /vision/detect` draws boxes and counts items. It is a numpy + Pillow port of the team's ONNX inference (letterbox 640, conf 0.30, NMS 0.45).
+- **CLIP second opinion on every photo:** `clip-vit-base-patch32` int8 ONNX, running locally on the CPU with no paid API, adds about 0.1–0.25 s.
+  - Why every photo: YOLO can be confidently wrong (crushed cardboard → `can` 0.81), and its cardboard class is weak (val mAP50 0.04).
+  - Cardboard is **never** `sure` and paper counts as cardboard. An unsure answer gives the game 2 buttons and is counted by weight only.
+  - If CLIP is slower than 2 s, it switches itself off and the answer is YOLO only.
 
-### 5.6 n8n orchestration (Built: 22 workflows exported, imported and published on the local n8n)
+### 5.6 n8n orchestration (Built: 23 workflows exported, imported and published on the local n8n)
 n8n decides *when*; the backend decides the numbers. Every tool call: n8n webhook → backend, 2 s timeout → direct backend fallback.
-- **Agents / events:** `wf_agent_heat_guardian` (Open-Meteo + backend heat evaluation + Darija alert), `wf_agent_wellbeing` (severity, shade, emergency contact, supervisor), `wf_event_payment_check` (starts Rafiq's cash check call).
+- **Agents / events:**
+  - `wf_agent_heat_guardian`: Open-Meteo + backend heat evaluation + Darija alert.
+  - `wf_agent_wellbeing`: severity, shade, emergency contact, supervisor.
+  - `wf_event_payment_check`: starts Rafiq's cash check call.
+  - `wf_event_bag_created`: receives the game's new bags.
 - **Rafiq tools (19):** `wf_tool_profile`, `wf_tool_availability`, `wf_tool_heat`, `wf_tool_missions`, `wf_tool_nearby`, `wf_tool_notify`, `wf_tool_price`, `wf_tool_accept`, `wf_tool_decline`, `wf_tool_contest`, `wf_tool_unwell`, `wf_tool_shade`, `wf_tool_callback`, `wf_tool_pause`, `wf_tool_context`, `wf_tool_earnings`, `wf_tool_delivery_summary`, `wf_tool_cash_received`, `wf_tool_end`.
 - Planned (spec §10.2): morning dispatch campaign, contest summary, call summary, price explainer, ESG report.
 
@@ -167,12 +192,12 @@ n8n decides *when*; the backend decides the numbers. Every tool call: n8n webhoo
 
 ## 9. What is built vs planned (honest summary)
 
-| Built and tested | In progress (final sprint) | Planned |
+| Built and tested | Not built yet (before the jury) | Planned |
 |---|---|---|
-| Backend (FastAPI, prices, split, points, QR, heat, shade, fraud, audit; 300+ tests, `run_demo.py` 26/26) | Game ↔ backend REST/WebSocket link | Real payments via a licensed partner |
-| Rafiq text + voice, fast/deliberate, fact check, 190 flow, payment check call | Intro / victory animations, worker branch in S1 | Real phone line, SMS provider |
-| 22 n8n workflows published locally | CLIP cardboard second opinion | Remaining n8n agents (dispatch, contest, summaries, ESG) |
-| Collaborator platform FR/EN/AR | Android APK and Windows build | Tunisian voice model |
-| Unity medina scene, on-device YOLO scan, Pollueurs, boss gear shop UI | | Real partner rewards |
+| Backend: FastAPI, prices, split, points, QR, heat, shade, fraud, audit, game progress / rewards / new week, phone access (`/server-info`); 300+ tests; `run_demo.py` 26/26 | **Android APK**: the Android Build Support module of Unity is missing (to install in the morning) | Real payments via a licensed partner |
+| Game S1–S7 + `W_WorkerMode`, play-tested in the editor against the live backend, offline fallback | **Windows build** (fallback for the demo) | Real phone line, SMS provider |
+| Rafiq text + voice: fast/deliberate paths, fact check, 190 flow, payment check call | | Remaining n8n agents (dispatch, contest, summaries, ESG) |
+| 23 n8n workflows published locally | | Tunisian voice model |
+| Collaborator platform FR/EN/AR; YOLO + CLIP vision | | Real partner rewards (catalogue is DEMO) |
 
 All prices, thresholds, places and companies are DEMO values (`backend/app/seed/config_demo.yaml`); Darija texts are marked TO REVIEW by a native speaker.
