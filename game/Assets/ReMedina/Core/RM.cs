@@ -29,6 +29,8 @@ namespace ReMedina
             Root.AddComponent<MusicPlayer>();
             Root.AddComponent<ScreenFader>();
             Root.AddComponent<TopBar>();
+            // keep the wallet in sync with the backend (credited points from confirmed bags) on every scene load
+            SceneManager.sceneLoaded += (sc, mode) => { if (Api != null) Api.GetProgress(p => { }, e => { }); };
             Debug.Log("[ReMedina] Core ready, server " + S.ServerUrl);
         }
 

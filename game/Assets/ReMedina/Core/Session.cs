@@ -20,6 +20,7 @@ namespace ReMedina
         public int Week = 1;
         public bool Muted;
         public int TaskBonusNeighbourhood;   // game task points added on top of the backend collective points
+        public int ServerPointsSeen;         // backend credited points already added to PlayerPoints
 
         /// <summary>Adds to the local neighbourhood bonus (game tasks) and returns the running total.</summary>
         public int LocalNeighbourhoodBonus(int add) { TaskBonusNeighbourhood += add; return TaskBonusNeighbourhood; }
@@ -52,7 +53,7 @@ namespace ReMedina
         /// <summary>Wipe progress (keeps server URL and mute).</summary>
         public void ResetProgress()
         {
-            PlayerPoints = 0; PlayerLevel = 1; NeighbourhoodPoints = 0; NeighbourhoodLevel = 1; Week = 1; CitizenId = Config().citizen_id ?? ""; TaskBonusNeighbourhood = 0;
+            PlayerPoints = 0; PlayerLevel = 1; NeighbourhoodPoints = 0; NeighbourhoodLevel = 1; Week = 1; CitizenId = Config().citizen_id ?? ""; TaskBonusNeighbourhood = 0; ServerPointsSeen = 0;
             Save();
         }
 

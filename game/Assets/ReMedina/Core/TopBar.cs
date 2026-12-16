@@ -9,8 +9,10 @@ namespace ReMedina
     public class TopBar : MonoBehaviour
     {
         public static TopBar I { get; private set; }
-        /// <summary>Distance from the top edge (reference px): below the "Menu" button of Amal's Dev2GameplayHUD (top-right).</summary>
-        public const float TopOffset = 150f;
+        /// <summary>Distance from the top edge (reference px). Normal scenes: 24. Scenes with Amal's Dev2GameplayHUD
+        /// (Menu button + minimap top-right): 330, i.e. below her minimap, above her right-side action buttons.</summary>
+        public const float TopOffset = 24f, TopOffsetWithHud = 330f;
+        private RectTransform _gearRt, _muteRt;
         private Canvas _canvas;
         private Text _muteLabel;
         private GameObject _panel;
@@ -23,14 +25,27 @@ namespace ReMedina
             _canvas = UiKit.Canvas("ReMedinaTopBar", 800, transform);
             var gear = UiKit.Button(_canvas.transform, "⚙", ToggleSettings, new Vector2(1, 1), new Vector2(-24, -TopOffset), new Vector2(110, 110), UiKit.Dark);
             gear.GetComponentInChildren<Text>().fontSize = 64;
-            gear.name = "Btn_Settings";
+            gear.name = "Btn_Settings"; _gearRt = (RectTransform)gear.transform;
             var mute = UiKit.Button(_canvas.transform, "", ToggleMute, new Vector2(1, 1), new Vector2(-150, -TopOffset), new Vector2(110, 110), UiKit.Dark);
-            mute.name = "Btn_Mute";
+            mute.name = "Btn_Mute"; _muteRt = (RectTransform)mute.transform;
             _muteLabel = mute.GetComponentInChildren<Text>();
             _muteLabel.fontSize = 26;
             _muteLabel.rectTransform.offsetMin = new Vector2(2, 4); _muteLabel.rectTransform.offsetMax = new Vector2(-2, -4);
             RefreshMute();
-            SceneManager.sceneLoaded += (s, m) => FixEventSystems();
+            SceneManager.sceneLoaded += (s, m) => { FixEventSystems(); _placeCheck = 3; };
+        }
+
+        private int _placeCheck = 3;
+
+        private void Update()
+        {
+            // re-check a few frames after each scene load (HUDs are often built in Start)
+            if (_placeCheck <= 0) return;
+            _placeCheck--;
+            bool hud = FindAnyObjectByType<ReLoopTN.Dev2.Dev2GameplayHUD>() != null;
+            float y = hud ? TopOffsetWithHud : TopOffset;
+            _gearRt.anchoredPosition = new Vector2(-24, -y);
+            _muteRt.anchoredPosition = new Vector2(-150, -y);
         }
 
         /// <summary>Keep exactly one active EventSystem: our persistent one only when the scene has none.</summary>

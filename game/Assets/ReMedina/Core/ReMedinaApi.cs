@@ -223,12 +223,19 @@ namespace ReMedina
                     RM.S.NeighbourhoodLevel = Mathf.Max(1, pr.collective.collective_level);
                     if (pr.collective.week_no > 0) RM.S.Week = pr.collective.week_no;
                     RM.S.Save();
-                    var p = LocalProgress(); p.offline = false;
                     if (pr.individual != null)
                     {
-                        p.player_points += pr.individual.points;            // game task points + backend credited points
-                        p.player_level = Mathf.Max(p.player_level, pr.individual.level);
+                        // RM.S.PlayerPoints is the game wallet (local task points, shop spends). Backend credited points
+                        // are added once, when they grow (worker confirmed a bag); decreases (server-side redeem) are
+                        // already mirrored locally by the scenes, so they are ignored here.
+                        int seen = RM.S.ServerPointsSeen;
+                        if (seen < 0) seen = 0;
+                        if (pr.individual.points > seen) RM.S.PlayerPoints += pr.individual.points - seen;
+                        RM.S.ServerPointsSeen = pr.individual.points;
+                        RM.S.PlayerLevel = Mathf.Max(1 + RM.S.PlayerPoints / 100, pr.individual.level);
+                        RM.S.Save();
                     }
+                    var p = LocalProgress(); p.offline = false;
                     ok?.Invoke(p);
                 }, e => offline());
             });
