@@ -15,6 +15,12 @@ import subprocess
 import sys
 from pathlib import Path
 
+import sys as _sys  # noqa: E402
+_sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "rafiq"))
+from envload import load_env  # noqa: E402
+
+load_env()  # repo-root .env (python-dotenv), whatever the current directory
+
 ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / "backend" / "vision_model" / "model.onnx"
 

@@ -172,6 +172,8 @@ with TestClient(app) as c:
                                                          params={"material": "wood", "kind": "waste", "kg": 300}))
     rec("POST /collab/{collab_id}/recommendations/{company_id}/use",
         c.post(f"{API}/collab/collab-bois-manouba/recommendations/demo-biochar-manouba/use"))
+    rec("POST /collab/{collab_id}/estimate", c.post(f"{API}/collab/{CO}/estimate", json={
+        "kind": "need", "material": "pet", "quantity": 100, "unit": "kg"}))
     o = c.post(f"{API}/collab/{CO}/orders", json={"kind": "need", "material": "pet", "quantity": 100, "unit": "kg",
                                                   "text": "J'ai besoin de 100 kg de bouteilles PET"})
     rec("POST /collab/{collab_id}/orders", o)

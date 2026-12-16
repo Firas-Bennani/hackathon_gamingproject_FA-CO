@@ -9,7 +9,8 @@ Hackathon (Tunis, 15–17 Dec 2026). Citizens sort real waste in a UE5 game → 
 - `backend/` FastAPI + SQLAlchemy 2 + Pydantic v2. PostgreSQL in docker, **SQLite fallback** (default `sqlite:///backend/data/reloop.db`). Source of truth for data and money (deterministic: price, split, points, QR, fraud).
 - `n8n/` orchestrates ALL AI agents + tool workflows (JSON exports, must be verified in the editor). n8n never computes money/points.
 - `rafiq/` Rafiq brain (`brain.py`, Anthropic Messages API, tools via n8n with 2 s timeout → direct backend fallback), `text_cli.py`, `bot.py` (Pipecat voice).
-- `dashboard/` vanilla HTML collaborator dashboard + collector page.
+- `dashboard/` collaborator platform (`index.html` + `app.js` + `app.css` + `i18n.json`, FR/EN/AR, decision #67) + collector page.
+  Screenshots/RTL check: `scripts/screenshot_collab.py` (headless Chrome via `scripts/cdp.py`). Vision model: `scripts/install_vision_model.py`.
 
 ## Commands (Windows, from repo root)
 ```

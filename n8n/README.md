@@ -77,8 +77,15 @@ Bad secret / missing field → `401`.
 | `wf_tool_context.json` | `/webhook/rafiq/context` | `get_worker_context` (deliberate path) | `…/wf_tool_context.json` |
 | `wf_tool_earnings.json` | `/webhook/rafiq/earnings` | `get_earnings` | `…/wf_tool_earnings.json` |
 | `wf_tool_delivery_summary.json` | `/webhook/rafiq/delivery-summary` | `get_delivery_summary` (confirmation call) | `…/wf_tool_delivery_summary.json` (needs a delivered mission id) |
+| `wf_tool_cash_received.json` | `/webhook/rafiq/cash-received` | `confirm_cash_received` (payment check call, decision #67) | `…/wf_tool_cash_received.json` (needs a mission whose cash was declared) |
 
-All 18 Rafiq tools have a workflow (test: `rafiq/tests/test_brain.py::test_every_tool_has_an_n8n_workflow_named_remedina`).
+Event workflow (decision #67): `wf_event_payment_check.json` — `POST /webhook/events/payment_check` (sent by the backend
+after a collaborator clicks "I paid the worker in cash") → Pipecat `/calls/start` with `reason=payment_check`. If Pipecat
+is down it answers 502 and the backend calls `PIPECAT_CALLS_URL` directly. Both were imported and published on the local
+n8n on 16 Dec (tested: the tool released a hold through n8n; a wrong secret gives 401; the event answers 502 in 0.6 s
+while `bot.py` is stopped).
+
+All 19 Rafiq tools have a workflow (test: `rafiq/tests/test_brain.py::test_every_tool_has_an_n8n_workflow_named_remedina`).
 
 Why one backend endpoint per tool (`/rafiq/tools/<tool>`) instead of the raw REST endpoints? The small-JSON shaping is
 then written once, in Python, and the Pipecat fallback calls exactly the same thing (see `docs/DECISIONS.md` #15).

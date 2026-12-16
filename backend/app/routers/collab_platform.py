@@ -101,6 +101,15 @@ def ai_parse(body: ParseIn, db: Session = Depends(get_db), conf: dict = Depends(
     return out
 
 
+@router.post("/{collab_id}/estimate", summary="Estimate an edited order (missions, deposit, 20% / 80%) - creates nothing")
+def estimate(collab_id: str, body: OrderIn, db: Session = Depends(get_db), conf: dict = Depends(cfg)):
+    p, _ = _run(lambda: co.get_collab(db, collab_id))
+    kg = body.quantity if body.unit == "kg" else \
+        body.quantity * float(conf["materials"].get(body.material, {}).get("kg_per_item", 0) or 0)
+    return _run(lambda: co.plan_order(db, p, body.kind, body.material, round(kg, 3), conf, body.from_partner_id,
+                                      body.to_partner_id))
+
+
 @router.post("/{collab_id}/orders", summary="Create a need / declare waste -> estimate + DEMO checkout (awaiting_payment)")
 def create_order(collab_id: str, body: OrderIn, db: Session = Depends(get_db), conf: dict = Depends(cfg)):
     p, _ = _run(lambda: co.get_collab(db, collab_id))

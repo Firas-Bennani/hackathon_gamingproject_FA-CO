@@ -149,6 +149,31 @@ def main() -> int:
     pay = c.post("/micropoints/mp-bab-souika/payout", json={"worker_id": "w-moussa"}).json()
     check("micro-point: end-of-day payout from the cash float",
           due > 0 and pay.get("total_paid") == due, f"due={due} paid={pay.get('total_paid')}")
+
+    # Collaborator platform (decision #67): need -> DEMO deposit (20% kept, 80% held) -> missions -> end of mission
+    # with photo + AI count -> cash -> Rafiq payment check: yes releases the hold, no opens a dispute paid by the hold
+    co = "collab-plastique-ben-arous"
+    r = c.post("/admin/demo/step/collab_publish_need").json()
+    t = c.get(f"/collab/{co}/payments").json().get("totals", {})
+    check("collab_publish_need: AI read the text, deposit paid, 80% held, missions offered",
+          r.get("parsed", {}).get("material") == "pet" and r.get("missions", 0) >= 1
+          and round((t.get("held_now", 0) + t.get("remedina_20", 0)) * 1000) == round(t.get("deposits_paid", -1) * 1000),
+          f"missions={r.get('missions')} deposit={r.get('deposit')} held={t.get('held_now')} TND")
+    r = c.post("/admin/demo/step/collab_end_of_mission").json()
+    check("collab_end_of_mission: verified, AI count, pay in CASH, payment_check call queued",
+          r.get("status") == "delivered_verified" and r.get("cash_only") is True
+          and r.get("escrow", {}).get("status") == "cash_declared" and bool(r.get("call")),
+          f"cash={r.get('amount_to_pay_cash')} TND ai={r.get('ai_counted')} vision={r.get('vision_status')} "
+          f"call={r.get('call', {}).get('via')}")
+    r = c.post("/admin/demo/step/payment_check_yes").json()
+    check("payment_check_yes: worker confirmed -> hold released to the collaborator",
+          r.get("answer") == "yes" and r.get("escrow", {}).get("status") == "released",
+          f"released={r.get('released')} TND")
+    r = c.post("/admin/demo/step/payment_check_no").json()
+    alerts = c.get("/admin/alerts", params={"kind": "payment_dispute"}).json()
+    check("payment_check_no: payment_dispute, hold pays the worker via the micro-point, supervisor alert",
+          r.get("answer") == "no" and r.get("mission_status") == "payment_dispute" and bool(alerts)
+          and r.get("payments", {}).get("disputes") == 1, f"{r.get('amount')} TND via {r.get('micropoint_name')}")
     c.post("/admin/demo/reset")
     mid = c.post("/admin/demo/step/morning").json().get("mission", {}).get("mission_id")
 

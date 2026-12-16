@@ -123,6 +123,54 @@ SECTIONS: list[tuple[str, list[tuple]]] = [
     ("7. Vision fallback (Chaima)", [
         ("POST /vision/classify", "game (fallback only)", "multipart `image`. 503 `vision_model_missing` until Chaima's model "
          "is in `backend/vision_model/`.", "/vision/classify", "MULTIPART", ""),
+        ("POST /vision/detect", "collaborator platform", "multipart `image`. Every detection with its box `[x1, y1, x2, y2]` "
+         "(original pixels). Never fails: `status` = `ok` | `model_missing` | `bad_image` | `error`.",
+         "/vision/detect", "MULTIPART", ""),
+    ]),
+    ("7b. Collaborator platform (decision #67, DEMO payments)", [
+        ("GET /collab/profiles", "platform", "The collaborator profiles (switch at the top).", "/collab/profiles", None, ""),
+        ("GET /collab/profiles/{collab_id}", "platform", "", "/collab/profiles/collab-plastique-ben-arous", None, ""),
+        ("GET /collab/{collab_id}/available-supply", "platform (Supply)", "kg by material and neighbourhood from citizens' "
+         "bags, incoming missions.", "/collab/collab-plastique-ben-arous/available-supply", None, ""),
+        ("POST /collab/ai/parse", "platform (Create mission)", "'ReMedina AI reads it': DEMO dataset parser (no LLM). "
+         "Returns material, quantity, unit, kg, deadline, worker type and, with `collab_id`, the estimate.",
+         "/collab/ai/parse", {"text": "J'ai besoin de 500 kg de bouteilles PET avant vendredi", "kind": "need",
+                              "collab_id": "collab-plastique-ben-arous"}, ""),
+        ("POST /collab/{collab_id}/estimate", "platform", "Estimate of an edited order. Creates nothing.",
+         "/collab/collab-plastique-ben-arous/estimate", {"kind": "need", "material": "pet", "quantity": 100, "unit": "kg"}, ""),
+        ("GET /collab/{collab_id}/recommendations", "platform (Collaborators)", "Top 3 companies (fictional DEMO dataset) "
+         "with a one-line `reason_key`. `kind=waste`: who buys; `kind=need`: who sells.",
+         "/collab/collab-bois-manouba/recommendations", None, "?material=wood&kind=waste&kg=300"),
+        ("POST /collab/{collab_id}/recommendations/{company_id}/use", "platform", "Use as destination / source.",
+         "/collab/collab-bois-manouba/recommendations/demo-biochar-manouba/use", {}, ""),
+        ("POST /collab/{collab_id}/orders", "platform", "Create a need (buyer) or declare waste (seller, needs "
+         "`to_partner_id`). Status `awaiting_payment`.", "/collab/collab-plastique-ben-arous/orders",
+         {"kind": "need", "material": "pet", "quantity": 100, "unit": "kg"}, ""),
+        ("POST /collab/orders/{order_id}/pay", "platform (DEMO checkout)", "Deposit = full estimate; 20% ReMedina, 80% "
+         "held per mission. Missions are offered like any mission.", "/collab/orders/ORDER_ID/pay", {"card_last4": "4242"}, ""),
+        ("GET /collab/orders/{order_id}", "platform", "", "/collab/orders/ORDER_ID", None, ""),
+        ("GET /collab/{collab_id}/orders", "platform", "", "/collab/collab-plastique-ben-arous/orders", None, ""),
+        ("GET /collab/{collab_id}/arriving", "platform (End of mission)", "Accepted / in-progress missions; "
+         "`worker_qr` = card id or QR token.", "/collab/collab-plastique-ben-arous/arriving", None, "?worker_qr=CARD-0001"),
+        ("POST /collab/{collab_id}/missions/{mission_id}/end", "platform (End of mission)", "multipart `weights` (JSON) + "
+         "`photos` (several) + optional `worker_qr`. AI count with boxes; `delivered_verified` or `needs_review`; "
+         "`amount_to_pay` IN CASH.", "/collab/collab-plastique-ben-arous/missions/MISSION_ID/end", "MULTIPART", ""),
+        ("POST /collab/{collab_id}/missions/{mission_id}/cash-paid", "platform", "'I paid the worker in cash' -> payout "
+         "recorded + Rafiq `payment_check` call (n8n `events/payment_check`, direct Pipecat fallback).",
+         "/collab/collab-plastique-ben-arous/missions/MISSION_ID/cash-paid", {}, ""),
+        ("POST /collab/missions/{mission_id}/payment-check", "Rafiq / dashboard demo", "Worker's answer. `received=true` "
+         "-> hold released; `false` -> `payment_dispute`, the hold pays the worker via the micro-point, urgent alert. "
+         "Rafiq uses the tool `confirm_cash_received` (same logic).", "/collab/missions/MISSION_ID/payment-check",
+         {"received": True, "via": "voice"}, ""),
+        ("GET /collab/{collab_id}/payments", "platform (Payments)", "Deposits, 20%, held, cash paid, released, disputes.",
+         "/collab/collab-plastique-ben-arous/payments", None, ""),
+        ("GET /collab/{collab_id}/missions", "platform (History)", "Filters `status`, `material`, `date_from`, `date_to`.",
+         "/collab/collab-plastique-ben-arous/missions", None, ""),
+        ("GET /collab/{collab_id}/reports/esg", "platform (Reports)", "kg by material, CO2e avoided with the formula.",
+         "/collab/collab-plastique-ben-arous/reports/esg", None, ""),
+        ("GET /collab/{collab_id}/reports/esg.csv", "platform", "", "/collab/collab-plastique-ben-arous/reports/esg.csv", None, ""),
+        ("GET /collab/{collab_id}/reports/missions.csv", "platform", "",
+         "/collab/collab-plastique-ben-arous/reports/missions.csv", None, ""),
     ]),
 ]
 
@@ -178,7 +226,10 @@ def main() -> None:
             method = key.split(" ")[0]
             w(f"\n### `{key}`\n")
             w(f"*Used by:* {who}. {desc}\n")
-            if body == "MULTIPART":
+            if body == "MULTIPART" and path.endswith("/end"):
+                curl = (f'curl -X POST "{B}{path}" -F \'weights={{"pet": 50}}\' -F "worker_qr=CARD-0001" '
+                        f'-F "photos=@photo1.jpg" -F "photos=@photo2.jpg"')
+            elif body == "MULTIPART":
                 curl = f'curl -X POST "{B}{path}" -F "image=@bottle.jpg"'
             elif method == "GET":
                 curl = f'curl "{B}{path}{qs}"'
@@ -223,7 +274,10 @@ def main() -> None:
       "boss_progress, worker_hero), `.../step/heat_extreme` (heat_alert), `.../step/boss_win` (boss_defeated).\n")
     for name, when, ex in WS_EVENTS:
         w(f"\n### `{name}` — {when}\n```json\n{json.dumps(ex, ensure_ascii=False)}\n```\n")
-    w("\n## 9. Changelog\n- v0.1.0 (Dec 15, overnight): first version.\n")
+    w("\n## 9. Changelog\n- v0.1.0 (Dec 15, overnight): first version.\n"
+      "- Dec 16: collaborator platform (section 7b), `POST /vision/detect`, Rafiq tool `confirm_cash_received`, mission "
+      "status `payment_dispute`, `collab_order_id` in mission objects, demo steps `collab_publish_need`, "
+      "`collab_end_of_mission`, `payment_check_yes`, `payment_check_no`. Additions only; game endpoints unchanged.\n")
     OUT.write_text("\n".join(L), encoding="utf-8")
     print(f"wrote {OUT}")
 

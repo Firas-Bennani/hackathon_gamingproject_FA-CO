@@ -1,187 +1,45 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ReMedina — Tableau de bord partenaires</title>
-<style>
-  :root { --bg:#f6f7f4; --card:#fff; --ink:#1d2a22; --muted:#5f6b63; --line:#e2e6e0; --accent:#1f7a4d;
-          --pet:#2f80ed; --can:#9b51e0; --cardboard:#c08a3e; --glass:#27ae60; --organic:#6f8f2f; }
-  * { box-sizing:border-box; }
-  body { margin:0; font:15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); }
-  header { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; padding:16px 24px;
-           background:var(--card); border-bottom:1px solid var(--line); }
-  h1 { font-size:19px; margin:0; } h1 span { color:var(--accent); }
-  h2 { font-size:15px; margin:0 0 12px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.04em; }
-  main { max-width:1180px; margin:0 auto; padding:20px 24px 48px; display:grid; gap:16px;
-         grid-template-columns:repeat(12, 1fr); }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; }
-  .kpis { grid-column:1/-1; display:grid; grid-template-columns:repeat(auto-fit, minmax(170px,1fr)); gap:16px; }
-  .kpi b { display:block; font-size:26px; font-variant-numeric:tabular-nums; }
-  .kpi small { color:var(--muted); }
-  .w7 { grid-column:span 7; } .w5 { grid-column:span 5; } .w12 { grid-column:1/-1; }
-  @media (max-width:860px) { .w7, .w5 { grid-column:1/-1; } }
-  select, button, a.btn { font:inherit; padding:8px 12px; border-radius:8px; border:1px solid var(--line); background:#fff; color:var(--ink); }
-  button, a.btn { cursor:pointer; text-decoration:none; } a.btn.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
-  .bars .row { display:grid; grid-template-columns:90px 1fr 80px; gap:10px; align-items:center; margin:8px 0; }
-  .bar { height:18px; border-radius:4px; min-width:2px; }
-  .num { text-align:right; font-variant-numeric:tabular-nums; }
-  table { width:100%; border-collapse:collapse; font-size:14px; }
-  th, td { padding:7px 8px; border-bottom:1px solid var(--line); text-align:left; }
-  th { color:var(--muted); font-weight:600; font-size:13px; } td.num, th.num { text-align:right; }
-  .split { display:flex; height:30px; border-radius:6px; overflow:hidden; margin:6px 0 10px; }
-  .split div { display:flex; align-items:center; justify-content:center; color:#fff; font-size:12px; font-weight:600; }
-  .legend { display:grid; grid-template-columns:1fr auto; gap:4px 12px; font-size:14px; }
-  .dot { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:6px; vertical-align:middle; }
-  .warn { background:#fff6e0; border:1px solid #f0d28a; color:#6b5210; padding:8px 12px; border-radius:8px; font-size:13px; }
-  .muted { color:var(--muted); } .err { color:#b00020; }
-  .weeks { display:flex; gap:6px; align-items:flex-end; height:130px; padding-top:8px; }
-  .week { flex:1; display:flex; flex-direction:column-reverse; min-width:18px; }
-  .week small { text-align:center; color:var(--muted); font-size:11px; margin-top:4px; }
-</style>
+<title>ReMedina — Plateforme partenaires</title>
+<link rel="stylesheet" href="app.css">
 </head>
 <body>
-<header>
-  <h1>ReMedina <span>TN</span> — Partenaires</h1>
-  <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap">
-    <label for="partner" class="muted">Partenaire</label>
-    <select id="partner"></select>
-    <a id="esg" class="btn primary" href="#" download>Rapport ESG (CSV)</a>
-    <button id="refresh" title="Recharger">↻</button>
+<div class="app">
+  <aside class="side" aria-label="menu">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><use href="#star"/></svg>
+      <div><b>ReMedina</b><small data-t="brand_sub">Partenaires</small></div>
+    </div>
+    <div class="tiles" aria-hidden="true"></div>
+    <nav id="nav"></nav>
+    <div class="side-foot"><span class="demo-tag" data-t="demo_badge">DEMO</span> <a href="collector.html" data-t="worker_page">Page collecteur</a></div>
+  </aside>
+  <div class="body">
+    <header class="top">
+      <label class="prof"><span data-t="profile">Profil</span>
+        <select id="profile"></select></label>
+      <div class="langs" role="group" aria-label="language">
+        <button data-lang="fr">FR</button><button data-lang="en">EN</button><button data-lang="ar">عربي</button>
+      </div>
+    </header>
+    <main id="main" tabindex="-1"></main>
   </div>
-</header>
-<main>
-  <div id="todo" class="warn w12" hidden>Données de démonstration : partenaire « TODO » à remplacer par un vrai partenaire (équipe).</div>
-  <section class="kpis">
-    <div class="card kpi"><small>Total collecté</small><b id="k-kg">–</b></div>
-    <div class="card kpi"><small>Versé aux collecteurs</small><b id="k-worker">–</b></div>
-    <div class="card kpi"><small>Fonds de protection sociale</small><b id="k-social">–</b></div>
-    <div class="card kpi"><small>Collecteurs couverts par le fonds social</small><b id="k-covered">–</b></div>
-  </section>
-  <section class="card w7">
-    <h2>Approvisionnement par matière</h2>
-    <div id="bars" class="bars"></div>
-    <h2 style="margin-top:18px">Par semaine (kg)</h2>
-    <div id="weeks" class="weeks"></div>
-  </section>
-  <section class="card w5">
-    <h2>Partage de chaque mission</h2>
-    <div id="split" class="split"></div>
-    <div id="split-legend" class="legend"></div>
-    <p class="muted" style="font-size:13px">Les collecteurs sont payés à la livraison. La plateforme ne gagne que quand les collecteurs gagnent.
-      Prix calculés par une formule déterministe et expliquée (aucun prix inventé par l'IA).</p>
-    <h2 style="margin-top:14px">Par quartier (kg)</h2>
-    <div id="nb" class="bars"></div>
-  </section>
-  <section class="card w12">
-    <h2>Missions <span class="muted" style="text-transform:none">· المهمات</span></h2>
-    <div style="overflow:auto"><table>
-      <thead><tr><th>Mission</th><th>Statut</th><th>Collecteur</th><th>Quartier</th><th>Créneau</th><th class="num">Total TND</th><th>Livraison</th></tr></thead>
-      <tbody id="missions"><tr><td colspan="7" class="muted">Chargement…</td></tr></tbody>
-    </table></div>
-  </section>
-  <section class="card w12">
-    <h2>Traçabilité (une ligne par balle)</h2>
-    <div style="overflow:auto"><table>
-      <thead><tr><th>Date</th><th>Balle</th><th>Matière</th><th class="num">kg</th><th>Quartier</th><th>Collecteur (pseudonyme)</th><th>Mission</th></tr></thead>
-      <tbody id="trace"><tr><td colspan="7" class="muted">Chargement…</td></tr></tbody>
-    </table></div>
-  </section>
-  <p id="status" class="muted w12" style="font-size:12px"></p>
-</main>
-<script>
-const params = new URLSearchParams(location.search);
-const API = params.get("api") || (location.protocol.startsWith("http") && location.port === "8000"
-  ? `${location.origin}/api/v1` : "http://localhost:8000/api/v1");
-const COLORS = { pet:"var(--pet)", can:"var(--can)", cardboard:"var(--cardboard)", glass:"var(--glass)", organic:"var(--organic)" };
-const LABELS = { pet:"PET", can:"Canettes", cardboard:"Carton", glass:"Verre", organic:"Organique" };
-const SPLIT = [["worker","Collecteur","#1f7a4d"],["social_fund","Fonds social","#2f80ed"],["equipment_fund","Fonds équipement","#c08a3e"],["platform","Plateforme","#5f6b63"]];
-const $ = id => document.getElementById(id);
-const fmt = (n, d=1) => Number(n || 0).toLocaleString("fr-FR", { minimumFractionDigits:d, maximumFractionDigits:d });
-const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
-
-async function get(path) {
-  const r = await fetch(API + path);
-  if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`);
-  return r.json();
-}
-
-function bars(el, data, colorOf) {
-  const entries = Object.entries(data).sort((a,b) => b[1]-a[1]);
-  const max = Math.max(1, ...entries.map(e => e[1]));
-  el.innerHTML = entries.length ? entries.map(([k,v]) => `
-    <div class="row"><span>${esc(LABELS[k] || k)}</span>
-      <div class="bar" style="width:${(v/max*100).toFixed(1)}%; background:${colorOf(k)}"></div>
-      <span class="num">${fmt(v)} kg</span></div>`).join("") : `<p class="muted">Aucune donnée.</p>`;
-}
-
-function weeks(el, byWeek) {
-  const ws = Object.entries(byWeek);
-  const tot = ws.map(([,m]) => Object.values(m).reduce((a,b)=>a+b,0));
-  const max = Math.max(1, ...tot);
-  el.innerHTML = ws.length ? ws.map(([w,m]) => `<div class="week" title="${esc(w)}">
-      <small>${esc(w.split("-W")[1] ? "S" + w.split("-W")[1] : w)}</small>
-      ${Object.entries(m).map(([mat,kg]) => `<div title="${esc(LABELS[mat]||mat)} ${fmt(kg)} kg" style="height:${(kg/max*110).toFixed(1)}px;background:${COLORS[mat]||"#999"}"></div>`).join("")}
-    </div>`).join("") : `<p class="muted">Aucune donnée.</p>`;
-}
-
-async function load() {
-  const pid = $("partner").value;
-  $("esg").href = `${API}/collab/${encodeURIComponent(pid)}/esg-report.csv`;
-  try {
-    const [s, t] = await Promise.all([get(`/collab/${pid}/supply`), get(`/collab/${pid}/traceability`)]);
-    $("todo").hidden = !s.partner.todo;
-    $("k-kg").textContent = `${fmt(s.total_kg)} kg`;
-    $("k-worker").textContent = `${fmt(s.paid.worker, 1)} TND`;
-    $("k-social").textContent = `${fmt(s.paid.social_fund, 1)} TND`;
-    $("k-covered").textContent = s.workers_covered_by_social_fund;
-    bars($("bars"), s.by_material, k => COLORS[k] || "#999");
-    bars($("nb"), s.by_neighbourhood, () => "var(--accent)");
-    weeks($("weeks"), s.by_week);
-    $("split").innerHTML = SPLIT.map(([k,l,c]) => `<div style="flex:${s.split[k]};background:${c}">${Math.round(s.split[k]*100)}%</div>`).join("");
-    const paid = { worker:s.paid.worker, social_fund:s.paid.social_fund, equipment_fund:s.paid.equipment_fund };
-    $("split-legend").innerHTML = SPLIT.map(([k,l,c]) => `<span><i class="dot" style="background:${c}"></i>${l} (${Math.round(s.split[k]*100)} %)</span>
-      <span class="num">${k in paid ? fmt(paid[k],1) + " TND versés" : ""}</span>`).join("");
-    $("trace").innerHTML = t.rows.length ? t.rows.slice().reverse().map(r => `<tr><td>${esc(r.date)}</td><td>${esc(r.bale_id)}</td>
-      <td><i class="dot" style="background:${COLORS[r.material]||"#999"}"></i>${esc(LABELS[r.material]||r.material)}</td>
-      <td class="num">${fmt(r.kg)}</td><td>${esc(r.neighbourhood)}</td><td>${esc(r.collector)}</td><td class="muted">${esc(r.mission_id)}</td></tr>`).join("")
-      : `<tr><td colspan="7" class="muted">Aucune balle pour ce partenaire.</td></tr>`;
-    loadMissions();
-    $("status").textContent = `API ${API} — mis à jour ${new Date().toLocaleTimeString("fr-FR")}`;
-  } catch (e) {
-    $("status").innerHTML = `<span class="err">Erreur : ${esc(e.message)}. Le backend tourne-t-il sur ${esc(API)} ?</span>`;
-  }
-}
-
-const STATUS = { offered:"Proposée · مقترحة", accepted:"Acceptée · مقبولة", in_progress:"En cours · ماشية",
-  paused:"En pause · موقوفة", completed:"Terminée · كملت", delivered_verified:"Livrée ✔ · توصلت",
-  needs_review:"À vérifier · تتراجع" };
-async function loadMissions() {
-  try {
-    const ms = (await get("/admin/missions")).slice(0, 25);
-    $("missions").innerHTML = ms.length ? ms.map(m => `<tr><td class="muted">${esc(m.mission_id)}</td>
-      <td>${esc(STATUS[m.status] || m.status)}</td><td>${esc(m.worker_display || "—")}</td><td>${esc(m.area || "")}</td>
-      <td>${esc(m.window || "")}</td><td class="num">${m.total_tnd == null ? "" : Number(m.total_tnd).toFixed(3)}</td>
-      <td>${m.verification ? esc(m.verification.coherent ? "cohérente" : "à revoir : " + m.verification.reasons.join(", ")) : ""}</td></tr>`).join("")
-      : `<tr><td colspan="7" class="muted">Aucune mission.</td></tr>`;
-  } catch (e) { $("missions").innerHTML = `<tr><td colspan="7" class="err">${esc(e.message)}</td></tr>`; }
-}
-
-async function init() {
-  try {
-    const ps = await get("/partners");
-    $("partner").innerHTML = ps.map(p => `<option value="${esc(p.partner_id)}">${esc(p.name)}</option>`).join("");
-    if (params.get("partner")) $("partner").value = params.get("partner");
-  } catch (e) {
-    $("status").innerHTML = `<span class="err">Backend injoignable (${esc(API)}). Lancez : uvicorn app.main:app --app-dir backend</span>`;
-    return;
-  }
-  $("partner").onchange = load;
-  $("refresh").onclick = load;
-  load();
-  setInterval(load, 15000);
-}
-init();
-</script>
+</div>
+<div id="tip" class="tip" role="tooltip" hidden></div>
+<div id="toast" class="toast" hidden></div>
+<div id="modal" class="modal" hidden></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="star" viewBox="0 0 40 40">
+      <rect x="9" y="9" width="22" height="22" rx="2" fill="#1F5FA8"/>
+      <rect x="9" y="9" width="22" height="22" rx="2" fill="#1F5FA8" transform="rotate(45 20 20)"/>
+      <circle cx="20" cy="20" r="6.5" fill="#fff"/><circle cx="20" cy="20" r="3.2" fill="#C8892B"/>
+    </symbol>
+  </defs>
+</svg>
+<script src="app.js"></script>
 </body>
 </html>

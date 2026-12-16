@@ -51,7 +51,7 @@ curl -X POST "http://localhost:8000/api/v1/citizens" -H "Content-Type: applicati
 Response (HTTP 200):
 ```json
 {
-  "citizen_id": "cit_8021f4909b",
+  "citizen_id": "cit_1cf6cc04b2",
   "display_name": "Yasmine",
   "age_band": "minor",
   "neighbourhood_id": "bab-souika",
@@ -81,7 +81,7 @@ Response (HTTP 200):
   "points": 120,
   "level": 1,
   "streak_days": 3,
-  "last_sort_date": "2026-12-14",
+  "last_sort_date": "2026-12-15",
   "points_pending": 45
 }
 ```
@@ -99,7 +99,7 @@ curl -X POST "http://localhost:8000/api/v1/scans" -H "Content-Type: application/
 Response (HTTP 200):
 ```json
 {
-  "scan_id": "scan_cf88763035",
+  "scan_id": "scan_a40bd3ce40",
   "status": "ok",
   "material": "pet",
   "pollueur": {
@@ -122,7 +122,7 @@ curl -X POST "http://localhost:8000/api/v1/scans/SCAN_ID/sort" -H "Content-Type:
 Response (HTTP 200):
 ```json
 {
-  "scan_id": "scan_cf88763035",
+  "scan_id": "scan_a40bd3ce40",
   "correct": true,
   "points_pending": 10,
   "streak_bonus_pending": 0,
@@ -144,9 +144,9 @@ curl -X POST "http://localhost:8000/api/v1/bags" -H "Content-Type: application/j
 Response (HTTP 200):
 ```json
 {
-  "bag_id": "bag_64f06776e2",
-  "qr_token": "eyJ0IjoiYmFnIiwiaWQiOiJiYWdfNjRmMDY3NzZlMiIsImV4cCI6MTc5NzM2OTcxNCwibiI6IjRmMTMwNjc3In0.fEIbfZrPYAYDSSFmok4305rfdtJOB1iiFoZ10ddkvyA",
-  "qr_exp": 1797369714,
+  "bag_id": "bag_08af0af7b8",
+  "qr_token": "eyJ0IjoiYmFnIiwiaWQiOiJiYWdfMDhhZjBhZjdiOCIsImV4cCI6MTc5NzM4NDAyMCwibiI6IjJiMWI5ZjdkIn0.EpOm25VJ-TkSYzMHWycxIqc9UISs8qH8TaeUhvSwqnE",
+  "qr_exp": 1797384020,
   "items": {
     "pet": 1
   },
@@ -170,8 +170,8 @@ curl "http://localhost:8000/api/v1/bags/BAG_ID"
 Response (HTTP 200):
 ```json
 {
-  "bag_id": "bag_64f06776e2",
-  "citizen_id": "cit_8021f4909b",
+  "bag_id": "bag_08af0af7b8",
+  "citizen_id": "cit_1cf6cc04b2",
   "neighbourhood_id": "bab-souika",
   "items": {
     "pet": 1
@@ -231,9 +231,9 @@ Response (HTTP 200):
 ```json
 {
   "subject_type": "bag",
-  "subject_id": "bag_64f06776e2",
-  "qr_token": "eyJ0IjoiYmFnIiwiaWQiOiJiYWdfNjRmMDY3NzZlMiIsImV4cCI6MTc5NzM2OTcxNCwibiI6IjQwM2IwNjZkIn0.VIuvw-YO5WYrBVFj75MvyqpwUTRbTAVFORQBKwRPMt0",
-  "exp": 1797369714,
+  "subject_id": "bag_08af0af7b8",
+  "qr_token": "eyJ0IjoiYmFnIiwiaWQiOiJiYWdfMDhhZjBhZjdiOCIsImV4cCI6MTc5NzM4NDAyMCwibiI6ImUyZmMyYzJkIn0.9-2U2irWCiK1B5jrGLrAL3CLkTYJ-tHdawccVnBn49M",
+  "exp": 1797384020,
   "ttl_seconds": 60
 }
 ```
@@ -255,8 +255,8 @@ Response (HTTP 200):
   "subject_type": "bag",
   "scanner_worker_id": "w-am-salah",
   "bag": {
-    "bag_id": "bag_64f06776e2",
-    "citizen_id": "cit_8021f4909b",
+    "bag_id": "bag_08af0af7b8",
+    "citizen_id": "cit_1cf6cc04b2",
     "neighbourhood_id": "bab-souika",
     "items": {
       "pet": 1
@@ -270,7 +270,7 @@ Response (HTTP 200):
     "medina_flag": true,
     "collected_by_display": null
   },
-  "next": "POST /api/v1/bags/bag_64f06776e2/confirm"
+  "next": "POST /api/v1/bags/bag_08af0af7b8/confirm"
 }
 ```
 
@@ -287,7 +287,7 @@ curl -X POST "http://localhost:8000/api/v1/bags/BAG_ID/confirm" -H "Content-Type
 Response (HTTP 200):
 ```json
 {
-  "bag_id": "bag_64f06776e2",
+  "bag_id": "bag_08af0af7b8",
   "status": "collected",
   "points_credited": 15,
   "capped": false,
@@ -432,7 +432,7 @@ Response (HTTP 200):
   "rule_text_key": "heat_normal",
   "missions": [
     {
-      "mission_id": "mis_8111c12733",
+      "mission_id": "mis_69ce290e3d",
       "type": "collection",
       "status": "offered",
       "worker_id": "w-am-salah",
@@ -471,8 +471,9 @@ Response (HTTP 200):
       },
       "total_tnd": 17.021,
       "worker_share_tnd": 13.617,
-      "price_quote_id": "pq_9c916ddb51",
-      "verification": null
+      "price_quote_id": "pq_6e1c6b9bd6",
+      "verification": null,
+      "collab_order_id": null
     }
   ]
 }
@@ -493,7 +494,7 @@ Response (HTTP 200):
   "worker_id": "w-am-salah",
   "missions": [
     {
-      "mission_id": "mis_8111c12733",
+      "mission_id": "mis_69ce290e3d",
       "type": "collection",
       "status": "offered",
       "worker_id": "w-am-salah",
@@ -532,8 +533,9 @@ Response (HTTP 200):
       },
       "total_tnd": 17.021,
       "worker_share_tnd": 13.617,
-      "price_quote_id": "pq_9c916ddb51",
-      "verification": null
+      "price_quote_id": "pq_6e1c6b9bd6",
+      "verification": null,
+      "collab_order_id": null
     }
   ]
 }
@@ -551,7 +553,7 @@ curl "http://localhost:8000/api/v1/missions/MISSION_ID"
 Response (HTTP 200):
 ```json
 {
-  "mission_id": "mis_8111c12733",
+  "mission_id": "mis_69ce290e3d",
   "type": "collection",
   "status": "offered",
   "worker_id": "w-am-salah",
@@ -590,8 +592,9 @@ Response (HTTP 200):
   },
   "total_tnd": 17.021,
   "worker_share_tnd": 13.617,
-  "price_quote_id": "pq_9c916ddb51",
-  "verification": null
+  "price_quote_id": "pq_6e1c6b9bd6",
+  "verification": null,
+  "collab_order_id": null
 }
 ```
 
@@ -610,7 +613,7 @@ Response (HTTP 200):
 {
   "ok": true,
   "mission": {
-    "mission_id": "mis_8111c12733",
+    "mission_id": "mis_69ce290e3d",
     "type": "collection",
     "status": "accepted",
     "worker_id": "w-am-salah",
@@ -649,8 +652,9 @@ Response (HTTP 200):
     },
     "total_tnd": 17.021,
     "worker_share_tnd": 13.617,
-    "price_quote_id": "pq_9c916ddb51",
-    "verification": null
+    "price_quote_id": "pq_6e1c6b9bd6",
+    "verification": null,
+    "collab_order_id": null
   }
 }
 ```
@@ -670,7 +674,7 @@ Response (HTTP 200):
 {
   "ok": true,
   "penalty": 0,
-  "mission_id": "mis_720ab5cc31"
+  "mission_id": "mis_86dfb775de"
 }
 ```
 
@@ -690,7 +694,7 @@ Response (HTTP 200):
   "ok": true,
   "gps_stored": false,
   "mission": {
-    "mission_id": "mis_8111c12733",
+    "mission_id": "mis_69ce290e3d",
     "type": "collection",
     "status": "in_progress",
     "worker_id": "w-am-salah",
@@ -729,8 +733,9 @@ Response (HTTP 200):
     },
     "total_tnd": 17.021,
     "worker_share_tnd": 13.617,
-    "price_quote_id": "pq_9c916ddb51",
-    "verification": null
+    "price_quote_id": "pq_6e1c6b9bd6",
+    "verification": null,
+    "collab_order_id": null
   }
 }
 ```
@@ -748,8 +753,8 @@ curl -X POST "http://localhost:8000/api/v1/missions/MISSION_ID/weigh" -H "Conten
 Response (HTTP 200):
 ```json
 {
-  "weighing_id": "wgh_d093021197",
-  "mission_id": "mis_8111c12733",
+  "weighing_id": "wgh_4c146e03a5",
+  "mission_id": "mis_69ce290e3d",
   "material": "pet",
   "kg": 8.4,
   "weighed_by": "partner"
@@ -769,7 +774,7 @@ Response (HTTP 200):
 ```json
 {
   "mission": {
-    "mission_id": "mis_8111c12733",
+    "mission_id": "mis_69ce290e3d",
     "type": "collection",
     "status": "completed",
     "worker_id": "w-am-salah",
@@ -808,12 +813,13 @@ Response (HTTP 200):
     },
     "total_tnd": 19.236,
     "worker_share_tnd": 15.389,
-    "price_quote_id": "pq_04e881d937",
-    "verification": null
+    "price_quote_id": "pq_063e7be183",
+    "verification": null,
+    "collab_order_id": null
   },
   "quote": {
-    "quote_id": "pq_04e881d937",
-    "mission_id": "mis_8111c12733",
+    "quote_id": "pq_063e7be183",
+    "mission_id": "mis_69ce290e3d",
     "kind": "final",
     "lines": [
       {
@@ -907,10 +913,10 @@ Response (HTTP 200):
       "guaranteed_min": 17.021
     },
     "currency": "TND",
-    "created_at": "2026-12-15T21:20:55.168088"
+    "created_at": "2026-12-16T01:19:20.440318"
   },
   "payment": {
-    "payment_id": "pay_73180f3ab1",
+    "payment_id": "pay_e992557186",
     "amount": 15.389,
     "method": "cash",
     "status": "due",
@@ -959,8 +965,8 @@ curl "http://localhost:8000/api/v1/missions/MISSION_ID/price"
 Response (HTTP 200):
 ```json
 {
-  "quote_id": "pq_9c916ddb51",
-  "mission_id": "mis_8111c12733",
+  "quote_id": "pq_6e1c6b9bd6",
+  "mission_id": "mis_69ce290e3d",
   "kind": "estimate",
   "lines": [
     {
@@ -1059,7 +1065,7 @@ Response (HTTP 200):
     "guaranteed_min": null
   },
   "currency": "TND",
-  "created_at": "2026-12-15T21:20:54.943403"
+  "created_at": "2026-12-16T01:19:20.227356"
 }
 ```
 
@@ -1076,7 +1082,7 @@ curl -X POST "http://localhost:8000/api/v1/missions/MISSION_ID/contest" -H "Cont
 Response (HTTP 200):
 ```json
 {
-  "contest_id": "ctt_41b7866be6",
+  "contest_id": "ctt_f267e4f2e1",
   "status": "open",
   "message_key": "contest_human_will_check"
 }
@@ -1115,7 +1121,7 @@ curl -X POST "http://localhost:8000/api/v1/workers/w-karim/unwell" -H "Content-T
 Response (HTTP 200):
 ```json
 {
-  "report_id": "unw_3b9cd7f8d6",
+  "report_id": "unw_4abddd0fa4",
   "severity": "mild",
   "shade": [
     {
@@ -1160,7 +1166,7 @@ Response (HTTP 200):
   "advice_key": "unwell_mild",
   "contact_status": "alert_sent",
   "supervisor_alerted": true,
-  "supervisor_alert_id": "alrt_ac1c84032a",
+  "supervisor_alert_id": "alrt_56691bff81",
   "missions_paused": [],
   "do_not_walk": false,
   "water_point": {
@@ -1255,7 +1261,7 @@ Response (HTTP 200):
   "level": "normal",
   "apparent_temp": 24.0,
   "source": "demo",
-  "valid_to": "2026-12-15T21:50:55.396063",
+  "valid_to": "2026-12-16T01:49:20.687950",
   "rules": {
     "new_missions": true,
     "missions_paused": false,
@@ -1282,7 +1288,7 @@ Response (HTTP 200):
   "missions": [
     {
       "mission_id": "mis-hist-01",
-      "date": "2026-11-12",
+      "date": "2026-11-13",
       "type": "collection",
       "kg": 12.3,
       "income_tnd": 15.91,
@@ -1293,7 +1299,7 @@ Response (HTTP 200):
     },
     {
       "mission_id": "mis-hist-03",
-      "date": "2026-11-26",
+      "date": "2026-11-27",
       "type": "collection",
       "kg": 21.4,
       "income_tnd": 20.363,
@@ -1304,7 +1310,7 @@ Response (HTTP 200):
     },
     {
       "mission_id": "mis-hist-04",
-      "date": "2026-12-03",
+      "date": "2026-12-04",
       "type": "collection",
       "kg": 25.0,
       "income_tnd": 3.978,
@@ -1315,7 +1321,7 @@ Response (HTTP 200):
     },
     {
       "mission_id": "mis-hist-06",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "type": "collection",
       "kg": 21.7,
       "income_tnd": 18.128,
@@ -1351,6 +1357,33 @@ curl "http://localhost:8000/api/v1/partners"
 Response (HTTP 200):
 ```json
 [
+  {
+    "partner_id": "collab-bois-manouba",
+    "name": "Menuiserie Bois Manouba",
+    "type": "collaborator",
+    "materials_accepted": [
+      "wood"
+    ],
+    "lat": 36.8081,
+    "lon": 10.0972,
+    "city": "Manouba",
+    "todo": false,
+    "operator_worker_id": null
+  },
+  {
+    "partner_id": "collab-plastique-ben-arous",
+    "name": "Recyclage Plastique Ben Arous",
+    "type": "collaborator",
+    "materials_accepted": [
+      "can",
+      "pet"
+    ],
+    "lat": 36.7531,
+    "lon": 10.2189,
+    "city": "Ben Arous",
+    "todo": false,
+    "operator_worker_id": null
+  },
   {
     "partner_id": "mp-bab-souika",
     "name": "DEMO Micro-point Bab Souika (Hanen)",
@@ -1464,8 +1497,12 @@ Response (HTTP 200):
       "cardboard": 6.0
     },
     "2026-W50": {
-      "pet": 17.8,
-      "can": 5.8,
+      "pet": 7.7,
+      "can": 2.2
+    },
+    "2026-W51": {
+      "pet": 10.1,
+      "can": 3.6,
       "glass": 8.0
     }
   },
@@ -1502,112 +1539,112 @@ Response (HTTP 200):
   "partner_id": "partner-recycler-todo",
   "rows": [
     {
-      "bale_id": "wgh_ec56e77a7a",
+      "bale_id": "wgh_a6de9d1278",
       "mission_id": "mis-hist-01",
       "material": "pet",
       "kg": 9.2,
       "neighbourhood": "Bab Souika",
       "collector": "C-705a20e0",
-      "date": "2026-11-12"
+      "date": "2026-11-13"
     },
     {
-      "bale_id": "wgh_b8a0ae8d9d",
+      "bale_id": "wgh_048c258a6d",
       "mission_id": "mis-hist-01",
       "material": "can",
       "kg": 3.1,
       "neighbourhood": "Bab Souika",
       "collector": "C-705a20e0",
-      "date": "2026-11-12"
+      "date": "2026-11-13"
     },
     {
-      "bale_id": "wgh_bdb4502ea3",
+      "bale_id": "wgh_2a730e0ccd",
       "mission_id": "mis-hist-02",
       "material": "pet",
       "kg": 6.5,
       "neighbourhood": "Bab Souika",
       "collector": "C-4f35b52d",
-      "date": "2026-11-19"
+      "date": "2026-11-20"
     },
     {
-      "bale_id": "wgh_c4e8cc20d0",
+      "bale_id": "wgh_b4402e0096",
       "mission_id": "mis-hist-02",
       "material": "cardboard",
       "kg": 12.0,
       "neighbourhood": "Bab Souika",
       "collector": "C-4f35b52d",
-      "date": "2026-11-19"
+      "date": "2026-11-20"
     },
     {
-      "bale_id": "wgh_e858c43293",
+      "bale_id": "wgh_6c8ba0cbaf",
       "mission_id": "mis-hist-03",
       "material": "pet",
       "kg": 11.4,
       "neighbourhood": "Bab Souika",
       "collector": "C-705a20e0",
-      "date": "2026-11-26"
+      "date": "2026-11-27"
     },
     {
-      "bale_id": "wgh_eea97690cd",
+      "bale_id": "wgh_b6529403e3",
       "mission_id": "mis-hist-03",
       "material": "can",
       "kg": 4.0,
       "neighbourhood": "Bab Souika",
       "collector": "C-705a20e0",
-      "date": "2026-11-26"
+      "date": "2026-11-27"
     },
     {
-      "bale_id": "wgh_7f33dd4db7",
+      "bale_id": "wgh_daef47eaf7",
       "mission_id": "mis-hist-03",
       "material": "cardboard",
       "kg": 6.0,
       "neighbourhood": "Bab Souika",
       "collector": "C-705a20e0",
-      "date": "2026-11-26"
+      "date": "2026-11-27"
     },
     {
-      "bale_id": "wgh_0e377c936d",
+      "bale_id": "wgh_52505a93ad",
       "mission_id": "mis-hist-05",
       "material": "pet",
       "kg": 7.7,
       "neighbourhood": "Bab Souika",
       "collector": "C-4f35b52d",
-      "date": "2026-12-09"
+      "date": "2026-12-10"
     },
     {
-      "bale_id": "wgh_06ee027c4b",
+      "bale_id": "wgh_40d38ffc03",
       "mission_id": "mis-hist-05",
       "material": "can",
       "kg": 2.2,
       "neighbourhood": "Bab Souika",
       "collector": "C-4f35b52d",
-      "date": "2026-12-09"
+      "date": "2026-12-10"
     },
     {
-      "bale_id": "wgh_54bac06ac3",
+      "bale_id": "wgh_1cc2311c5a",
       "mission_id": "mis-hist-06",
       "material": "pet",
       "kg": 10.1,
       "neighbourhood": "Bab Souika",
       "collector": "C-705a20e0",
-      "date": "2026-12-13"
+      "date": "2026-12-14"
     },
     {
-      "bale_id": "wgh_e2bbb87eed",
+      "bale_id": "wgh_7fcd2a3112",
       "mission_id": "mis-hist-06",
       "material": "can",
       "kg": 3.6,
       "neighbourhood": "Bab Souika",
       "collector": "C-705a20e0",
-      "date": "2026-12-13"
+      "date": "2026-12-14"
     },
     {
-      "bale_id": "wgh_1573cfa958",
+      "bale_id": "wgh_0a426bd0e8",
       "mission_id": "mis-hist-06",
       "material": "glass",
       "kg": 8.0,
       "neighbourhood": "Bab Souika",
       "collector": "C-705a20e0",
-      "date": "2026-12-13"
+      "date": "2026-12-14"
     }
   ]
 }
@@ -1651,7 +1688,7 @@ Response (HTTP 200):
 {
   "missions_created": [
     {
-      "mission_id": "mis_8111c12733",
+      "mission_id": "mis_69ce290e3d",
       "neighbourhood_id": "bab-souika",
       "area": "bab-souika",
       "stops": 14,
@@ -1675,7 +1712,7 @@ Response (HTTP 200):
       "phone": "***01",
       "has_smartphone": false,
       "mission_ids": [
-        "mis_8111c12733"
+        "mis_69ce290e3d"
       ]
     }
   ],
@@ -1742,7 +1779,7 @@ Response (HTTP 200):
     "decline_no_penalty": true
   },
   "affected_missions": [
-    "mis_720ab5cc31"
+    "mis_86dfb775de"
   ],
   "affected_workers": []
 }
@@ -1761,13 +1798,13 @@ Response (HTTP 200):
 ```json
 [
   {
-    "contest_id": "ctt_41b7866be6",
-    "mission_id": "mis_8111c12733",
+    "contest_id": "ctt_f267e4f2e1",
+    "mission_id": "mis_69ce290e3d",
     "worker_id": "w-am-salah",
     "reason_text": "The scale showed more",
     "status": "open",
     "reviewer_note": null,
-    "created_at": "2026-12-15T21:20:55.020371"
+    "created_at": "2026-12-16T01:19:20.303695"
   }
 ]
 ```
@@ -1785,7 +1822,7 @@ curl -X POST "http://localhost:8000/api/v1/admin/contests/CONTEST_ID" -H "Conten
 Response (HTTP 200):
 ```json
 {
-  "contest_id": "ctt_41b7866be6",
+  "contest_id": "ctt_f267e4f2e1",
   "status": "rejected",
   "reviewer_note": "Scale checked",
   "adjustment": null
@@ -1804,7 +1841,7 @@ curl -X POST "http://localhost:8000/api/v1/admin/missions/MISSION_ID/pause"
 Response (HTTP 200):
 ```json
 {
-  "mission_id": "mis_720ab5cc31",
+  "mission_id": "mis_86dfb775de",
   "type": "collection",
   "status": "paused",
   "worker_id": null,
@@ -1832,8 +1869,8 @@ Response (HTTP 200):
   "medina_flag": true,
   "from_partner_id": null,
   "to_partner_id": "partner-recycler-todo",
-  "scheduled_start": "2026-12-15T07:30:00",
-  "scheduled_end": "2026-12-15T09:00:00",
+  "scheduled_start": "2026-12-16T07:30:00",
+  "scheduled_end": "2026-12-16T09:00:00",
   "window": "07:30-09:00",
   "est_kg": {
     "pet": 7.08,
@@ -1843,8 +1880,9 @@ Response (HTTP 200):
   },
   "total_tnd": 17.021,
   "worker_share_tnd": 13.617,
-  "price_quote_id": "pq_f5b2aed489",
-  "verification": null
+  "price_quote_id": "pq_8804daf68e",
+  "verification": null,
+  "collab_order_id": null
 }
 ```
 
@@ -1860,7 +1898,7 @@ curl -X POST "http://localhost:8000/api/v1/admin/missions/MISSION_ID/resume"
 Response (HTTP 200):
 ```json
 {
-  "mission_id": "mis_720ab5cc31",
+  "mission_id": "mis_86dfb775de",
   "type": "collection",
   "status": "offered",
   "worker_id": null,
@@ -1888,8 +1926,8 @@ Response (HTTP 200):
   "medina_flag": true,
   "from_partner_id": null,
   "to_partner_id": "partner-recycler-todo",
-  "scheduled_start": "2026-12-15T07:30:00",
-  "scheduled_end": "2026-12-15T09:00:00",
+  "scheduled_start": "2026-12-16T07:30:00",
+  "scheduled_end": "2026-12-16T09:00:00",
   "window": "07:30-09:00",
   "est_kg": {
     "pet": 7.08,
@@ -1899,8 +1937,9 @@ Response (HTTP 200):
   },
   "total_tnd": 17.021,
   "worker_share_tnd": 13.617,
-  "price_quote_id": "pq_f5b2aed489",
-  "verification": null
+  "price_quote_id": "pq_8804daf68e",
+  "verification": null,
+  "collab_order_id": null
 }
 ```
 
@@ -1931,25 +1970,25 @@ Response (HTTP 200):
 ```json
 [
   {
-    "id": "aud_3f10cafef5",
+    "id": "aud_12e91157d8",
     "actor": "admin",
     "action": "mission_resumed",
     "entity": "mission",
-    "entity_id": "mis_720ab5cc31",
+    "entity_id": "mis_86dfb775de",
     "payload": {},
-    "created_at": "2026-12-15T21:20:55.639439"
+    "created_at": "2026-12-16T01:19:20.926695"
   },
   {
-    "id": "aud_0fa06bfac0",
+    "id": "aud_f3253d2ac5",
     "actor": "admin",
     "action": "mission_paused",
     "entity": "mission",
-    "entity_id": "mis_720ab5cc31",
+    "entity_id": "mis_86dfb775de",
     "payload": {},
-    "created_at": "2026-12-15T21:20:55.624480"
+    "created_at": "2026-12-16T01:19:20.912176"
   },
   {
-    "id": "aud_1cbaf34f55",
+    "id": "aud_cbfe03bb2d",
     "actor": "admin",
     "action": "heat_override",
     "entity": "heat_status",
@@ -1957,13 +1996,13 @@ Response (HTTP 200):
     "payload": {
       "level": "extreme",
       "before": "dangerous",
-      "valid_to": "2026-12-16T00:20:55.608203",
+      "valid_to": "2026-12-16T04:19:20.896787",
       "affected_missions": [
-        "mis_720ab5cc31"
+        "mis_86dfb775de"
       ],
       "affected_workers": []
     },
-    "created_at": "2026-12-15T21:20:55.611865"
+    "created_at": "2026-12-16T01:19:20.899814"
   }
 ]
 ```
@@ -1984,14 +2023,14 @@ Response (HTTP 200):
     "to": "***00",
     "text": "[ReMedina superviseur] unwell (normal) - Karim: unwell (mild): ma nhessech rou7i labes",
     "kind": "supervisor_unwell",
-    "at": "2026-12-15T21:20:55.480588+00:00",
+    "at": "2026-12-16T01:19:20.772748+00:00",
     "provider": "console"
   },
   {
     "to": "***02",
     "text": "[ReMedina] Karim ne se sent pas bien (mild). Point d'ombre: Place Bab Souika (arcades).",
     "kind": "unwell_contact",
-    "at": "2026-12-15T21:20:55.472852+00:00",
+    "at": "2026-12-16T01:19:20.765465+00:00",
     "provider": "console"
   }
 ]
@@ -2016,7 +2055,7 @@ Response (HTTP 200):
       "level": "extreme",
       "before": "dangerous",
       "affected_missions": [
-        "mis_720ab5cc31"
+        "mis_86dfb775de"
       ],
       "affected_workers": []
     },
@@ -2025,7 +2064,7 @@ Response (HTTP 200):
   {
     "event": "unwell_reported",
     "payload": {
-      "report_id": "unw_3b9cd7f8d6",
+      "report_id": "unw_4abddd0fa4",
       "worker_id": "w-karim",
       "worker_name": "Karim",
       "severity": "mild",
@@ -2045,7 +2084,7 @@ Response (HTTP 200):
         }
       ],
       "contact_alerted": true,
-      "supervisor_alert_id": "alrt_ac1c84032a",
+      "supervisor_alert_id": "alrt_56691bff81",
       "missions_paused": []
     },
     "status": "noop (N8N_BASE_URL empty)"
@@ -2127,7 +2166,7 @@ Response (HTTP 200):
   "dispatch": {
     "missions_created": [
       {
-        "mission_id": "mis_0e1f0fe17d",
+        "mission_id": "mis_04fc2248f8",
         "neighbourhood_id": "bab-souika",
         "area": "bab-souika",
         "stops": 14,
@@ -2151,14 +2190,14 @@ Response (HTTP 200):
         "phone": "***01",
         "has_smartphone": false,
         "mission_ids": [
-          "mis_0e1f0fe17d"
+          "mis_04fc2248f8"
         ]
       }
     ],
     "notify_requests_notified": []
   },
   "mission": {
-    "mission_id": "mis_0e1f0fe17d",
+    "mission_id": "mis_04fc2248f8",
     "type": "collection",
     "status": "offered",
     "worker_id": "w-am-salah",
@@ -2186,8 +2225,8 @@ Response (HTTP 200):
     "medina_flag": true,
     "from_partner_id": null,
     "to_partner_id": "partner-recycler-todo",
-    "scheduled_start": "2026-12-15T07:30:00",
-    "scheduled_end": "2026-12-15T09:00:00",
+    "scheduled_start": "2026-12-16T07:30:00",
+    "scheduled_end": "2026-12-16T09:00:00",
     "window": "07:30-09:00",
     "est_kg": {
       "pet": 7.08,
@@ -2197,8 +2236,9 @@ Response (HTTP 200):
     },
     "total_tnd": 17.021,
     "worker_share_tnd": 13.617,
-    "price_quote_id": "pq_49c9e7b0e2",
-    "verification": null
+    "price_quote_id": "pq_d1082ce9e5",
+    "verification": null,
+    "collab_order_id": null
   },
   "rafiq_call": {
     "worker_id": "w-am-salah",
@@ -2243,7 +2283,8 @@ Response (HTTP 200):
     "get_earnings",
     "request_human_callback",
     "get_worker_context",
-    "pause_my_mission"
+    "pause_my_mission",
+    "confirm_cash_received"
   ]
 }
 ```
@@ -2264,7 +2305,7 @@ Response (HTTP 200):
   "heat_level": "normal",
   "missions": [
     {
-      "mission_id": "mis_b8071a955e",
+      "mission_id": "mis_263dc86b06",
       "area": "bab-souika",
       "homes": 14,
       "window": "07:30-09:00",
@@ -2306,6 +2347,2468 @@ Response (HTTP 200):
   "confidence": 0.91,
   "image_phash": "8f0f1e3c3c1e0f8f"
 }
+```
+
+
+### `POST /vision/detect`
+
+*Used by:* collaborator platform. multipart `image`. Every detection with its box `[x1, y1, x2, y2]` (original pixels). Never fails: `status` = `ok` | `model_missing` | `bad_image` | `error`.
+
+```bash
+curl -X POST "http://localhost:8000/api/v1/vision/detect" -F "image=@bottle.jpg"
+```
+
+Response (HTTP 200):
+```json
+{
+  "width": 320,
+  "height": 240,
+  "status": "ok",
+  "detections": [
+    {
+      "label": "pet",
+      "confidence": 0.6968,
+      "box": [
+        19,
+        40,
+        292,
+        145
+      ]
+    },
+    {
+      "label": "pet",
+      "confidence": 0.4385,
+      "box": [
+        208,
+        168,
+        242,
+        202
+      ]
+    }
+  ]
+}
+```
+
+
+## 7b. Collaborator platform (decision #67, DEMO payments)
+
+
+### `GET /collab/profiles`
+
+*Used by:* platform. The collaborator profiles (switch at the top).
+
+```bash
+curl "http://localhost:8000/api/v1/collab/profiles"
+```
+
+Response (HTTP 200):
+```json
+[
+  {
+    "id": "collab-plastique-ben-arous",
+    "name": "Recyclage Plastique Ben Arous",
+    "sector": {
+      "fr": "Recycleur plastique",
+      "en": "Plastic recycler",
+      "ar": "رسكلة البلاستيك"
+    },
+    "role": "buyer",
+    "city": "Ben Arous",
+    "area": "ben-arous",
+    "lat": 36.7531,
+    "lon": 10.2189,
+    "materials_needed": [
+      "pet",
+      "can"
+    ],
+    "materials_declared": [],
+    "contact": "Mme Sana (DEMO)",
+    "example_text": {
+      "fr": "J'ai besoin de 500 kg de bouteilles PET avant vendredi",
+      "en": "I need 500 kg of PET bottles by Friday",
+      "ar": "نحتاج 500 كغ قوارير بلاستيك قبل الجمعة"
+    },
+    "is_default": true,
+    "demo": true
+  },
+  {
+    "id": "collab-bois-manouba",
+    "name": "Menuiserie Bois Manouba",
+    "sector": {
+      "fr": "Menuiserie",
+      "en": "Carpentry workshop",
+      "ar": "نجارة"
+    },
+    "role": "seller",
+    "city": "Manouba",
+    "area": "manouba",
+    "lat": 36.8081,
+    "lon": 10.0972,
+    "materials_needed": [],
+    "materials_declared": [
+      "wood"
+    ],
+    "contact": "M. Hichem (DEMO)",
+    "example_text": {
+      "fr": "300 kg de déchets de bois à enlever demain",
+      "en": "300 kg of wood waste to pick up tomorrow",
+      "ar": "عندي 300 كغ فضلات الخشب غدوة"
+    },
+    "is_default": false,
+    "demo": true
+  }
+]
+```
+
+
+### `GET /collab/profiles/{collab_id}`
+
+*Used by:* platform. 
+
+```bash
+curl "http://localhost:8000/api/v1/collab/profiles/collab-plastique-ben-arous"
+```
+
+Response (HTTP 200):
+```json
+{
+  "id": "collab-plastique-ben-arous",
+  "name": "Recyclage Plastique Ben Arous",
+  "sector": {
+    "fr": "Recycleur plastique",
+    "en": "Plastic recycler",
+    "ar": "رسكلة البلاستيك"
+  },
+  "role": "buyer",
+  "city": "Ben Arous",
+  "area": "ben-arous",
+  "lat": 36.7531,
+  "lon": 10.2189,
+  "materials_needed": [
+    "pet",
+    "can"
+  ],
+  "materials_declared": [],
+  "contact": "Mme Sana (DEMO)",
+  "example_text": {
+    "fr": "J'ai besoin de 500 kg de bouteilles PET avant vendredi",
+    "en": "I need 500 kg of PET bottles by Friday",
+    "ar": "نحتاج 500 كغ قوارير بلاستيك قبل الجمعة"
+  },
+  "is_default": true,
+  "demo": true
+}
+```
+
+
+### `GET /collab/{collab_id}/available-supply`
+
+*Used by:* platform (Supply). kg by material and neighbourhood from citizens' bags, incoming missions.
+
+```bash
+curl "http://localhost:8000/api/v1/collab/collab-plastique-ben-arous/available-supply"
+```
+
+Response (HTTP 200):
+```json
+{
+  "collab_id": "collab-plastique-ben-arous",
+  "by_neighbourhood": [
+    {
+      "neighbourhood_id": "bab-jedid",
+      "name": "Bab Jedid",
+      "area": "bab-jedid",
+      "distance_km": 6.1,
+      "bags": 4,
+      "available_kg": {},
+      "in_missions_kg": {
+        "pet": 1.62,
+        "can": 0.405,
+        "cardboard": 1.2
+      }
+    },
+    {
+      "neighbourhood_id": "bab-bnet",
+      "name": "Bab Bnet",
+      "area": "bab-bnet",
+      "distance_km": 7.2,
+      "bags": 4,
+      "available_kg": {},
+      "in_missions_kg": {
+        "pet": 1.62,
+        "can": 0.405,
+        "cardboard": 1.2
+      }
+    },
+    {
+      "neighbourhood_id": "bab-souika",
+      "name": "Bab Souika",
+      "area": "bab-souika",
+      "distance_km": 7.2,
+      "bags": 14,
+      "available_kg": {},
+      "in_missions_kg": {
+        "pet": 7.08,
+        "can": 1.86,
+        "cardboard": 6.6,
+        "glass": 4.2
+      }
+    },
+    {
+      "neighbourhood_id": "halfaouine",
+      "name": "Halfaouine",
+      "area": "halfaouine",
+      "distance_km": 7.5,
+      "bags": 5,
+      "available_kg": {},
+      "in_missions_kg": {
+        "pet": 1.98,
+        "can": 0.51,
+        "cardboard": 1.4
+      }
+    }
+  ],
+  "total_kg_by_material": {
+    "can": 3.18,
+    "cardboard": 10.4,
+    "glass": 4.2,
+    "pet": 12.3
+  },
+  "incoming_missions": [],
+  "materials_needed": [
+    "pet",
+    "can"
+  ],
+  "source": "citizens' sorted bags in the backend (DEMO neighbourhoods)"
+}
+```
+
+
+### `POST /collab/ai/parse`
+
+*Used by:* platform (Create mission). 'ReMedina AI reads it': DEMO dataset parser (no LLM). Returns material, quantity, unit, kg, deadline, worker type and, with `collab_id`, the estimate.
+
+```bash
+curl -X POST "http://localhost:8000/api/v1/collab/ai/parse" -H "Content-Type: application/json" \
+  -d '{"text": "J'ai besoin de 500 kg de bouteilles PET avant vendredi", "kind": "need", "collab_id": "collab-plastique-ben-arous"}'
+```
+
+Response (HTTP 200):
+```json
+{
+  "ok": true,
+  "text": "J'ai besoin de 500 kg de bouteilles PET avant vendredi",
+  "material": "pet",
+  "material_label": {
+    "fr": "Bouteilles plastique (PET)",
+    "en": "PET plastic bottles",
+    "ar": "قوارير بلاستيك (PET)"
+  },
+  "quantity": 500.0,
+  "unit": "kg",
+  "kg": 500.0,
+  "deadline": "2026-12-18",
+  "kind_guess": "need",
+  "worker_type": "collector",
+  "typical_price_tnd_per_kg": 0.9,
+  "confidence": 1.0,
+  "missing": [],
+  "notes": [],
+  "matched": {
+    "material": "bouteilles pet",
+    "unit": "kg",
+    "deadline": "vendredi"
+  },
+  "engine": "ReMedina AI demo parser (dataset seed/ai_demo/materials.yaml, no LLM)",
+  "kind": "need",
+  "estimate": {
+    "kind": "need",
+    "material": "pet",
+    "kg": 500.0,
+    "worker_type": "collector",
+    "from_partner_id": null,
+    "to_partner_id": "collab-plastique-ben-arous",
+    "from_name": null,
+    "to_name": "Recyclage Plastique Ben Arous",
+    "missions": [
+      {
+        "index": 1,
+        "area": "bab-souika",
+        "kg": 50.0,
+        "route_km": 7.249,
+        "heat_level": "normal",
+        "window": "07:30-09:00",
+        "mission_type": "collection",
+        "total": 42.5,
+        "worker_share": 34.0,
+        "protection": 2.125,
+        "equipment": 1.275,
+        "platform": 5.1,
+        "lines": [
+          {
+            "label": "pet 50.0 kg x 0.8 TND/kg",
+            "amount": 40.0,
+            "explanation_key": "base_material",
+            "detail": {
+              "material": "pet",
+              "kg": 50.0,
+              "price_per_kg": 0.8
+            }
+          },
+          {
+            "label": "distance 6.249 km after the first km",
+            "amount": 2.5,
+            "explanation_key": "distance",
+            "detail": {
+              "route_km": 7.249
+            }
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "area": "halfaouine",
+        "kg": 50.0,
+        "route_km": 7.454,
+        "heat_level": "normal",
+        "window": "07:30-09:00",
+        "mission_type": "collection",
+        "total": 42.582,
+        "worker_share": 34.066,
+        "protection": 2.129,
+        "equipment": 1.277,
+        "platform": 5.11,
+        "lines": [
+          {
+            "label": "pet 50.0 kg x 0.8 TND/kg",
+            "amount": 40.0,
+            "explanation_key": "base_material",
+            "detail": {
+              "material": "pet",
+              "kg": 50.0,
+              "price_per_kg": 0.8
+            }
+          },
+          {
+            "label": "distance 6.454 km after the first km",
+            "amount": 2.582,
+            "explanation_key": "distance",
+            "detail": {
+              "route_km": 7.454
+            }
+          }
+        ]
+      },
+      {
+        "index": 3,
+        "area": "bab-jedid",
+        "kg": 50.0,
+        "route_km": 6.094,
+        "heat_level": "normal",
+        "window": "07:30-09:00",
+        "mission_type": "collection",
+        "total": 42.038,
+        "worker_share": 33.63,
+        "protection": 2.102,
+        "equipment": 1.261,
+        "platform": 5.045,
+        "lines": [
+          {
+            "label": "pet 50.0 kg x 0.8 TND/kg",
+            "amount": 40.0,
+            "explanation_key": "base_material",
+            "detail": {
+              "material": "pet",
+              "kg": 50.0,
+              "price_per_kg": 0.8
+            }
+          },
+          {
+            "label": "distance 5.094 km after the first km",
+            "amount": 2.038,
+            "explanation_key": "distance",
+            "detail": {
+              "route_km": 6.094
+            }
+          }
+        ]
+      },
+      {
+        "index": 4,
+        "area": "bab-souika",
+        "kg": 50.0,
+        "route_km": 7.249,
+        "heat_level": "normal",
+        "window": "07:30-09:00",
+        "mission_type": "collection",
+        "total": 42.5,
+        "worker_share": 34.0,
+        "protection": 2.125,
+        "equipment": 1.275,
+        "platform": 5.1,
+        "lines": [
+          {
+            "label": "pet 50.0 kg x 0.8 TND/kg",
+            "amount": 40.0,
+            "explanation_key": "base_material",
+            "detail": {
+              "material": "pet",
+              "kg": 50.0,
+              "price_per_kg": 0.8
+            }
+          },
+          {
+            "label": "distance 6.249 km after the first km",
+            "amount": 2.5,
+            "explanation_key": "distance",
+            "detail": {
+              "route_km": 7.249
+            }
+          }
+        ]
+      },
+      {
+        "index": 5,
+        "area": "halfaouine",
+        "kg": 50.0,
+        "route_km": 7.454,
+        "heat_level": "normal",
+        "window": "07:30-09:00",
+        "mission_type": "collection",
+        "total": 42.582,
+        "worker_share": 34.066,
+        "protection": 2.129,
+        "equipment": 1.277,
+        "platform": 5.11,
+        "lines": [
+          {
+            "label": "pet 50.0 kg x 0.8 TND/kg",
+            "amount": 40.0,
+            "explanation_key": "base_material",
+            "detail": {
+              "material": "pet",
+              "kg": 50.0,
+              "price_per_kg": 0.8
+            }
+          },
+          {
+            "label": "distance 6.454 km after the first km",
+            "amount": 2.582,
+            "explanation_key": "distance",
+            "detail": {
+              "route_km": 7.454
+            }
+          }
+        ]
+      },
+      {
+        "index": 6,
+        "area": "bab-jedid",
+        "kg": 50.0,
+        "route_km": 6.094,
+        "heat_level": "normal",
+        "window": "07:30-09:00",
+        "mission_type": "collection",
+        "total": 42.038,
+        "worker_share": 33.63,
+        "protection": 2.102,
+        "equipment": 1.261,
+        "platform": 5.045,
+        "lines": [
+          {
+            "label": "pet 50.0 kg x 0.8 TND/kg",
+            "amount": 40.0,
+            "explanation_key": "base_material",
+            "detail": {
+              "material": "pet",
+              "kg": 50.0,
+              "price_per_kg": 0.8
+            }
+          },
+          {
+            "label": "distance 5.094 km after the first km",
+            "amount": 2.038,
+            "explanation_key": "distance",
+            "detail": {
+              "route_km": 6.094
+            }
+          }
+        ]
+      },
+      {
+        "index": 7,
+        "area": "bab-souika",
+        "kg": 50.0,
+        "route_km": 7.249,
+        "heat_level": "normal",
+        "window": "07:30-09:00",
+        "mission_type": "collection",
+        "total": 42.5,
+        "worker_share": 34.0,
+        "protection": 2.125,
+        "equipment": 1.275,
+        "platform": 5.1,
+        "lines": [
+          {
+            "label": "pet 50.0 kg x 0.8 TND/kg",
+            "amount": 40.0,
+            "explanation_key": "base_material",
+            "detail": {
+              "material": "pet",
+              "kg": 50.0,
+              "price_per_kg": 0.8
+            }
+          },
+          {
+            "label": "distance 6.249 km after the first km",
+            "amount": 2.5,
+            "explanation_key": "distance",
+            "detail": {
+              "route_km": 7.249
+            }
+          }
+        ]
+      },
+      {
+        "index": 8,
+        "area": "halfaouine",
+        "kg": 50.0,
+        "route_km": 7.454,
+        "heat_level": "normal",
+        "window": "07:30-09:00",
+        "mission_type": "collection",
+        "total": 42.582,
+        "worker_share": 34.066,
+        "protection": 2.129,
+        "equipment": 1.277,
+        "platform": 5.11,
+        "lines": [
+          {
+            "label": "pet 50.0 kg x 0.8 TND/kg",
+            "amount": 40.0,
+            "explanation_key": "base_material",
+            "detail": {
+              "material": "pet",
+              "kg": 50.0,
+              "price_per_kg": 0.8
+            }
+          },
+          {
+            "label": "distance 6.454 km after the first km",
+            "amount": 2.582,
+            "explanation_key": "distance",
+            "detail": {
+              "route_km": 7.454
+            }
+          }
+        ]
+      },
+      {
+        "index": 9,
+        "area": "bab-jedid",
+        "kg": 50.0,
+        "route_km": 6.094,
+        "heat_level": "normal",
+        "window": "07:30-09:00",
+        "mission_type": "collection",
+        "total": 42.038,
+        "worker_share": 33.63,
+        "protection": 2.102,
+        "equipment": 1.261,
+        "platform": 5.045,
+        "lines": [
+          {
+            "label": "pet 50.0 kg x 0.8 TND/kg",
+            "amount": 40.0,
+            "explanation_key": "base_material",
+            "detail": {
+              "material": "pet",
+              "kg": 50.0,
+              "price_per_kg": 0.8
+            }
+          },
+          {
+            "label": "distance 5.094 km after the first km",
+            "amount": 2.038,
+            "explanation_key": "distance",
+            "detail": {
+              "route_km": 6.094
+            }
+          }
+        ]
+      },
+      {
+        "index": 10,
+        "area": "bab-souika",
+        "kg": 50.0,
+        "route_km": 7.249,
+        "heat_level": "normal",
+        "window": "07:30-09:00",
+        "mission_type": "collection",
+        "total": 42.5,
+        "worker_share": 34.0,
+        "protection": 2.125,
+        "equipment": 1.275,
+        "platform": 5.1,
+        "lines": [
+          {
+            "label": "pet 50.0 kg x 0.8 TND/kg",
+            "amount": 40.0,
+            "explanation_key": "base_material",
+            "detail": {
+              "material": "pet",
+              "kg": 50.0,
+              "price_per_kg": 0.8
+            }
+          },
+          {
+            "label": "distance 6.249 km after the first km",
+            "amount": 2.5,
+            "explanation_key": "distance",
+            "detail": {
+              "route_km": 7.249
+            }
+          }
+        ]
+      }
+    ],
+    "missions_count": 10,
+    "areas": [
+      "bab-souika",
+      "halfaouine",
+      "bab-jedid"
+    ],
+    "totals": {
+      "total": 423.86,
+      "worker_share": 339.088,
+      "protection": 21.193,
+      "equipment": 12.714,
+      "platform": 50.865,
+      "remedina_20": 84.772
+    },
+    "totals_words": {
+      "total": {
+        "dinars": 423,
+        "millimes": 860
+      },
+      "worker_share": {
+        "dinars": 339,
+        "millimes": 88
+      },
+      "protection": {
+        "dinars": 21,
+        "millimes": 193
+      },
+      "equipment": {
+        "dinars": 12,
+        "millimes": 714
+      },
+      "platform": {
+        "dinars": 50,
+        "millimes": 865
+      },
+      "remedina_20": {
+        "dinars": 84,
+        "millimes": 772
+      }
+    },
+    "heat_blocked": [],
+    "split": {
+      "worker": 0.8,
+      "social_fund": 0.05,
+      "equipment_fund": 0.03,
+      "platform": 0.12
+    },
+    "currency": "TND",
+    "payment_note": "demo payment, no real money"
+  }
+}
+```
+
+
+### `POST /collab/{collab_id}/estimate`
+
+*Used by:* platform. Estimate of an edited order. Creates nothing.
+
+```bash
+curl -X POST "http://localhost:8000/api/v1/collab/collab-plastique-ben-arous/estimate" -H "Content-Type: application/json" \
+  -d '{"kind": "need", "material": "pet", "quantity": 100, "unit": "kg"}'
+```
+
+Response (HTTP 200):
+```json
+{
+  "kind": "need",
+  "material": "pet",
+  "kg": 100.0,
+  "worker_type": "collector",
+  "from_partner_id": null,
+  "to_partner_id": "collab-plastique-ben-arous",
+  "from_name": null,
+  "to_name": "Recyclage Plastique Ben Arous",
+  "missions": [
+    {
+      "index": 1,
+      "area": "bab-souika",
+      "kg": 50.0,
+      "route_km": 7.249,
+      "heat_level": "normal",
+      "window": "07:30-09:00",
+      "mission_type": "collection",
+      "total": 42.5,
+      "worker_share": 34.0,
+      "protection": 2.125,
+      "equipment": 1.275,
+      "platform": 5.1,
+      "lines": [
+        {
+          "label": "pet 50.0 kg x 0.8 TND/kg",
+          "amount": 40.0,
+          "explanation_key": "base_material",
+          "detail": {
+            "material": "pet",
+            "kg": 50.0,
+            "price_per_kg": 0.8
+          }
+        },
+        {
+          "label": "distance 6.249 km after the first km",
+          "amount": 2.5,
+          "explanation_key": "distance",
+          "detail": {
+            "route_km": 7.249
+          }
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "area": "halfaouine",
+      "kg": 50.0,
+      "route_km": 7.454,
+      "heat_level": "normal",
+      "window": "07:30-09:00",
+      "mission_type": "collection",
+      "total": 42.582,
+      "worker_share": 34.066,
+      "protection": 2.129,
+      "equipment": 1.277,
+      "platform": 5.11,
+      "lines": [
+        {
+          "label": "pet 50.0 kg x 0.8 TND/kg",
+          "amount": 40.0,
+          "explanation_key": "base_material",
+          "detail": {
+            "material": "pet",
+            "kg": 50.0,
+            "price_per_kg": 0.8
+          }
+        },
+        {
+          "label": "distance 6.454 km after the first km",
+          "amount": 2.582,
+          "explanation_key": "distance",
+          "detail": {
+            "route_km": 7.454
+          }
+        }
+      ]
+    }
+  ],
+  "missions_count": 2,
+  "areas": [
+    "bab-souika",
+    "halfaouine",
+    "bab-jedid"
+  ],
+  "totals": {
+    "total": 85.082,
+    "worker_share": 68.066,
+    "protection": 4.254,
+    "equipment": 2.552,
+    "platform": 10.21,
+    "remedina_20": 17.016
+  },
+  "totals_words": {
+    "total": {
+      "dinars": 85,
+      "millimes": 82
+    },
+    "worker_share": {
+      "dinars": 68,
+      "millimes": 66
+    },
+    "protection": {
+      "dinars": 4,
+      "millimes": 254
+    },
+    "equipment": {
+      "dinars": 2,
+      "millimes": 552
+    },
+    "platform": {
+      "dinars": 10,
+      "millimes": 210
+    },
+    "remedina_20": {
+      "dinars": 17,
+      "millimes": 16
+    }
+  },
+  "heat_blocked": [],
+  "split": {
+    "worker": 0.8,
+    "social_fund": 0.05,
+    "equipment_fund": 0.03,
+    "platform": 0.12
+  },
+  "currency": "TND",
+  "payment_note": "demo payment, no real money"
+}
+```
+
+
+### `GET /collab/{collab_id}/recommendations`
+
+*Used by:* platform (Collaborators). Top 3 companies (fictional DEMO dataset) with a one-line `reason_key`. `kind=waste`: who buys; `kind=need`: who sells.
+
+```bash
+curl "http://localhost:8000/api/v1/collab/collab-bois-manouba/recommendations?material=wood&kind=waste&kg=300"
+```
+
+Response (HTTP 200):
+```json
+{
+  "collab_id": "collab-bois-manouba",
+  "material": "wood",
+  "kind": "waste",
+  "kg": 300.0,
+  "results": [
+    {
+      "company_id": "demo-palettes-oued-ellil",
+      "name": "Palettes Oued Ellil (DEMO)",
+      "city": "Oued Ellil",
+      "lat": 36.834,
+      "lon": 10.04,
+      "distance_km": 5.8,
+      "price_tnd_per_kg": 0.22,
+      "capacity_kg_week": 400,
+      "rating": 3.8,
+      "score": 0.913,
+      "parts": {
+        "distance": 0.299,
+        "price": 0.25,
+        "capacity": 0.25,
+        "rating": 0.114
+      },
+      "role": "buyer",
+      "demo": true,
+      "reason_key": "reco_reason_price_buy",
+      "reason_en": "best price paid for wood",
+      "rank": 1
+    },
+    {
+      "company_id": "demo-biochar-manouba",
+      "name": "BioChar Manouba (DEMO)",
+      "city": "Manouba",
+      "lat": 36.812,
+      "lon": 10.088,
+      "distance_km": 0.9,
+      "price_tnd_per_kg": 0.18,
+      "capacity_kg_week": 1500,
+      "rating": 4.5,
+      "score": 0.905,
+      "parts": {
+        "distance": 0.342,
+        "price": 0.179,
+        "capacity": 0.25,
+        "rating": 0.135
+      },
+      "role": "buyer",
+      "demo": true,
+      "reason_key": "reco_reason_distance",
+      "reason_en": "closest with wood capacity",
+      "rank": 2
+    },
+    {
+      "company_id": "demo-compost-soukra",
+      "name": "Compost La Soukra (DEMO)",
+      "city": "La Soukra",
+      "lat": 36.876,
+      "lon": 10.228,
+      "distance_km": 13.9,
+      "price_tnd_per_kg": 0.08,
+      "capacity_kg_week": 600,
+      "rating": 4.3,
+      "score": 0.608,
+      "parts": {
+        "distance": 0.229,
+        "price": 0.0,
+        "capacity": 0.25,
+        "rating": 0.129
+      },
+      "role": "buyer",
+      "demo": true,
+      "reason_key": "reco_reason_capacity",
+      "reason_en": "enough capacity for 300 kg",
+      "rank": 3
+    }
+  ],
+  "dataset": "seed/ai_demo/collaborators.yaml (fictional companies, DEMO)"
+}
+```
+
+
+### `POST /collab/{collab_id}/recommendations/{company_id}/use`
+
+*Used by:* platform. Use as destination / source.
+
+```bash
+curl -X POST "http://localhost:8000/api/v1/collab/collab-bois-manouba/recommendations/demo-biochar-manouba/use"
+```
+
+Response (HTTP 200):
+```json
+{
+  "partner_id": "demo-biochar-manouba",
+  "name": "BioChar Manouba (DEMO)",
+  "type": "demo_company"
+}
+```
+
+
+### `POST /collab/{collab_id}/orders`
+
+*Used by:* platform. Create a need (buyer) or declare waste (seller, needs `to_partner_id`). Status `awaiting_payment`.
+
+```bash
+curl -X POST "http://localhost:8000/api/v1/collab/collab-plastique-ben-arous/orders" -H "Content-Type: application/json" \
+  -d '{"kind": "need", "material": "pet", "quantity": 100, "unit": "kg"}'
+```
+
+Response (HTTP 200):
+```json
+{
+  "order_id": "ord_5cdc256c3c",
+  "collab_id": "collab-plastique-ben-arous",
+  "kind": "need",
+  "text": "J'ai besoin de 100 kg de bouteilles PET",
+  "material": "pet",
+  "material_label": {
+    "fr": "Bouteilles plastique (PET)",
+    "en": "PET plastic bottles",
+    "ar": "قوارير بلاستيك (PET)"
+  },
+  "quantity": 100.0,
+  "unit": "kg",
+  "kg": 100.0,
+  "deadline": null,
+  "worker_type": "collector",
+  "from_partner_id": null,
+  "to_partner_id": "collab-plastique-ben-arous",
+  "status": "awaiting_payment",
+  "plan": {
+    "kind": "need",
+    "material": "pet",
+    "kg": 100.0,
+    "worker_type": "collector",
+    "from_partner_id": null,
+    "to_partner_id": "collab-plastique-ben-arous",
+    "from_name": null,
+    "to_name": "Recyclage Plastique Ben Arous",
+    "missions": [
+      {
+        "index": 1,
+        "area": "bab-souika",
+        "kg": 50.0,
+        "route_km": 7.249,
+        "heat_level": "normal",
+        "window": "07:30-09:00",
+        "mission_type": "collection",
+        "total": 42.5,
+        "worker_share": 34.0,
+        "protection": 2.125,
+        "equipment": 1.275,
+        "platform": 5.1,
+        "lines": [
+          {
+            "label": "pet 50.0 kg x 0.8 TND/kg",
+            "amount": 40.0,
+            "explanation_key": "base_material",
+            "detail": {
+              "material": "pet",
+              "kg": 50.0,
+              "price_per_kg": 0.8
+            }
+          },
+          {
+            "label": "distance 6.249 km after the first km",
+            "amount": 2.5,
+            "explanation_key": "distance",
+            "detail": {
+              "route_km": 7.249
+            }
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "area": "halfaouine",
+        "kg": 50.0,
+        "route_km": 7.454,
+        "heat_level": "normal",
+        "window": "07:30-09:00",
+        "mission_type": "collection",
+        "total": 42.582,
+        "worker_share": 34.066,
+        "protection": 2.129,
+        "equipment": 1.277,
+        "platform": 5.11,
+        "lines": [
+          {
+            "label": "pet 50.0 kg x 0.8 TND/kg",
+            "amount": 40.0,
+            "explanation_key": "base_material",
+            "detail": {
+              "material": "pet",
+              "kg": 50.0,
+              "price_per_kg": 0.8
+            }
+          },
+          {
+            "label": "distance 6.454 km after the first km",
+            "amount": 2.582,
+            "explanation_key": "distance",
+            "detail": {
+              "route_km": 7.454
+            }
+          }
+        ]
+      }
+    ],
+    "missions_count": 2,
+    "areas": [
+      "bab-souika",
+      "halfaouine",
+      "bab-jedid"
+    ],
+    "totals": {
+      "total": 85.082,
+      "worker_share": 68.066,
+      "protection": 4.254,
+      "equipment": 2.552,
+      "platform": 10.21,
+      "remedina_20": 17.016
+    },
+    "totals_words": {
+      "total": {
+        "dinars": 85,
+        "millimes": 82
+      },
+      "worker_share": {
+        "dinars": 68,
+        "millimes": 66
+      },
+      "protection": {
+        "dinars": 4,
+        "millimes": 254
+      },
+      "equipment": {
+        "dinars": 2,
+        "millimes": 552
+      },
+      "platform": {
+        "dinars": 10,
+        "millimes": 210
+      },
+      "remedina_20": {
+        "dinars": 17,
+        "millimes": 16
+      }
+    },
+    "heat_blocked": [],
+    "split": {
+      "worker": 0.8,
+      "social_fund": 0.05,
+      "equipment_fund": 0.03,
+      "platform": 0.12
+    },
+    "currency": "TND",
+    "payment_note": "demo payment, no real money"
+  },
+  "deposit_total": 85.082,
+  "deposit_words": {
+    "dinars": 85,
+    "millimes": 82
+  },
+  "missions": [],
+  "created_at": "2026-12-16T01:19:27.947999",
+  "paid_at": null,
+  "payment_note": "demo payment, no real money"
+}
+```
+
+
+### `POST /collab/orders/{order_id}/pay`
+
+*Used by:* platform (DEMO checkout). Deposit = full estimate; 20% ReMedina, 80% held per mission. Missions are offered like any mission.
+
+```bash
+curl -X POST "http://localhost:8000/api/v1/collab/orders/ORDER_ID/pay" -H "Content-Type: application/json" \
+  -d '{"card_last4": "4242"}'
+```
+
+Response (HTTP 200):
+```json
+{
+  "order": {
+    "order_id": "ord_5cdc256c3c",
+    "collab_id": "collab-plastique-ben-arous",
+    "kind": "need",
+    "text": "J'ai besoin de 100 kg de bouteilles PET",
+    "material": "pet",
+    "material_label": {
+      "fr": "Bouteilles plastique (PET)",
+      "en": "PET plastic bottles",
+      "ar": "قوارير بلاستيك (PET)"
+    },
+    "quantity": 100.0,
+    "unit": "kg",
+    "kg": 100.0,
+    "deadline": null,
+    "worker_type": "collector",
+    "from_partner_id": null,
+    "to_partner_id": "collab-plastique-ben-arous",
+    "status": "published",
+    "plan": {
+      "kind": "need",
+      "material": "pet",
+      "kg": 100.0,
+      "worker_type": "collector",
+      "from_partner_id": null,
+      "to_partner_id": "collab-plastique-ben-arous",
+      "from_name": null,
+      "to_name": "Recyclage Plastique Ben Arous",
+      "missions": [
+        {
+          "index": 1,
+          "area": "bab-souika",
+          "kg": 50.0,
+          "route_km": 7.249,
+          "heat_level": "normal",
+          "window": "07:30-09:00",
+          "mission_type": "collection",
+          "total": 42.5,
+          "worker_share": 34.0,
+          "protection": 2.125,
+          "equipment": 1.275,
+          "platform": 5.1,
+          "lines": [
+            {
+              "label": "pet 50.0 kg x 0.8 TND/kg",
+              "amount": 40.0,
+              "explanation_key": "base_material",
+              "detail": {
+                "material": "pet",
+                "kg": 50.0,
+                "price_per_kg": 0.8
+              }
+            },
+            {
+              "label": "distance 6.249 km after the first km",
+              "amount": 2.5,
+              "explanation_key": "distance",
+              "detail": {
+                "route_km": 7.249
+              }
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "area": "halfaouine",
+          "kg": 50.0,
+          "route_km": 7.454,
+          "heat_level": "normal",
+          "window": "07:30-09:00",
+          "mission_type": "collection",
+          "total": 42.582,
+          "worker_share": 34.066,
+          "protection": 2.129,
+          "equipment": 1.277,
+          "platform": 5.11,
+          "lines": [
+            {
+              "label": "pet 50.0 kg x 0.8 TND/kg",
+              "amount": 40.0,
+              "explanation_key": "base_material",
+              "detail": {
+                "material": "pet",
+                "kg": 50.0,
+                "price_per_kg": 0.8
+              }
+            },
+            {
+              "label": "distance 6.454 km after the first km",
+              "amount": 2.582,
+              "explanation_key": "distance",
+              "detail": {
+                "route_km": 7.454
+              }
+            }
+          ]
+        }
+      ],
+      "missions_count": 2,
+      "areas": [
+        "bab-souika",
+        "halfaouine",
+        "bab-jedid"
+      ],
+      "totals": {
+        "total": 85.082,
+        "worker_share": 68.066,
+        "protection": 4.254,
+        "equipment": 2.552,
+        "platform": 10.21,
+        "remedina_20": 17.016
+      },
+      "totals_words": {
+        "total": {
+          "dinars": 85,
+          "millimes": 82
+        },
+        "worker_share": {
+          "dinars": 68,
+          "millimes": 66
+        },
+        "protection": {
+          "dinars": 4,
+          "millimes": 254
+        },
+        "equipment": {
+          "dinars": 2,
+          "millimes": 552
+        },
+        "platform": {
+          "dinars": 10,
+          "millimes": 210
+        },
+        "remedina_20": {
+          "dinars": 17,
+          "millimes": 16
+        }
+      },
+      "heat_blocked": [],
+      "split": {
+        "worker": 0.8,
+        "social_fund": 0.05,
+        "equipment_fund": 0.03,
+        "platform": 0.12
+      },
+      "currency": "TND",
+      "payment_note": "demo payment, no real money"
+    },
+    "deposit_total": 85.082,
+    "deposit_words": {
+      "dinars": 85,
+      "millimes": 82
+    },
+    "missions": [
+      {
+        "mission_id": "mis_86f189a170",
+        "status": "offered",
+        "worker_id": "w-am-salah",
+        "area": "bab-souika",
+        "kg": 50.0
+      },
+      {
+        "mission_id": "mis_2a06bece8c",
+        "status": "offered",
+        "worker_id": null,
+        "area": "halfaouine",
+        "kg": 50.0
+      }
+    ],
+    "created_at": "2026-12-16T01:19:27.947999",
+    "paid_at": "2026-12-16T01:19:27.980960",
+    "payment_note": "demo payment, no real money"
+  },
+  "missions": [
+    {
+      "mission_id": "mis_86f189a170",
+      "type": "collection",
+      "status": "offered",
+      "worker_id": "w-am-salah",
+      "neighbourhood_id": "bab-souika",
+      "area": "bab-souika",
+      "homes": 0,
+      "bag_ids": [],
+      "stops": 1,
+      "route_km": 7.249,
+      "medina_flag": false,
+      "from_partner_id": null,
+      "to_partner_id": "collab-plastique-ben-arous",
+      "scheduled_start": "2026-12-16T07:30:00",
+      "scheduled_end": "2026-12-16T09:00:00",
+      "window": "07:30-09:00",
+      "est_kg": {
+        "pet": 50.0
+      },
+      "total_tnd": 42.5,
+      "worker_share_tnd": 34.0,
+      "price_quote_id": "pq_54f872ec5a",
+      "verification": null,
+      "collab_order_id": "ord_5cdc256c3c"
+    },
+    {
+      "mission_id": "mis_2a06bece8c",
+      "type": "collection",
+      "status": "offered",
+      "worker_id": null,
+      "neighbourhood_id": "halfaouine",
+      "area": "halfaouine",
+      "homes": 0,
+      "bag_ids": [],
+      "stops": 1,
+      "route_km": 7.454,
+      "medina_flag": false,
+      "from_partner_id": null,
+      "to_partner_id": "collab-plastique-ben-arous",
+      "scheduled_start": "2026-12-16T07:30:00",
+      "scheduled_end": "2026-12-16T09:00:00",
+      "window": "07:30-09:00",
+      "est_kg": {
+        "pet": 50.0
+      },
+      "total_tnd": 42.582,
+      "worker_share_tnd": 34.066,
+      "price_quote_id": "pq_39e776d3b4",
+      "verification": null,
+      "collab_order_id": "ord_5cdc256c3c"
+    }
+  ],
+  "notify_requests_notified": []
+}
+```
+
+
+### `GET /collab/orders/{order_id}`
+
+*Used by:* platform. 
+
+```bash
+curl "http://localhost:8000/api/v1/collab/orders/ORDER_ID"
+```
+
+Response (HTTP 200):
+```json
+{
+  "order_id": "ord_5cdc256c3c",
+  "collab_id": "collab-plastique-ben-arous",
+  "kind": "need",
+  "text": "J'ai besoin de 100 kg de bouteilles PET",
+  "material": "pet",
+  "material_label": {
+    "fr": "Bouteilles plastique (PET)",
+    "en": "PET plastic bottles",
+    "ar": "قوارير بلاستيك (PET)"
+  },
+  "quantity": 100.0,
+  "unit": "kg",
+  "kg": 100.0,
+  "deadline": null,
+  "worker_type": "collector",
+  "from_partner_id": null,
+  "to_partner_id": "collab-plastique-ben-arous",
+  "status": "published",
+  "plan": {
+    "kind": "need",
+    "material": "pet",
+    "kg": 100.0,
+    "worker_type": "collector",
+    "from_partner_id": null,
+    "to_partner_id": "collab-plastique-ben-arous",
+    "from_name": null,
+    "to_name": "Recyclage Plastique Ben Arous",
+    "missions": [
+      {
+        "index": 1,
+        "area": "bab-souika",
+        "kg": 50.0,
+        "route_km": 7.249,
+        "heat_level": "normal",
+        "window": "07:30-09:00",
+        "mission_type": "collection",
+        "total": 42.5,
+        "worker_share": 34.0,
+        "protection": 2.125,
+        "equipment": 1.275,
+        "platform": 5.1,
+        "lines": [
+          {
+            "label": "pet 50.0 kg x 0.8 TND/kg",
+            "amount": 40.0,
+            "explanation_key": "base_material",
+            "detail": {
+              "material": "pet",
+              "kg": 50.0,
+              "price_per_kg": 0.8
+            }
+          },
+          {
+            "label": "distance 6.249 km after the first km",
+            "amount": 2.5,
+            "explanation_key": "distance",
+            "detail": {
+              "route_km": 7.249
+            }
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "area": "halfaouine",
+        "kg": 50.0,
+        "route_km": 7.454,
+        "heat_level": "normal",
+        "window": "07:30-09:00",
+        "mission_type": "collection",
+        "total": 42.582,
+        "worker_share": 34.066,
+        "protection": 2.129,
+        "equipment": 1.277,
+        "platform": 5.11,
+        "lines": [
+          {
+            "label": "pet 50.0 kg x 0.8 TND/kg",
+            "amount": 40.0,
+            "explanation_key": "base_material",
+            "detail": {
+              "material": "pet",
+              "kg": 50.0,
+              "price_per_kg": 0.8
+            }
+          },
+          {
+            "label": "distance 6.454 km after the first km",
+            "amount": 2.582,
+            "explanation_key": "distance",
+            "detail": {
+              "route_km": 7.454
+            }
+          }
+        ]
+      }
+    ],
+    "missions_count": 2,
+    "areas": [
+      "bab-souika",
+      "halfaouine",
+      "bab-jedid"
+    ],
+    "totals": {
+      "total": 85.082,
+      "worker_share": 68.066,
+      "protection": 4.254,
+      "equipment": 2.552,
+      "platform": 10.21,
+      "remedina_20": 17.016
+    },
+    "totals_words": {
+      "total": {
+        "dinars": 85,
+        "millimes": 82
+      },
+      "worker_share": {
+        "dinars": 68,
+        "millimes": 66
+      },
+      "protection": {
+        "dinars": 4,
+        "millimes": 254
+      },
+      "equipment": {
+        "dinars": 2,
+        "millimes": 552
+      },
+      "platform": {
+        "dinars": 10,
+        "millimes": 210
+      },
+      "remedina_20": {
+        "dinars": 17,
+        "millimes": 16
+      }
+    },
+    "heat_blocked": [],
+    "split": {
+      "worker": 0.8,
+      "social_fund": 0.05,
+      "equipment_fund": 0.03,
+      "platform": 0.12
+    },
+    "currency": "TND",
+    "payment_note": "demo payment, no real money"
+  },
+  "deposit_total": 85.082,
+  "deposit_words": {
+    "dinars": 85,
+    "millimes": 82
+  },
+  "missions": [
+    {
+      "mission_id": "mis_86f189a170",
+      "status": "offered",
+      "worker_id": "w-am-salah",
+      "area": "bab-souika",
+      "kg": 50.0
+    },
+    {
+      "mission_id": "mis_2a06bece8c",
+      "status": "offered",
+      "worker_id": null,
+      "area": "halfaouine",
+      "kg": 50.0
+    }
+  ],
+  "created_at": "2026-12-16T01:19:27.947999",
+  "paid_at": "2026-12-16T01:19:27.980960",
+  "payment_note": "demo payment, no real money"
+}
+```
+
+
+### `GET /collab/{collab_id}/orders`
+
+*Used by:* platform. 
+
+```bash
+curl "http://localhost:8000/api/v1/collab/collab-plastique-ben-arous/orders"
+```
+
+Response (HTTP 200):
+```json
+[
+  {
+    "order_id": "ord_5cdc256c3c",
+    "collab_id": "collab-plastique-ben-arous",
+    "kind": "need",
+    "text": "J'ai besoin de 100 kg de bouteilles PET",
+    "material": "pet",
+    "material_label": {
+      "fr": "Bouteilles plastique (PET)",
+      "en": "PET plastic bottles",
+      "ar": "قوارير بلاستيك (PET)"
+    },
+    "quantity": 100.0,
+    "unit": "kg",
+    "kg": 100.0,
+    "deadline": null,
+    "worker_type": "collector",
+    "from_partner_id": null,
+    "to_partner_id": "collab-plastique-ben-arous",
+    "status": "published",
+    "plan": {
+      "kind": "need",
+      "material": "pet",
+      "kg": 100.0,
+      "worker_type": "collector",
+      "from_partner_id": null,
+      "to_partner_id": "collab-plastique-ben-arous",
+      "from_name": null,
+      "to_name": "Recyclage Plastique Ben Arous",
+      "missions": [
+        {
+          "index": 1,
+          "area": "bab-souika",
+          "kg": 50.0,
+          "route_km": 7.249,
+          "heat_level": "normal",
+          "window": "07:30-09:00",
+          "mission_type": "collection",
+          "total": 42.5,
+          "worker_share": 34.0,
+          "protection": 2.125,
+          "equipment": 1.275,
+          "platform": 5.1,
+          "lines": [
+            {
+              "label": "pet 50.0 kg x 0.8 TND/kg",
+              "amount": 40.0,
+              "explanation_key": "base_material",
+              "detail": {
+                "material": "pet",
+                "kg": 50.0,
+                "price_per_kg": 0.8
+              }
+            },
+            {
+              "label": "distance 6.249 km after the first km",
+              "amount": 2.5,
+              "explanation_key": "distance",
+              "detail": {
+                "route_km": 7.249
+              }
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "area": "halfaouine",
+          "kg": 50.0,
+          "route_km": 7.454,
+          "heat_level": "normal",
+          "window": "07:30-09:00",
+          "mission_type": "collection",
+          "total": 42.582,
+          "worker_share": 34.066,
+          "protection": 2.129,
+          "equipment": 1.277,
+          "platform": 5.11,
+          "lines": [
+            {
+              "label": "pet 50.0 kg x 0.8 TND/kg",
+              "amount": 40.0,
+              "explanation_key": "base_material",
+              "detail": {
+                "material": "pet",
+                "kg": 50.0,
+                "price_per_kg": 0.8
+              }
+            },
+            {
+              "label": "distance 6.454 km after the first km",
+              "amount": 2.582,
+              "explanation_key": "distance",
+              "detail": {
+                "route_km": 7.454
+              }
+            }
+          ]
+        }
+      ],
+      "missions_count": 2,
+      "areas": [
+        "bab-souika",
+        "halfaouine",
+        "bab-jedid"
+      ],
+      "totals": {
+        "total": 85.082,
+        "worker_share": 68.066,
+        "protection": 4.254,
+        "equipment": 2.552,
+        "platform": 10.21,
+        "remedina_20": 17.016
+      },
+      "totals_words": {
+        "total": {
+          "dinars": 85,
+          "millimes": 82
+        },
+        "worker_share": {
+          "dinars": 68,
+          "millimes": 66
+        },
+        "protection": {
+          "dinars": 4,
+          "millimes": 254
+        },
+        "equipment": {
+          "dinars": 2,
+          "millimes": 552
+        },
+        "platform": {
+          "dinars": 10,
+          "millimes": 210
+        },
+        "remedina_20": {
+          "dinars": 17,
+          "millimes": 16
+        }
+      },
+      "heat_blocked": [],
+      "split": {
+        "worker": 0.8,
+        "social_fund": 0.05,
+        "equipment_fund": 0.03,
+        "platform": 0.12
+      },
+      "currency": "TND",
+      "payment_note": "demo payment, no real money"
+    },
+    "deposit_total": 85.082,
+    "deposit_words": {
+      "dinars": 85,
+      "millimes": 82
+    },
+    "missions": [
+      {
+        "mission_id": "mis_86f189a170",
+        "status": "offered",
+        "worker_id": "w-am-salah",
+        "area": "bab-souika",
+        "kg": 50.0
+      },
+      {
+        "mission_id": "mis_2a06bece8c",
+        "status": "offered",
+        "worker_id": null,
+        "area": "halfaouine",
+        "kg": 50.0
+      }
+    ],
+    "created_at": "2026-12-16T01:19:27.947999",
+    "paid_at": "2026-12-16T01:19:27.980960",
+    "payment_note": "demo payment, no real money"
+  }
+]
+```
+
+
+### `GET /collab/{collab_id}/arriving`
+
+*Used by:* platform (End of mission). Accepted / in-progress missions; `worker_qr` = card id or QR token.
+
+```bash
+curl "http://localhost:8000/api/v1/collab/collab-plastique-ben-arous/arriving?worker_qr=CARD-0001"
+```
+
+Response (HTTP 200):
+```json
+[
+  {
+    "mission_id": "mis_86f189a170",
+    "type": "collection",
+    "status": "accepted",
+    "kind": "need",
+    "order_id": "ord_5cdc256c3c",
+    "materials": [
+      "pet"
+    ],
+    "est_kg": {
+      "pet": 50.0
+    },
+    "real_kg": {},
+    "worker_id": "w-am-salah",
+    "worker_display": "Am Salah",
+    "worker_type": "collector",
+    "area": "bab-souika",
+    "window": "07:30-09:00",
+    "date": "2026-12-16",
+    "total_tnd": 42.5,
+    "worker_share_tnd": 34.0,
+    "price_kind": "estimate",
+    "escrow_status": "held",
+    "from_partner_id": null,
+    "to_partner_id": "collab-plastique-ben-arous"
+  }
+]
+```
+
+
+### `POST /collab/{collab_id}/missions/{mission_id}/end`
+
+*Used by:* platform (End of mission). multipart `weights` (JSON) + `photos` (several) + optional `worker_qr`. AI count with boxes; `delivered_verified` or `needs_review`; `amount_to_pay` IN CASH.
+
+```bash
+curl -X POST "http://localhost:8000/api/v1/collab/collab-plastique-ben-arous/missions/MISSION_ID/end" -F 'weights={"pet": 50}' -F "worker_qr=CARD-0001" -F "photos=@photo1.jpg" -F "photos=@photo2.jpg"
+```
+
+Response (HTTP 200):
+```json
+{
+  "mission": {
+    "mission_id": "mis_86f189a170",
+    "type": "collection",
+    "status": "delivered_verified",
+    "worker_id": "w-am-salah",
+    "neighbourhood_id": "bab-souika",
+    "area": "bab-souika",
+    "homes": 0,
+    "bag_ids": [],
+    "stops": 1,
+    "route_km": 7.249,
+    "medina_flag": false,
+    "from_partner_id": null,
+    "to_partner_id": "collab-plastique-ben-arous",
+    "scheduled_start": "2026-12-16T07:30:00",
+    "scheduled_end": "2026-12-16T09:00:00",
+    "window": "07:30-09:00",
+    "est_kg": {
+      "pet": 50.0
+    },
+    "total_tnd": 46.75,
+    "worker_share_tnd": 37.4,
+    "price_quote_id": "pq_e917b47b3a",
+    "verification": {
+      "status": "delivered_verified",
+      "coherent": true,
+      "vision_status": "ok",
+      "reasons": []
+    },
+    "collab_order_id": "ord_5cdc256c3c"
+  },
+  "verification": {
+    "verification_id": "dlv_8e90b4e1d8",
+    "status": "delivered_verified",
+    "coherent": true,
+    "reasons": [],
+    "vision_status": "ok",
+    "photo_counts": {
+      "pet": 2
+    },
+    "weights": {
+      "pet": 50.0
+    },
+    "partner_id": "collab-plastique-ben-arous",
+    "photo_stored": true,
+    "worker_qr": "card",
+    "details": {
+      "est_kg_total": 50.0,
+      "real_kg_total": 50.0,
+      "kg_ratio": 1.0,
+      "photo_vs_weights": {
+        "pet": {
+          "photo_kg": 0.06,
+          "weighed_kg": 50.0,
+          "tolerance_kg": 25.0
+        }
+      },
+      "photo_rule": "overcount_only"
+    }
+  },
+  "quote": {
+    "quote_id": "pq_e917b47b3a",
+    "mission_id": "mis_86f189a170",
+    "kind": "final",
+    "lines": [
+      {
+        "label": "pet 50.0 kg x 0.8 TND/kg",
+        "amount": 40.0,
+        "explanation_key": "base_material",
+        "detail": {
+          "material": "pet",
+          "kg": 50.0,
+          "price_per_kg": 0.8
+        }
+      },
+      {
+        "label": "distance 6.249 km after the first km",
+        "amount": 2.5,
+        "explanation_key": "distance",
+        "detail": {
+          "route_km": 7.249
+        }
+      },
+      {
+        "label": "quality bonus 10%",
+        "amount": 4.25,
+        "explanation_key": "quality_bonus",
+        "detail": {}
+      }
+    ],
+    "total": 46.75,
+    "total_display": "46.8 TND",
+    "worker_share": 37.4,
+    "worker_share_display": "37.4 TND",
+    "social": 2.338,
+    "equipment": 1.403,
+    "platform": 5.609,
+    "split": {
+      "worker": 0.8,
+      "social_fund": 0.05,
+      "equipment_fund": 0.03,
+      "platform": 0.12
+    },
+    "floor_applied": false,
+    "floor": 27.5,
+    "inputs": {
+      "kg": {
+        "pet": 50.0
+      },
+      "route_km": 7.249,
+      "stops": 1,
+      "medina_flag": false,
+      "quality_ok": true,
+      "heat_level": "normal",
+      "floor": 27.5,
+      "subtotal": 42.5,
+      "bonus": 4.25,
+      "guaranteed_min": 42.5
+    },
+    "currency": "TND",
+    "created_at": "2026-12-16T01:19:28.289968"
+  },
+  "payment": {
+    "payment_id": "pay_5e900bb0ba",
+    "amount": 37.4,
+    "method": "cash",
+    "status": "due",
+    "paid_by": null
+  },
+  "amount_to_pay": 37.4,
+  "amount_to_pay_words": {
+    "dinars": 37,
+    "millimes": 400
+  },
+  "payout_mode": "daily",
+  "bags_credited": 0,
+  "vision": {
+    "status": "ok",
+    "photos": [
+      {
+        "index": 0,
+        "width": 320,
+        "height": 240,
+        "detections": [
+          {
+            "label": "pet",
+            "confidence": 0.6968,
+            "box": [
+              19,
+              40,
+              292,
+              145
+            ],
+            "low_confidence_class": false
+          },
+          {
+            "label": "pet",
+            "confidence": 0.4385,
+            "box": [
+              208,
+              168,
+              242,
+              202
+            ],
+            "low_confidence_class": false
+          }
+        ],
+        "status": "ok"
+      }
+    ],
+    "counts": {
+      "pet": 2
+    },
+    "low_confidence_counts": {},
+    "low_confidence_classes": [
+      "cardboard"
+    ]
+  },
+  "photos_stored": 1,
+  "escrow": {
+    "escrow_id": "esc_6413cc2d8e",
+    "order_id": "ord_5cdc256c3c",
+    "mission_id": "mis_86f189a170",
+    "collab_id": "collab-plastique-ben-arous",
+    "deposit": 42.5,
+    "protection": 2.125,
+    "equipment": 1.275,
+    "platform": 5.1,
+    "remedina_20": 8.5,
+    "held": 34.0,
+    "status": "awaiting_cash",
+    "final_total": 46.75,
+    "cash_to_pay": 37.4,
+    "worker_answer": null,
+    "answer_via": null,
+    "released_amount": 0.0,
+    "used_for_worker": 0.0,
+    "extra_due": 0.8499999999999996,
+    "alert_id": null,
+    "cash_declared_at": null,
+    "closed_at": null,
+    "deposit_words": {
+      "dinars": 42,
+      "millimes": 500
+    },
+    "held_words": {
+      "dinars": 34,
+      "millimes": 0
+    },
+    "cash_to_pay_words": {
+      "dinars": 37,
+      "millimes": 400
+    },
+    "released_amount_words": {
+      "dinars": 0,
+      "millimes": 0
+    },
+    "used_for_worker_words": {
+      "dinars": 0,
+      "millimes": 0
+    }
+  },
+  "cash_only": true
+}
+```
+
+
+### `POST /collab/{collab_id}/missions/{mission_id}/cash-paid`
+
+*Used by:* platform. 'I paid the worker in cash' -> payout recorded + Rafiq `payment_check` call (n8n `events/payment_check`, direct Pipecat fallback).
+
+```bash
+curl -X POST "http://localhost:8000/api/v1/collab/collab-plastique-ben-arous/missions/MISSION_ID/cash-paid"
+```
+
+Response (HTTP 200):
+```json
+{
+  "ok": true,
+  "payout": {
+    "ok": true,
+    "mission_id": "mis_86f189a170",
+    "worker_id": "w-am-salah",
+    "amount": 37.4,
+    "method": "cash",
+    "paid_by": "partner",
+    "payer_id": "collab-plastique-ben-arous",
+    "payment_ids": [
+      "pay_5e900bb0ba"
+    ],
+    "amount_words": {
+      "dinars": 37,
+      "millimes": 400
+    },
+    "paid_at": "2026-12-16T01:19:28.318760"
+  },
+  "escrow": {
+    "escrow_id": "esc_6413cc2d8e",
+    "order_id": "ord_5cdc256c3c",
+    "mission_id": "mis_86f189a170",
+    "collab_id": "collab-plastique-ben-arous",
+    "deposit": 42.5,
+    "protection": 2.125,
+    "equipment": 1.275,
+    "platform": 5.1,
+    "remedina_20": 8.5,
+    "held": 34.0,
+    "status": "cash_declared",
+    "final_total": 46.75,
+    "cash_to_pay": 37.4,
+    "worker_answer": null,
+    "answer_via": null,
+    "released_amount": 0.0,
+    "used_for_worker": 0.0,
+    "extra_due": 0.8499999999999996,
+    "alert_id": null,
+    "cash_declared_at": "2026-12-16T01:19:28.318905",
+    "closed_at": null,
+    "deposit_words": {
+      "dinars": 42,
+      "millimes": 500
+    },
+    "held_words": {
+      "dinars": 34,
+      "millimes": 0
+    },
+    "cash_to_pay_words": {
+      "dinars": 37,
+      "millimes": 400
+    },
+    "released_amount_words": {
+      "dinars": 0,
+      "millimes": 0
+    },
+    "used_for_worker_words": {
+      "dinars": 0,
+      "millimes": 0
+    }
+  },
+  "call": {
+    "status": "queued",
+    "reason": "payment_check"
+  }
+}
+```
+
+
+### `POST /collab/missions/{mission_id}/payment-check`
+
+*Used by:* Rafiq / dashboard demo. Worker's answer. `received=true` -> hold released; `false` -> `payment_dispute`, the hold pays the worker via the micro-point, urgent alert. Rafiq uses the tool `confirm_cash_received` (same logic).
+
+```bash
+curl -X POST "http://localhost:8000/api/v1/collab/missions/MISSION_ID/payment-check" -H "Content-Type: application/json" \
+  -d '{"received": true, "via": "voice"}'
+```
+
+Response (HTTP 200):
+```json
+{
+  "ok": true,
+  "answer": "yes",
+  "escrow": {
+    "escrow_id": "esc_6413cc2d8e",
+    "order_id": "ord_5cdc256c3c",
+    "mission_id": "mis_86f189a170",
+    "collab_id": "collab-plastique-ben-arous",
+    "deposit": 42.5,
+    "protection": 2.125,
+    "equipment": 1.275,
+    "platform": 5.1,
+    "remedina_20": 8.5,
+    "held": 34.0,
+    "status": "released",
+    "final_total": 46.75,
+    "cash_to_pay": 37.4,
+    "worker_answer": "yes",
+    "answer_via": "voice",
+    "released_amount": 34.0,
+    "used_for_worker": 0.0,
+    "extra_due": 0.8499999999999996,
+    "alert_id": null,
+    "cash_declared_at": "2026-12-16T01:19:28.318905",
+    "closed_at": "2026-12-16T01:19:32.654305",
+    "deposit_words": {
+      "dinars": 42,
+      "millimes": 500
+    },
+    "held_words": {
+      "dinars": 34,
+      "millimes": 0
+    },
+    "cash_to_pay_words": {
+      "dinars": 37,
+      "millimes": 400
+    },
+    "released_amount_words": {
+      "dinars": 34,
+      "millimes": 0
+    },
+    "used_for_worker_words": {
+      "dinars": 0,
+      "millimes": 0
+    }
+  },
+  "mission_status": "delivered_verified",
+  "released": 34.0,
+  "released_words": {
+    "dinars": 34,
+    "millimes": 0
+  }
+}
+```
+
+
+### `GET /collab/{collab_id}/payments`
+
+*Used by:* platform (Payments). Deposits, 20%, held, cash paid, released, disputes.
+
+```bash
+curl "http://localhost:8000/api/v1/collab/collab-plastique-ben-arous/payments"
+```
+
+Response (HTTP 200):
+```json
+{
+  "collab_id": "collab-plastique-ben-arous",
+  "rows": [
+    {
+      "escrow_id": "esc_6f64ba2dd3",
+      "order_id": "ord_5cdc256c3c",
+      "mission_id": "mis_2a06bece8c",
+      "collab_id": "collab-plastique-ben-arous",
+      "deposit": 42.582,
+      "protection": 2.129,
+      "equipment": 1.277,
+      "platform": 5.11,
+      "remedina_20": 8.516,
+      "held": 34.066,
+      "status": "held",
+      "final_total": null,
+      "cash_to_pay": null,
+      "worker_answer": null,
+      "answer_via": null,
+      "released_amount": 0.0,
+      "used_for_worker": 0.0,
+      "extra_due": 0.0,
+      "alert_id": null,
+      "cash_declared_at": null,
+      "closed_at": null,
+      "deposit_words": {
+        "dinars": 42,
+        "millimes": 582
+      },
+      "held_words": {
+        "dinars": 34,
+        "millimes": 66
+      },
+      "cash_to_pay_words": null,
+      "released_amount_words": {
+        "dinars": 0,
+        "millimes": 0
+      },
+      "used_for_worker_words": {
+        "dinars": 0,
+        "millimes": 0
+      },
+      "mission_status": "offered",
+      "worker_display": null,
+      "material": "pet"
+    },
+    {
+      "escrow_id": "esc_6413cc2d8e",
+      "order_id": "ord_5cdc256c3c",
+      "mission_id": "mis_86f189a170",
+      "collab_id": "collab-plastique-ben-arous",
+      "deposit": 42.5,
+      "protection": 2.125,
+      "equipment": 1.275,
+      "platform": 5.1,
+      "remedina_20": 8.5,
+      "held": 34.0,
+      "status": "released",
+      "final_total": 46.75,
+      "cash_to_pay": 37.4,
+      "worker_answer": "yes",
+      "answer_via": "voice",
+      "released_amount": 34.0,
+      "used_for_worker": 0.0,
+      "extra_due": 0.8499999999999996,
+      "alert_id": null,
+      "cash_declared_at": "2026-12-16T01:19:28.318905",
+      "closed_at": "2026-12-16T01:19:32.654305",
+      "deposit_words": {
+        "dinars": 42,
+        "millimes": 500
+      },
+      "held_words": {
+        "dinars": 34,
+        "millimes": 0
+      },
+      "cash_to_pay_words": {
+        "dinars": 37,
+        "millimes": 400
+      },
+      "released_amount_words": {
+        "dinars": 34,
+        "millimes": 0
+      },
+      "used_for_worker_words": {
+        "dinars": 0,
+        "millimes": 0
+      },
+      "mission_status": "delivered_verified",
+      "worker_display": "Am Salah",
+      "material": "pet"
+    }
+  ],
+  "totals": {
+    "deposits_paid": 85.082,
+    "remedina_20": 17.016,
+    "protection": 4.254,
+    "equipment": 2.552,
+    "platform": 10.21,
+    "held_total": 68.066,
+    "held_now": 34.066,
+    "cash_paid_to_workers": 37.4,
+    "released": 34.0,
+    "used_for_workers_in_disputes": 0.0,
+    "extra_due": 0.85,
+    "disputes": 0
+  },
+  "totals_words": {
+    "deposits_paid": {
+      "dinars": 85,
+      "millimes": 82
+    },
+    "remedina_20": {
+      "dinars": 17,
+      "millimes": 16
+    },
+    "protection": {
+      "dinars": 4,
+      "millimes": 254
+    },
+    "equipment": {
+      "dinars": 2,
+      "millimes": 552
+    },
+    "platform": {
+      "dinars": 10,
+      "millimes": 210
+    },
+    "held_total": {
+      "dinars": 68,
+      "millimes": 66
+    },
+    "held_now": {
+      "dinars": 34,
+      "millimes": 66
+    },
+    "cash_paid_to_workers": {
+      "dinars": 37,
+      "millimes": 400
+    },
+    "released": {
+      "dinars": 34,
+      "millimes": 0
+    },
+    "used_for_workers_in_disputes": {
+      "dinars": 0,
+      "millimes": 0
+    },
+    "extra_due": {
+      "dinars": 0,
+      "millimes": 850
+    }
+  },
+  "payment_note": "demo payment, no real money",
+  "cash_rule": "the worker's 80% is paid by you IN CASH ONLY, at delivery"
+}
+```
+
+
+### `GET /collab/{collab_id}/missions`
+
+*Used by:* platform (History). Filters `status`, `material`, `date_from`, `date_to`.
+
+```bash
+curl "http://localhost:8000/api/v1/collab/collab-plastique-ben-arous/missions"
+```
+
+Response (HTTP 200):
+```json
+[
+  {
+    "mission_id": "mis_2a06bece8c",
+    "type": "collection",
+    "status": "offered",
+    "kind": "need",
+    "order_id": "ord_5cdc256c3c",
+    "materials": [
+      "pet"
+    ],
+    "est_kg": {
+      "pet": 50.0
+    },
+    "real_kg": {},
+    "worker_id": null,
+    "worker_display": null,
+    "worker_type": "collector",
+    "area": "halfaouine",
+    "window": "07:30-09:00",
+    "date": "2026-12-16",
+    "total_tnd": 42.582,
+    "worker_share_tnd": 34.066,
+    "price_kind": "estimate",
+    "escrow_status": "held",
+    "from_partner_id": null,
+    "to_partner_id": "collab-plastique-ben-arous"
+  },
+  {
+    "mission_id": "mis_86f189a170",
+    "type": "collection",
+    "status": "delivered_verified",
+    "kind": "need",
+    "order_id": "ord_5cdc256c3c",
+    "materials": [
+      "pet"
+    ],
+    "est_kg": {
+      "pet": 50.0
+    },
+    "real_kg": {
+      "pet": 50.0
+    },
+    "worker_id": "w-am-salah",
+    "worker_display": "Am Salah",
+    "worker_type": "collector",
+    "area": "bab-souika",
+    "window": "07:30-09:00",
+    "date": "2026-12-16",
+    "total_tnd": 46.75,
+    "worker_share_tnd": 37.4,
+    "price_kind": "final",
+    "escrow_status": "released",
+    "from_partner_id": null,
+    "to_partner_id": "collab-plastique-ben-arous"
+  }
+]
+```
+
+
+### `GET /collab/{collab_id}/reports/esg`
+
+*Used by:* platform (Reports). kg by material, CO2e avoided with the formula.
+
+```bash
+curl "http://localhost:8000/api/v1/collab/collab-plastique-ben-arous/reports/esg"
+```
+
+Response (HTTP 200):
+```json
+{
+  "collab_id": "collab-plastique-ben-arous",
+  "missions_done": 1,
+  "by_material": [
+    {
+      "material": "pet",
+      "kg": 50.0,
+      "co2_factor": 1.5,
+      "co2e_avoided_kg": 75.0
+    }
+  ],
+  "total_kg": 50.0,
+  "co2e_avoided_kg": 75.0,
+  "co2_formula": "CO2e avoided (kg) = sum over materials of kg recycled x factor (kg CO2e / kg); factors DEMO from config_demo.yaml esg.co2_avoided_per_kg",
+  "co2_factors": {
+    "pet": 1.5,
+    "can": 9.0,
+    "cardboard": 0.9,
+    "glass": 0.3,
+    "organic": 0.5,
+    "wood": 0.4
+  },
+  "workers_paid": 1,
+  "worker_income_paid": 37.4,
+  "protection_contributions": 2.338,
+  "equipment_contributions": 1.403,
+  "disputes": 0,
+  "data_status": "DEMO"
+}
+```
+
+
+### `GET /collab/{collab_id}/reports/esg.csv`
+
+*Used by:* platform. 
+
+```bash
+curl "http://localhost:8000/api/v1/collab/collab-plastique-ben-arous/reports/esg.csv"
+```
+
+Response (`text/csv`):
+```csv
+collab_id,material,kg,co2_factor_kg_per_kg,co2e_avoided_kg,data_status
+collab-plastique-ben-arous,pet,50.0,1.5,75.0,DEMO
+
+missions_done,1
+workers_paid,1
+worker_income_paid_tnd,37.4
+protection_contributions_tnd,2.338
+equipment_contributions_tnd,1.403
+formula,CO2e avoided (kg) = sum over materials of kg recycled x factor (kg CO2e / kg); factors DEMO from config_demo.yaml esg.co2_avoided_per_kg
+```
+
+
+### `GET /collab/{collab_id}/reports/missions.csv`
+
+*Used by:* platform. 
+
+```bash
+curl "http://localhost:8000/api/v1/collab/collab-plastique-ben-arous/reports/missions.csv"
+```
+
+Response (`text/csv`):
+```csv
+mission_id,date,kind,status,materials,est_kg,real_kg,worker,total_tnd,worker_share_tnd,hold_status
+mis_2a06bece8c,2026-12-16,need,offered,pet,"{""pet"": 50.0}",{},-,42.582,34.066,held
+mis_86f189a170,2026-12-16,need,delivered_verified,pet,"{""pet"": 50.0}","{""pet"": 50.0}",Am Salah,46.75,37.4,released
 ```
 
 
@@ -2409,3 +4912,4 @@ Trigger events without the game: `curl -X POST http://localhost:8000/api/v1/admi
 
 ## 9. Changelog
 - v0.1.0 (Dec 15, overnight): first version.
+- Dec 16: collaborator platform (section 7b), `POST /vision/detect`, Rafiq tool `confirm_cash_received`, mission status `payment_dispute`, `collab_order_id` in mission objects, demo steps `collab_publish_need`, `collab_end_of_mission`, `payment_check_yes`, `payment_check_no`. Additions only; game endpoints unchanged.

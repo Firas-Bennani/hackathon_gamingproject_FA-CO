@@ -557,6 +557,7 @@ def payments_view(db: Session, collab_id: str) -> dict[str, Any]:
         "remedina_20": msum(msum([e.protection, e.equipment, e.platform]) for e in es),
         "protection": msum(e.protection for e in es), "equipment": msum(e.equipment for e in es),
         "platform": msum(e.platform for e in es),
+        "held_total": msum(e.held for e in es),  # 80% of every deposit (held now + released + used in disputes)
         "held_now": msum(e.held for e in es if e.status in HELD_NOW),
         "cash_paid_to_workers": msum(e.cash_to_pay or 0 for e in es if e.status in ("cash_declared", "released")),
         "released": msum(e.released_amount for e in es),

@@ -1,0 +1,662 @@
+[
+ {
+  "file": "fr_laptop_01_supply.png",
+  "lang": "fr",
+  "size": "laptop",
+  "page": "supply",
+  "overflow": false,
+  "dir": "ltr",
+  "scrollW": 1440,
+  "navRight": false
+ },
+ {
+  "file": "fr_laptop_02a_create_ai_card.png",
+  "lang": "fr",
+  "size": "laptop",
+  "page": "create",
+  "overflow": false,
+  "dir": "ltr",
+  "scrollW": 1440,
+  "navRight": false
+ },
+ {
+  "file": "fr_laptop_02b_create_checkout.png",
+  "lang": "fr",
+  "size": "laptop",
+  "page": "create",
+  "overflow": false,
+  "dir": "ltr",
+  "scrollW": 1440,
+  "navRight": false
+ },
+ {
+  "file": "fr_laptop_03_collaborators.png",
+  "lang": "fr",
+  "size": "laptop",
+  "page": "collaborators",
+  "overflow": false,
+  "dir": "ltr",
+  "scrollW": 1440,
+  "navRight": false
+ },
+ {
+  "file": "fr_laptop_04_history.png",
+  "lang": "fr",
+  "size": "laptop",
+  "page": "history",
+  "overflow": false,
+  "dir": "ltr",
+  "scrollW": 1440,
+  "navRight": false
+ },
+ {
+  "file": "fr_laptop_05_payments.png",
+  "lang": "fr",
+  "size": "laptop",
+  "page": "payments",
+  "overflow": false,
+  "dir": "ltr",
+  "scrollW": 1440,
+  "navRight": false
+ },
+ {
+  "file": "fr_laptop_06_reports.png",
+  "lang": "fr",
+  "size": "laptop",
+  "page": "reports",
+  "overflow": false,
+  "dir": "ltr",
+  "scrollW": 1440,
+  "navRight": false
+ },
+ {
+  "file": "fr_laptop_07a_end_select.png",
+  "lang": "fr",
+  "size": "laptop",
+  "page": "end",
+  "overflow": false,
+  "dir": "ltr",
+  "scrollW": 1440,
+  "navRight": false
+ },
+ {
+  "file": "fr_laptop_07b_end_photos.png",
+  "lang": "fr",
+  "size": "laptop",
+  "page": "end",
+  "overflow": false,
+  "dir": "ltr",
+  "scrollW": 1440,
+  "navRight": false
+ },
+ {
+  "file": "fr_laptop_07c_end_pay_cash.png",
+  "lang": "fr",
+  "size": "laptop",
+  "page": "end",
+  "overflow": false,
+  "dir": "ltr",
+  "scrollW": 1440,
+  "navRight": false
+ },
+ {
+  "file": "fr_laptop_07d_end_rafiq_call.png",
+  "lang": "fr",
+  "size": "laptop",
+  "page": "end",
+  "overflow": false,
+  "dir": "ltr",
+  "scrollW": 1440,
+  "navRight": false
+ },
+ {
+  "file": "fr_tablet_01_supply.png",
+  "lang": "fr",
+  "size": "tablet",
+  "page": "supply",
+  "overflow": false,
+  "dir": "ltr",
+  "scrollW": 820,
+  "navRight": true
+ },
+ {
+  "file": "fr_tablet_02a_create_ai_card.png",
+  "lang": "fr",
+  "size": "tablet",
+  "page": "create",
+  "overflow": false,
+  "dir": "ltr",
+  "scrollW": 820,
+  "navRight": true
+ },
+ {
+  "file": "fr_tablet_02b_create_checkout.png",
+  "lang": "fr",
+  "size": "tablet",
+  "page": "create",
+  "overflow": false,
+  "dir": "ltr",
+  "scrollW": 820,
+  "navRight": true
+ },
+ {
+  "file": "fr_tablet_03_collaborators.png",
+  "lang": "fr",
+  "size": "tablet",
+  "page": "collaborators",
+  "overflow": false,
+  "dir": "ltr",
+  "scrollW": 820,
+  "navRight": true
+ },
+ {
+  "file": "fr_tablet_04_history.png",
+  "lang": "fr",
+  "size": "tablet",
+  "page": "history",
+  "overflow": false,
+  "dir": "ltr",
+  "scrollW": 820,
+  "navRight": true
+ },
+ {
+  "file": "fr_tablet_05_payments.png",
+  "lang": "fr",
+  "size": "tablet",
+  "page": "payments",
+  "overflow": false,
+  "dir": "ltr",
+  "scrollW": 820,
+  "navRight": true
+ },
+ {
+  "file": "fr_tablet_06_reports.png",
+  "lang": "fr",
+  "size": "tablet",
+  "page": "reports",
+  "overflow": false,
+  "dir": "ltr",
+  "scrollW": 820,
+  "navRight": true
+ },
+ {
+  "file": "fr_tablet_07a_end_select.png",
+  "lang": "fr",
+  "size": "tablet",
+  "page": "end",
+  "overflow": false,
+  "dir": "ltr",
+  "scrollW": 820,
+  "navRight": true
+ },
+ {
+  "file": "fr_tablet_07b_end_photos.png",
+  "lang": "fr",
+  "size": "tablet",
+  "page": "end",
+  "overflow": false,
+  "dir": "ltr",
+  "scrollW": 820,
+  "navRight": true
+ },
+ {
+  "file": "fr_tablet_07c_end_pay_cash.png",
+  "lang": "fr",
+  "size": "tablet",
+  "page": "end",
+  "overflow": false,
+  "dir": "ltr",
+  "scrollW": 820,
+  "navRight": true
+ },
+ {
+  "file": "fr_tablet_07d_end_rafiq_call.png",
+  "lang": "fr",
+  "size": "tablet",
+  "page": "end",
+  "overflow": false,
+  "dir": "ltr",
+  "scrollW": 820,
+  "navRight": true
+ },
+ {
+  "file": "en_laptop_01_supply.png",
+  "lang": "en",
+  "size": "laptop",
+  "page": "supply",
+  "overflow": false,
+  "dir": "ltr",
+  "scrollW": 1440,
+  "navRight": false
+ },
+ {
+  "file": "en_laptop_02a_create_ai_card.png",
+  "lang": "en",
+  "size": "laptop",
+  "page": "create",
+  "overflow": false,
+  "dir": "ltr",
+  "scrollW": 1440,
+  "navRight": false
+ },
+ {
+  "file": "en_laptop_02b_create_checkout.png",
+  "lang": "en",
+  "size": "laptop",
+  "page": "create",
+  "overflow": false,
+  "dir": "ltr",
+  "scrollW": 1440,
+  "navRight": false
+ },
+ {
+  "file": "en_laptop_03_collaborators.png",
+  "lang": "en",
+  "size": "laptop",
+  "page": "collaborators",
+  "overflow": false,
+  "dir": "ltr",
+  "scrollW": 1440,
+  "navRight": false
+ },
+ {
+  "file": "en_laptop_04_history.png",
+  "lang": "en",
+  "size": "laptop",
+  "page": "history",
+  "overflow": false,
+  "dir": "ltr",
+  "scrollW": 1440,
+  "navRight": false
+ },
+ {
+  "file": "en_laptop_05_payments.png",
+  "lang": "en",
+  "size": "laptop",
+  "page": "payments",
+  "overflow": false,
+  "dir": "ltr",
+  "scrollW": 1440,
+  "navRight": false
+ },
+ {
+  "file": "en_laptop_06_reports.png",
+  "lang": "en",
+  "size": "laptop",
+  "page": "reports",
+  "overflow": false,
+  "dir": "ltr",
+  "scrollW": 1440,
+  "navRight": false
+ },
+ {
+  "file": "en_laptop_07a_end_select.png",
+  "lang": "en",
+  "size": "laptop",
+  "page": "end",
+  "overflow": false,
+  "dir": "ltr",
+  "scrollW": 1440,
+  "navRight": false
+ },
+ {
+  "file": "en_laptop_07b_end_photos.png",
+  "lang": "en",
+  "size": "laptop",
+  "page": "end",
+  "overflow": false,
+  "dir": "ltr",
+  "scrollW": 1440,
+  "navRight": false
+ },
+ {
+  "file": "en_laptop_07c_end_pay_cash.png",
+  "lang": "en",
+  "size": "laptop",
+  "page": "end",
+  "overflow": false,
+  "dir": "ltr",
+  "scrollW": 1440,
+  "navRight": false
+ },
+ {
+  "file": "en_laptop_07d_end_rafiq_call.png",
+  "lang": "en",
+  "size": "laptop",
+  "page": "end",
+  "overflow": false,
+  "dir": "ltr",
+  "scrollW": 1440,
+  "navRight": false
+ },
+ {
+  "file": "en_tablet_01_supply.png",
+  "lang": "en",
+  "size": "tablet",
+  "page": "supply",
+  "overflow": false,
+  "dir": "ltr",
+  "scrollW": 820,
+  "navRight": true
+ },
+ {
+  "file": "en_tablet_02a_create_ai_card.png",
+  "lang": "en",
+  "size": "tablet",
+  "page": "create",
+  "overflow": false,
+  "dir": "ltr",
+  "scrollW": 820,
+  "navRight": true
+ },
+ {
+  "file": "en_tablet_02b_create_checkout.png",
+  "lang": "en",
+  "size": "tablet",
+  "page": "create",
+  "overflow": false,
+  "dir": "ltr",
+  "scrollW": 820,
+  "navRight": true
+ },
+ {
+  "file": "en_tablet_03_collaborators.png",
+  "lang": "en",
+  "size": "tablet",
+  "page": "collaborators",
+  "overflow": false,
+  "dir": "ltr",
+  "scrollW": 820,
+  "navRight": true
+ },
+ {
+  "file": "en_tablet_04_history.png",
+  "lang": "en",
+  "size": "tablet",
+  "page": "history",
+  "overflow": false,
+  "dir": "ltr",
+  "scrollW": 820,
+  "navRight": true
+ },
+ {
+  "file": "en_tablet_05_payments.png",
+  "lang": "en",
+  "size": "tablet",
+  "page": "payments",
+  "overflow": false,
+  "dir": "ltr",
+  "scrollW": 820,
+  "navRight": true
+ },
+ {
+  "file": "en_tablet_06_reports.png",
+  "lang": "en",
+  "size": "tablet",
+  "page": "reports",
+  "overflow": false,
+  "dir": "ltr",
+  "scrollW": 820,
+  "navRight": true
+ },
+ {
+  "file": "en_tablet_07a_end_select.png",
+  "lang": "en",
+  "size": "tablet",
+  "page": "end",
+  "overflow": false,
+  "dir": "ltr",
+  "scrollW": 820,
+  "navRight": true
+ },
+ {
+  "file": "en_tablet_07b_end_photos.png",
+  "lang": "en",
+  "size": "tablet",
+  "page": "end",
+  "overflow": false,
+  "dir": "ltr",
+  "scrollW": 820,
+  "navRight": true
+ },
+ {
+  "file": "en_tablet_07c_end_pay_cash.png",
+  "lang": "en",
+  "size": "tablet",
+  "page": "end",
+  "overflow": false,
+  "dir": "ltr",
+  "scrollW": 820,
+  "navRight": true
+ },
+ {
+  "file": "en_tablet_07d_end_rafiq_call.png",
+  "lang": "en",
+  "size": "tablet",
+  "page": "end",
+  "overflow": false,
+  "dir": "ltr",
+  "scrollW": 820,
+  "navRight": true
+ },
+ {
+  "file": "ar_laptop_01_supply.png",
+  "lang": "ar",
+  "size": "laptop",
+  "page": "supply",
+  "overflow": false,
+  "dir": "rtl",
+  "scrollW": 1440,
+  "navRight": true
+ },
+ {
+  "file": "ar_laptop_02a_create_ai_card.png",
+  "lang": "ar",
+  "size": "laptop",
+  "page": "create",
+  "overflow": false,
+  "dir": "rtl",
+  "scrollW": 1440,
+  "navRight": true
+ },
+ {
+  "file": "ar_laptop_02b_create_checkout.png",
+  "lang": "ar",
+  "size": "laptop",
+  "page": "create",
+  "overflow": false,
+  "dir": "rtl",
+  "scrollW": 1440,
+  "navRight": true
+ },
+ {
+  "file": "ar_laptop_03_collaborators.png",
+  "lang": "ar",
+  "size": "laptop",
+  "page": "collaborators",
+  "overflow": false,
+  "dir": "rtl",
+  "scrollW": 1440,
+  "navRight": true
+ },
+ {
+  "file": "ar_laptop_04_history.png",
+  "lang": "ar",
+  "size": "laptop",
+  "page": "history",
+  "overflow": false,
+  "dir": "rtl",
+  "scrollW": 1440,
+  "navRight": true
+ },
+ {
+  "file": "ar_laptop_05_payments.png",
+  "lang": "ar",
+  "size": "laptop",
+  "page": "payments",
+  "overflow": false,
+  "dir": "rtl",
+  "scrollW": 1440,
+  "navRight": true
+ },
+ {
+  "file": "ar_laptop_06_reports.png",
+  "lang": "ar",
+  "size": "laptop",
+  "page": "reports",
+  "overflow": false,
+  "dir": "rtl",
+  "scrollW": 1440,
+  "navRight": true
+ },
+ {
+  "file": "ar_laptop_07a_end_select.png",
+  "lang": "ar",
+  "size": "laptop",
+  "page": "end",
+  "overflow": false,
+  "dir": "rtl",
+  "scrollW": 1440,
+  "navRight": true
+ },
+ {
+  "file": "ar_laptop_07b_end_photos.png",
+  "lang": "ar",
+  "size": "laptop",
+  "page": "end",
+  "overflow": false,
+  "dir": "rtl",
+  "scrollW": 1440,
+  "navRight": true
+ },
+ {
+  "file": "ar_laptop_07c_end_pay_cash.png",
+  "lang": "ar",
+  "size": "laptop",
+  "page": "end",
+  "overflow": false,
+  "dir": "rtl",
+  "scrollW": 1440,
+  "navRight": true
+ },
+ {
+  "file": "ar_laptop_07d_end_rafiq_call.png",
+  "lang": "ar",
+  "size": "laptop",
+  "page": "end",
+  "overflow": false,
+  "dir": "rtl",
+  "scrollW": 1440,
+  "navRight": true
+ },
+ {
+  "file": "ar_tablet_01_supply.png",
+  "lang": "ar",
+  "size": "tablet",
+  "page": "supply",
+  "overflow": false,
+  "dir": "rtl",
+  "scrollW": 820,
+  "navRight": true
+ },
+ {
+  "file": "ar_tablet_02a_create_ai_card.png",
+  "lang": "ar",
+  "size": "tablet",
+  "page": "create",
+  "overflow": false,
+  "dir": "rtl",
+  "scrollW": 820,
+  "navRight": true
+ },
+ {
+  "file": "ar_tablet_02b_create_checkout.png",
+  "lang": "ar",
+  "size": "tablet",
+  "page": "create",
+  "overflow": false,
+  "dir": "rtl",
+  "scrollW": 820,
+  "navRight": true
+ },
+ {
+  "file": "ar_tablet_03_collaborators.png",
+  "lang": "ar",
+  "size": "tablet",
+  "page": "collaborators",
+  "overflow": false,
+  "dir": "rtl",
+  "scrollW": 820,
+  "navRight": true
+ },
+ {
+  "file": "ar_tablet_04_history.png",
+  "lang": "ar",
+  "size": "tablet",
+  "page": "history",
+  "overflow": false,
+  "dir": "rtl",
+  "scrollW": 820,
+  "navRight": true
+ },
+ {
+  "file": "ar_tablet_05_payments.png",
+  "lang": "ar",
+  "size": "tablet",
+  "page": "payments",
+  "overflow": false,
+  "dir": "rtl",
+  "scrollW": 820,
+  "navRight": true
+ },
+ {
+  "file": "ar_tablet_06_reports.png",
+  "lang": "ar",
+  "size": "tablet",
+  "page": "reports",
+  "overflow": false,
+  "dir": "rtl",
+  "scrollW": 820,
+  "navRight": true
+ },
+ {
+  "file": "ar_tablet_07a_end_select.png",
+  "lang": "ar",
+  "size": "tablet",
+  "page": "end",
+  "overflow": false,
+  "dir": "rtl",
+  "scrollW": 820,
+  "navRight": true
+ },
+ {
+  "file": "ar_tablet_07b_end_photos.png",
+  "lang": "ar",
+  "size": "tablet",
+  "page": "end",
+  "overflow": false,
+  "dir": "rtl",
+  "scrollW": 820,
+  "navRight": true
+ },
+ {
+  "file": "ar_tablet_07c_end_pay_cash.png",
+  "lang": "ar",
+  "size": "tablet",
+  "page": "end",
+  "overflow": false,
+  "dir": "rtl",
+  "scrollW": 820,
+  "navRight": true
+ },
+ {
+  "file": "ar_tablet_07d_end_rafiq_call.png",
+  "lang": "ar",
+  "size": "tablet",
+  "page": "end",
+  "overflow": false,
+  "dir": "rtl",
+  "scrollW": 820,
+  "navRight": true
+ }
+]

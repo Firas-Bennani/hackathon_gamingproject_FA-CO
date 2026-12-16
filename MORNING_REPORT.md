@@ -12,6 +12,44 @@ copy .env.example .env        # then fill in (see "Tasks that need you")
 
 ---
 
+## 0000000. Update (16 Dec): the collaborator platform (decisions #67–#68)
+
+**Open it:** start the backend (`.venv\Scripts\python -m uvicorn app.main:app --app-dir backend --port 8000`), then go to
+**http://localhost:8000/dashboard/index.html**. Language switch FR / EN / عربي at the top right, profile switch at the top
+(default: Recyclage Plastique Ben Arous). Before a demo: `POST /api/v1/admin/demo/reset`, then the `morning` step (or run
+`scripts/run_demo.py`, which ends with a reset). Vision: `.venv\Scripts\pip install onnxruntime numpy pillow` then
+`.venv\Scripts\python scripts\install_vision_model.py` (copies Chaima's model from the team repo; without it the platform
+decides by weight and says so).
+
+**2-minute demo path (plastic recycler, French):**
+1. *Approvisionnement* (15 s): PET available by neighbourhood, from the bags citizens sorted in the game.
+2. *Créer une mission* (30 s): click *Exemple* ("J'ai besoin de 500 kg de bouteilles PET avant vendredi"), then *ReMedina AI lit*. The card shows PET, 500 kg, Friday, barbechas, 10 missions, the deposit, 80 % held, 20 % ReMedina and "vous paierez … en ESPÈCES". *Publier et payer* opens the demo checkout ("Paiement démo, aucun argent réel"): pay.
+3. *Collaborateurs* (15 s, optional): switch the profile to Menuiserie Bois Manouba: the top 3 buyers of wood, each with its reason; *Utiliser comme destination*.
+4. Worker side (15 s): Am Salah accepts one of the new missions (Rafiq or `POST /missions/{id}/accept`; `run_demo.py` / the `collab_end_of_mission` step do it).
+5. *Déclarer fin de mission* (45 s): pick Am Salah's mission (or type CARD-0001), add photos (*Photo démo* or the camera): Chaima's model draws the boxes, "L'IA a compté : …". Confirm the weight, then *Vérifier*. The big screen says "Payez … maintenant, ESPÈCES UNIQUEMENT". Click *J'ai payé le travailleur en espèces*: Rafiq calls Am Salah (needs `bot.py` running; otherwise use the demo buttons 1 / 2).
+6. *Paiements* (15 s): the hold is released (yes) or the dispute is shown, with the guarantee paying the worker (no).
+7. *Rapports*: CSV downloads and *Imprimer / PDF*.
+
+Rafiq's side of step 5, in text: `.venv\Scripts\python rafiq\text_cli.py --call-reason payment_check --mission <id>`
+(type `ey` / `la`, or `1` / `2`). Voice: `bot.py` gets `reason=payment_check` from the backend / n8n.
+
+**Status:** 307 tests pass in `.venv` and 179 in `.venv-voice`; `run_demo.py` passes **26/26** (4 new steps:
+`collab_publish_need`, `collab_end_of_mission`, `payment_check_yes`, `payment_check_no`). 66 screenshots in
+`docs/screenshots/collab/` (FR/EN/AR × laptop/tablet; 0 overflow, Arabic RTL). The 2 new n8n workflows were imported and published.
+No paid API was used: "ReMedina AI" is a dataset parser.
+
+**API contract changes (additions only):** section 7b in `docs/API_CONTRACT.md`, `POST /vision/detect`, Rafiq tool
+`confirm_cash_received`, mission status `payment_dispute`, field `collab_order_id` in mission objects. Game endpoints are
+unchanged.
+
+**Needs you:**
+- Native review of the Arabic UI (`dashboard/i18n.json`), the 4 `payment_check_*` lines, the payment-check sentences in `rafiq/confirmation.py` and the AR/Darija synonyms in `backend/app/seed/ai_demo/materials.yaml`.
+- The 4 new lines are in the audio cache (edge-tts, Darija + French). Record them for real when the Darija is reviewed.
+- Use real photos for the jury: on our synthetic `demo_delivery.jpg`, Chaima's model puts one box around 8 bottles. Cardboard is never counted (mAP50 0.04).
+- The 12 companies and 2 profiles are fictional (marked DEMO). Prices, CO2 factors and the wood price are DEMO values.
+
+---
+
 ## 000000. Update (15 Dec, ~23:15): scripted flow, ReMedina, scenario re-run, n8n without Docker (decisions #62–#65)
 
 - **Scripted flow:** the wellbeing question is asked once per call and never instead of an answer; requests are answered in the same turn.
