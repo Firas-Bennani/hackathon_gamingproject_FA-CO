@@ -33,7 +33,8 @@ namespace ReMedina.Scenes2
         GameObject _player; PlayerCombat _combat; CitizenPlayerController _ctrl;
         Canvas _hud; Text _timerText, _sortText, _banner;
         Item _carried;
-        float _timeLeft, _nextThrow;
+        float _timeLeft, _nextThrow, _pickBlockUntil;
+        GameObject _ignoreBin;
         bool _running, _over;
         int _spiritsKilled;
 
@@ -174,7 +175,7 @@ namespace ReMedina.Scenes2
                 { s.Active = false; _spiritsKilled++; S2Ui.Toast(_hud, "Esprit vaincu ! +40 points bonus", 2.5f, S2Ui.Green); }
 
             Vector3 pp = _player.transform.position;
-            if (_carried == null)
+            if (_carried == null && Time.time >= _pickBlockUntil)
             {
                 foreach (var it in _items)
                 {
@@ -183,16 +184,19 @@ namespace ReMedina.Scenes2
                 }
                 _banner.text = sorted < _items.Count ? "Ramasse un déchet" : "";
             }
-            else
+            else if (_carried != null)
             {
                 _carried.go.transform.position = pp + Vector3.up * 2.1f;
                 _banner.text = "Porte : " + _carried.kind.label + " -> bon bac";
-                foreach (var b in _bins)
+                // nearest bin in reach; the bin of a wrong drop is ignored until the player walks away from it
+                int best = -1; float bestD = 1.9f;
+                for (int i = 0; i < _bins.Count; i++)
                 {
-                    if (Flat(b.go.transform.position - pp) > 1.9f) continue;
-                    Drop(b.go, b.kind);
-                    break;
+                    float d = Flat(_bins[i].go.transform.position - pp);
+                    if (_bins[i].go == _ignoreBin) { if (d > 2.6f) _ignoreBin = null; continue; }
+                    if (d < bestD) { bestD = d; best = i; }
                 }
+                if (best >= 0) Drop(_bins[best].go, _bins[best].kind);
             }
 
             if (sorted > 0 && AliveSpirits() > 0 && Time.time >= _nextThrow)
@@ -217,6 +221,7 @@ namespace ReMedina.Scenes2
         void Drop(GameObject bin, WasteKind kind)
         {
             var it = _carried; _carried = null; it.carried = false;
+            _pickBlockUntil = Time.time + 1.5f;
             _ctrl?.PlaySortAnimation();
             if (kind.id == it.kind.id)
             {
@@ -228,6 +233,7 @@ namespace ReMedina.Scenes2
             else
             {
                 _timeLeft -= 5f;
+                _ignoreBin = bin;
                 Vector3 p = ArenaKit.RandomGroundPoint(bin.transform.position, 1.8f, 2.6f);
                 it.go.transform.position = p + Vector3.up * 0.3f;
                 S2Fx.Popup(bin.transform.position + Vector3.up * 2.4f, "Mauvais bac ! -5 s", new Color(1f, 0.45f, 0.35f));

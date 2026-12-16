@@ -35,7 +35,7 @@ namespace ReMedina.Scenes2
     {
         public override bool IsBoss => true;
         public float MinInterval = 2.4f, MaxInterval = 3.4f;
-        public float GlobDamage = 9f, SlamDamage = 16f, SlamRadius = 2.4f;
+        public float GlobDamage = 6f, SlamDamage = 14f, SlamRadius = 2.4f;
         public float OpeningSeconds = 1.6f;
         public float DodgeInOpening = 0.2f;
         float _next, _openUntil;
@@ -66,6 +66,7 @@ namespace ReMedina.Scenes2
             // Drift towards the player so the fight stays close.
             Vector3 to = Target.transform.position - transform.position; to.y = 0;
             if (to.magnitude > 5f) transform.position += to.normalized * 1.6f * Time.deltaTime;
+            var gp = transform.position; gp.y = Mathf.MoveTowards(gp.y, Target.transform.position.y, 4f * Time.deltaTime); transform.position = gp;
 
             if (Time.time < _next) return;
             _next = Time.time + Random.Range(MinInterval, MaxInterval);
@@ -77,9 +78,10 @@ namespace ReMedina.Scenes2
                 Popup("!!", new Color(1f, 0.3f, 0.2f));
                 for (int i = -1; i <= 1; i++)
                 {
-                    Vector3 side = Vector3.Cross(Vector3.up, to.normalized) * i * 1.3f;
-                    ThrownGlob.Throw(transform.position + Vector3.up * 2.2f, Target.transform.position + side, Target, GlobDamage,
-                        new Color(0.25f, 0.55f, 0.85f), 1.0f, 0.55f).Source = "boss";
+                    Vector3 side = Vector3.Cross(Vector3.up, to.normalized) * i * 2.2f;
+                    var g = ThrownGlob.Throw(transform.position + Vector3.up * 2.2f, Target.transform.position + side, Target, GlobDamage,
+                        new Color(0.25f, 0.55f, 0.85f), 1.0f, 0.55f);
+                    g.Source = "boss"; g.Radius = 1.0f;
                 }
                 _openUntil = Time.time + 1.0f + OpeningSeconds;
             }

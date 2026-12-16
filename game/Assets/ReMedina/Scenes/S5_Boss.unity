@@ -2584,6 +2584,63 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 857199661838928767, guid: 30cf61d45b64e724b8a0aa55266cf968, type: 3}
   m_PrefabInstance: {fileID: 262392386}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &265088335
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 480998925159756062, guid: db0ae6b937803524cb523f6089d37cbd, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 480998925159756062, guid: db0ae6b937803524cb523f6089d37cbd, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.05
+      objectReference: {fileID: 0}
+    - target: {fileID: 480998925159756062, guid: db0ae6b937803524cb523f6089d37cbd, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -13.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 480998925159756062, guid: db0ae6b937803524cb523f6089d37cbd, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 480998925159756062, guid: db0ae6b937803524cb523f6089d37cbd, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 480998925159756062, guid: db0ae6b937803524cb523f6089d37cbd, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 480998925159756062, guid: db0ae6b937803524cb523f6089d37cbd, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 480998925159756062, guid: db0ae6b937803524cb523f6089d37cbd, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 480998925159756062, guid: db0ae6b937803524cb523f6089d37cbd, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 480998925159756062, guid: db0ae6b937803524cb523f6089d37cbd, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6120276427961402964, guid: db0ae6b937803524cb523f6089d37cbd, type: 3}
+      propertyPath: m_Name
+      value: ReMedina.PlayerRig
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: db0ae6b937803524cb523f6089d37cbd, type: 3}
 --- !u!1001 &272852107
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3806,7 +3863,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &368770915
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13131,6 +13188,58 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7005894245356428299, guid: d1109870eedadf249928602f79e2d131, type: 3}
   m_PrefabInstance: {fileID: 1152980523}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1161904247
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1161904249}
+  - component: {fileID: 1161904248}
+  m_Layer: 0
+  m_Name: S5_Boss_Controller
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1161904248
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1161904247}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e44f276246ee054c9d5768864fa5a31, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ReMedina.Scenes2.BossSceneController
+  bossPrefab: {fileID: 8251169505851804562, guid: d27e60a9b426dcd478a61765453684d3, type: 3}
+  baseBossHp: 800
+  swordPrice: 60
+  sword2Price: 120
+  abilityPrice: 80
+  shieldPrice: 50
+  winRewardPlayer: 150
+  winRewardNeighbourhood: 100
+--- !u!4 &1161904249
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1161904247}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1175719989 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 2048487557986624617, guid: 0ac8c7292c9cebe40af67618c9d536b3, type: 3}
@@ -17504,58 +17613,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6101271860729231200, guid: a6e44bc029cc1dc4c9d7deaf1f0fbb46, type: 3}
   m_PrefabInstance: {fileID: 1661268111}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &1666692948
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1666692950}
-  - component: {fileID: 1666692949}
-  m_Layer: 0
-  m_Name: S5_Boss_Controller
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1666692949
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1666692948}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7e44f276246ee054c9d5768864fa5a31, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ReMedina.Scenes2.BossSceneController
-  bossPrefab: {fileID: 8251169505851804562, guid: d27e60a9b426dcd478a61765453684d3, type: 3}
-  baseBossHp: 800
-  swordPrice: 60
-  sword2Price: 120
-  abilityPrice: 80
-  shieldPrice: 50
-  winRewardPlayer: 150
-  winRewardNeighbourhood: 100
---- !u!4 &1666692950
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1666692948}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1668890776
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -22304,4 +22361,5 @@ SceneRoots:
   - {fileID: 368770919}
   - {fileID: 1227639336}
   - {fileID: 838743532}
-  - {fileID: 1666692950}
+  - {fileID: 265088335}
+  - {fileID: 1161904249}

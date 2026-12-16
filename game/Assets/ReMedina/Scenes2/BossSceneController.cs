@@ -40,7 +40,7 @@ namespace ReMedina.Scenes2
         {
             Vector3 c = _player.transform.position;
             Vector3 fwd = _player.transform.forward; fwd.y = 0; fwd = fwd.sqrMagnitude > 0.01f ? fwd.normalized : Vector3.forward;
-            ArenaKit.Ground(c + fwd * 8f, c.y, out var pos);
+            var pos = ArenaKit.OpenSpot(c, fwd, 7f, 1.3f);
             GameObject go = bossPrefab != null ? Instantiate(bossPrefab, pos, Quaternion.LookRotation(-fwd)) : GameObject.CreatePrimitive(PrimitiveType.Capsule);
             go.name = "WeeklyBoss";
             go.transform.position = pos;
@@ -166,6 +166,7 @@ namespace ReMedina.Scenes2
         {
             _over = true;
             _boss.Active = false;
+            ArenaKit.SetControls(_player, false);
             int backP = Loadout.SpentPlayer, backN = Loadout.SpentNeighbourhood;
             S2Net.AddLocalPoints(backP, backN);   // refund of the shop (shop spending is local too)
             S2Net.ReportBonus("boss-w" + S2Net.S.Week, "S5_WIN", winRewardPlayer, winRewardNeighbourhood, online => { });
@@ -187,6 +188,8 @@ namespace ReMedina.Scenes2
         {
             if (_over) return;
             _over = true; _boss.Active = false;
+            ArenaKit.SetControls(_player, false);
+            if (_banner != null) _banner.text = "";
             var p = S2Ui.Panel(_hud.transform, "Lose", new Vector2(0.5f, 0.5f), new Vector2(1000, 520), Vector2.zero, S2Ui.Dark);
             S2Ui.Label(p.transform, "Le boss t'a repoussé·e…", 56, new Vector2(0.5f, 1), new Vector2(950, 100), new Vector2(0, -50), TextAnchor.MiddleCenter, new Color(1f, 0.6f, 0.5f));
             S2Ui.Label(p.transform, "Ton équipement est gardé. Bouge pour esquiver ses tirs,\nfrappe seulement quand le cercle vert apparaît.", 32, new Vector2(0.5f, 0.5f), new Vector2(950, 120), new Vector2(0, 10));

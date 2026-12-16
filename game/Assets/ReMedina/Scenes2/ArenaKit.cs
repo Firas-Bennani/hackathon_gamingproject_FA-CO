@@ -55,6 +55,24 @@ namespace ReMedina.Scenes2
             return true;
         }
 
+        /// Open ground at about `dist` from center, preferring direction `dir`, rotating until no obstacle (fountain, wall).
+        public static Vector3 OpenSpot(Vector3 center, Vector3 dir, float dist, float clearance = 1.2f)
+        {
+            for (int i = 0; i < 16; i++)
+            {
+                float ang = (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * 25f;
+                var d = Quaternion.Euler(0, ang, 0) * dir;
+                for (float k = 1f; k >= 0.6f; k -= 0.2f)
+                {
+                    var c = center + d * dist * k;
+                    if (!Ground(c, center.y, out var p)) continue;
+                    if (Physics.CheckSphere(p + Vector3.up * (clearance + 0.2f), clearance, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    return p;
+                }
+            }
+            return center + dir * dist * 0.5f;
+        }
+
         public static Vector3 RandomGroundPoint(Vector3 center, float minR, float maxR)
         {
             for (int i = 0; i < 30; i++)

@@ -3806,7 +3806,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &368770915
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9511,6 +9511,63 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 601418786097073417, guid: 7435f8af17a98da44aea991566990e18, type: 3}
   m_PrefabInstance: {fileID: 803209593}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &815295245
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 480998925159756062, guid: db0ae6b937803524cb523f6089d37cbd, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 480998925159756062, guid: db0ae6b937803524cb523f6089d37cbd, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.05
+      objectReference: {fileID: 0}
+    - target: {fileID: 480998925159756062, guid: db0ae6b937803524cb523f6089d37cbd, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -13.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 480998925159756062, guid: db0ae6b937803524cb523f6089d37cbd, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 480998925159756062, guid: db0ae6b937803524cb523f6089d37cbd, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 480998925159756062, guid: db0ae6b937803524cb523f6089d37cbd, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 480998925159756062, guid: db0ae6b937803524cb523f6089d37cbd, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 480998925159756062, guid: db0ae6b937803524cb523f6089d37cbd, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 480998925159756062, guid: db0ae6b937803524cb523f6089d37cbd, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 480998925159756062, guid: db0ae6b937803524cb523f6089d37cbd, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6120276427961402964, guid: db0ae6b937803524cb523f6089d37cbd, type: 3}
+      propertyPath: m_Name
+      value: ReMedina.PlayerRig
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: db0ae6b937803524cb523f6089d37cbd, type: 3}
 --- !u!1 &817474916 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 7110014327953757257, guid: 53511846966b6ce4c8acb830be33adff, type: 3}
@@ -11388,6 +11445,70 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 140893384}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &994014381
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 994014383}
+  - component: {fileID: 994014382}
+  m_Layer: 0
+  m_Name: S4_Villain_Controller
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &994014382
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 994014381}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: af5050d64fb78b64fb8ad9ef5c5fb105, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ReMedina.Scenes2.VillainSceneController
+  spiritPrefabs:
+  - {fileID: 1782096874161443082, guid: cdf9f8ad6d9675c4b8bfb1fef40cb30a, type: 3}
+  - {fileID: 6776926326462903491, guid: df350db64e000734793a85eaeafe3388, type: 3}
+  binPrefab: {fileID: 8392734300982784548, guid: 5a6e19275e546b048875096344fb9d95, type: 3}
+  kinds:
+  - id: pet
+    label: PLASTIQUE
+    wastePrefab: {fileID: 7168346500864740434, guid: dc1f092be1a2b6b4380f1c2fc5871a95, type: 3}
+    binMaterial: {fileID: 2100000, guid: 0d0e3e6de37c54442a1208fcced4cfab, type: 2}
+  - id: can
+    label: CANETTES
+    wastePrefab: {fileID: 6490869249213151683, guid: 99bf77c15c3866c4dac0769baa43949a, type: 3}
+    binMaterial: {fileID: 2100000, guid: 3844b4933a6f59349b5eec24273173e9, type: 2}
+  - id: cardboard
+    label: CARTON
+    wastePrefab: {fileID: 6796888506791895604, guid: 68169dad96e1e0c43b586959111c3f82, type: 3}
+    binMaterial: {fileID: 2100000, guid: 424b27562fdeb3d40985ca6fdac2d1b5, type: 2}
+  timeLimit: 90
+  throwBackMin: 11
+  throwBackMax: 15
+--- !u!4 &994014383
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 994014381}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &995650879
 PrefabInstance:
@@ -21069,70 +21190,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2040579201}
   m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
---- !u!1 &2043532677
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2043532679}
-  - component: {fileID: 2043532678}
-  m_Layer: 0
-  m_Name: S4_Villain_Controller
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &2043532678
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2043532677}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: af5050d64fb78b64fb8ad9ef5c5fb105, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ReMedina.Scenes2.VillainSceneController
-  spiritPrefabs:
-  - {fileID: 1782096874161443082, guid: cdf9f8ad6d9675c4b8bfb1fef40cb30a, type: 3}
-  - {fileID: 6776926326462903491, guid: df350db64e000734793a85eaeafe3388, type: 3}
-  binPrefab: {fileID: 8392734300982784548, guid: 5a6e19275e546b048875096344fb9d95, type: 3}
-  kinds:
-  - id: pet
-    label: PLASTIQUE
-    wastePrefab: {fileID: 7168346500864740434, guid: dc1f092be1a2b6b4380f1c2fc5871a95, type: 3}
-    binMaterial: {fileID: 2100000, guid: 0d0e3e6de37c54442a1208fcced4cfab, type: 2}
-  - id: can
-    label: CANETTES
-    wastePrefab: {fileID: 6490869249213151683, guid: 99bf77c15c3866c4dac0769baa43949a, type: 3}
-    binMaterial: {fileID: 2100000, guid: 3844b4933a6f59349b5eec24273173e9, type: 2}
-  - id: cardboard
-    label: CARTON
-    wastePrefab: {fileID: 6796888506791895604, guid: 68169dad96e1e0c43b586959111c3f82, type: 3}
-    binMaterial: {fileID: 2100000, guid: 424b27562fdeb3d40985ca6fdac2d1b5, type: 2}
-  timeLimit: 90
-  throwBackMin: 11
-  throwBackMax: 15
---- !u!4 &2043532679
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2043532677}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2050680063
 GameObject:
   m_ObjectHideFlags: 0
@@ -22316,4 +22373,5 @@ SceneRoots:
   - {fileID: 368770919}
   - {fileID: 1227639336}
   - {fileID: 838743532}
-  - {fileID: 2043532679}
+  - {fileID: 815295245}
+  - {fileID: 994014383}

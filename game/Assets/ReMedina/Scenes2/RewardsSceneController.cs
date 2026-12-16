@@ -28,13 +28,13 @@ namespace ReMedina.Scenes2
         {
             RM.Ensure();
             _c = S2Ui.Canvas("S7_UI", 10);
-            var bg = S2Ui.FullScreen(_c.transform, "Backdrop", new Color(0.04f, 0.18f, 0.22f, 0.55f));
+            var bg = S2Ui.FullScreen(_c.transform, "Backdrop", new Color(0.03f, 0.12f, 0.15f, 0.78f));
             bg.raycastTarget = false;
             S2Ui.Label(_c.transform, "Récompenses de la semaine", 64, new Vector2(0.5f, 1), new Vector2(1400, 90), new Vector2(0, -40), TextAnchor.MiddleCenter, new Color(1f, 0.85f, 0.45f));
             _points = S2Ui.Label(_c.transform, "", 38, new Vector2(0.5f, 1), new Vector2(1400, 60), new Vector2(0, -135));
             _source = S2Ui.Label(_c.transform, "Chargement du catalogue…", 26, new Vector2(0.5f, 1), new Vector2(1400, 40), new Vector2(0, -190), TextAnchor.MiddleCenter, new Color(1, 1, 1, 0.7f));
 
-            _list = S2Ui.Rect(_c.transform, "List", new Vector2(0.5f, 0.5f), new Vector2(1500, 560), new Vector2(0, 0));
+            _list = S2Ui.Rect(_c.transform, "List", new Vector2(0.5f, 0.5f), new Vector2(1500, 480), new Vector2(0, -10));
             _status = S2Ui.Label(_c.transform, "", 32, new Vector2(0.5f, 0), new Vector2(1500, 60), new Vector2(0, 200), TextAnchor.MiddleCenter, new Color(0.7f, 1f, 0.75f));
 
             S2Ui.Button(_c.transform, "GARDER MES POINTS", new Vector2(0.5f, 0), new Vector2(560, 130), new Vector2(-330, 50), S2Ui.Teal, Keep, 36);
@@ -83,8 +83,8 @@ namespace ReMedina.Scenes2
             for (int i = 0; i < items.Length && i < 6; i++)
             {
                 var r = items[i];
-                float y = -i * 95f;
-                var row = S2Ui.Panel(_list, "Reward_" + r.id, new Vector2(0.5f, 1), new Vector2(1500, 85), new Vector2(0, y), new Color(1, 1, 1, 0.1f));
+                float y = -i * 92f;
+                var row = S2Ui.Panel(_list, "Reward_" + r.id, new Vector2(0.5f, 1), new Vector2(1500, 82), new Vector2(0, y), new Color(1, 1, 1, 0.1f));
                 S2Ui.Label(row.transform, r.title, 34, new Vector2(0, 0.5f), new Vector2(900, 80), new Vector2(30, 0), TextAnchor.MiddleLeft);
                 S2Ui.Label(row.transform, r.partner, 24, new Vector2(0, 0.5f), new Vector2(300, 80), new Vector2(900, 0), TextAnchor.MiddleLeft, new Color(1, 1, 1, 0.65f));
                 var b = S2Ui.Button(row.transform, r.cost + " pts", new Vector2(1, 0.5f), new Vector2(260, 75), new Vector2(-10, 0), S2Ui.Ochre, () => Redeem(r), 32);

@@ -18,6 +18,7 @@ namespace ReMedina.Scenes2
 
         MedinaEnvironmentController _env;
         Camera _cam;
+        Transform _landmark;
         Vector3 _center;
         Text _caption, _sub;
         float _t;
@@ -41,6 +42,11 @@ namespace ReMedina.Scenes2
             ArenaKit.SetControls(player, false);
             foreach (var tpc in FindObjectsByType<ThirdPersonCameraController>(FindObjectsSortMode.None)) tpc.enabled = false;
             _cam = Camera.main;
+            foreach (var n in new[] { "Tunis_Zitouna_Mosque_Main", "Tunis_Zitouna_Mosque", "Tunis_BabBhar_Gate" })
+            {
+                var g = GameObject.Find(n);
+                if (g != null && Vector3.Distance(g.transform.position, _center) < 120f) { _landmark = g.transform; break; }
+            }
 
             if (_env != null) _env.SetRestorationProgress(0.15f);
             SpawnBirds();
@@ -88,15 +94,27 @@ namespace ReMedina.Scenes2
             _t += Time.deltaTime;
             if (_env != null) _env.SetRestorationProgress(Mathf.Lerp(0.15f, 1f, Mathf.SmoothStep(0, 1, _t / restoreSeconds)));
 
-            // Slow orbit that rises over the rooftops then comes down to street level.
+            // Shot 1 (first half): glide towards the Zitouna mosque / medina skyline. Shot 2: slow orbit over the people.
             if (_cam != null)
             {
                 float u = Mathf.Clamp01(_t / duration);
-                float ang = Mathf.Lerp(-60f, 80f, u) * Mathf.Deg2Rad;
-                float rad = Mathf.Lerp(12f, 8f, u);
-                float h = Mathf.Lerp(7f, 2.2f, Mathf.SmoothStep(0, 1, u));
-                _cam.transform.position = _center + new Vector3(Mathf.Sin(ang) * rad, h, Mathf.Cos(ang) * rad);
-                _cam.transform.LookAt(_center + Vector3.up * Mathf.Lerp(3.5f, 1.6f, u));
+                if (_landmark != null && u < 0.5f)
+                {
+                    float v = u / 0.5f;
+                    Vector3 lm = _landmark.position; Vector3 dir = lm - _center; dir.y = 0; dir.Normalize();
+                    Vector3 side = Vector3.Cross(Vector3.up, dir);
+                    _cam.transform.position = _center - dir * Mathf.Lerp(6f, 2f, v) + side * Mathf.Lerp(-5f, 5f, v) + Vector3.up * Mathf.Lerp(2.5f, 6f, v);
+                    _cam.transform.LookAt(lm + Vector3.up * 5f);
+                }
+                else
+                {
+                    float w = _landmark != null ? (u - 0.5f) / 0.5f : u;
+                    float ang = Mathf.Lerp(-60f, 80f, w) * Mathf.Deg2Rad;
+                    float rad = Mathf.Lerp(12f, 8f, w);
+                    float h = Mathf.Lerp(7f, 2.2f, Mathf.SmoothStep(0, 1, w));
+                    _cam.transform.position = _center + new Vector3(Mathf.Sin(ang) * rad, h, Mathf.Cos(ang) * rad);
+                    _cam.transform.LookAt(_center + Vector3.up * Mathf.Lerp(3.5f, 1.6f, w));
+                }
             }
 
             for (int i = _beats.Length - 1; i >= 0; i--)

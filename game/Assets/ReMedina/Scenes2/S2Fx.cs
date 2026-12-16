@@ -43,7 +43,7 @@ namespace ReMedina.Scenes2
             tm.font = S2Ui.Font;
             go.GetComponent<MeshRenderer>().sharedMaterial = S2Ui.Font.material;
             tm.fontSize = 64;
-            tm.characterSize = 0.05f;
+            tm.characterSize = 0.028f;
             tm.anchor = TextAnchor.MiddleCenter;
             tm.color = color;
             go.AddComponent<FloatUp>().Life = life;
