@@ -78,9 +78,9 @@ public static class ReMedinaBuild
         PlayerSettings.insecureHttpOption = InsecureHttpOption.AlwaysAllowed;   // HTTP to the laptop on the LAN
         PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
-        // Min SDK 24 when this Unity supports it, otherwise the lowest it accepts.
+        // Min SDK 26 required by Unity 6.7+.
         var min = Enum.GetValues(typeof(AndroidSdkVersions)).Cast<AndroidSdkVersions>().Where(v => (int)v > 0).ToList();
-        var want = min.Where(v => (int)v >= 24).OrderBy(v => (int)v).FirstOrDefault();
+        var want = min.Where(v => (int)v >= 26).OrderBy(v => (int)v).FirstOrDefault();
         if ((int)want > 0) PlayerSettings.Android.minSdkVersion = want;
         PlayerSettings.Android.forceInternetPermission = true;
         PlayerSettings.Android.forceSDCardPermission = false;

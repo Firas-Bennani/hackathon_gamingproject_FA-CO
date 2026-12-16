@@ -247,16 +247,40 @@ namespace ReMedina.Scenes1
                 else FinishScan(first);
             }, e =>
             {
-                if (RM.Api.Online) { _camStatus.text = "Server error: " + e; _busy = false; _captureBtn.interactable = true; return; }
+                // If server is unreachable OR vision model not installed (503), run on-device YOLO11s ONNX before dummy fallback
                 ClassifiedOffline();
             }, "image");
         }
 
         private void ClassifiedOffline()
         {
+            Texture previewTex = _camPreview != null ? _camPreview.texture : null;
+            string detectedMat = null;
+            float detectedConf = 0f;
+
+            if (previewTex != null)
+            {
+                var yolo = FindAnyObjectByType<ReLoopTN.AI.YoloOnnxDetector>() ?? gameObject.AddComponent<ReLoopTN.AI.YoloOnnxDetector>();
+                var dets = yolo.Detect(previewTex, 0.30f, 0.45f);
+                if (dets != null && dets.Count > 0)
+                {
+                    detectedConf = dets[0].Confidence;
+                    detectedMat = ReLoopTN.Integration.ReMedinaGameBridge.ToBackendMaterial(dets[0].WasteCategory);
+                }
+            }
+
             CloseCamera();
-            UiKit.Toast("Offline — saved locally");
-            FinishScan("pet");
+            if (!string.IsNullOrEmpty(detectedMat))
+            {
+                _confidence = detectedConf;
+                UiKit.Toast($"YOLO11s local : {detectedMat} ({detectedConf * 100f:F0}%)");
+                FinishScan(detectedMat);
+            }
+            else
+            {
+                UiKit.Toast("Offline — saved locally");
+                FinishScan("pet");
+            }
         }
 
         private static string Confusable(string m)

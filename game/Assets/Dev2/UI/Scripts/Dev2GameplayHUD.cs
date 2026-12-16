@@ -98,6 +98,8 @@ namespace ReLoopTN.Dev2
             }
 
             EnsureEventSystem();
+            if (FindAnyObjectByType<ReLoopTN.Integration.ReMedinaGameBridge>() == null)
+                gameObject.AddComponent<ReLoopTN.Integration.ReMedinaGameBridge>();
             BuildModernMobileHud();
         }
 
@@ -350,15 +352,17 @@ namespace ReLoopTN.Dev2
 
         private void BuildPauseAndCelebration(Transform root)
         {
-            _pauseMenuModal = Dev2UiBuilder.CreatePanel(root, "PauseMenuModal", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(460, 460), Dev2UiBuilder.MedinaNavyCard);
+            _pauseMenuModal = Dev2UiBuilder.CreatePanel(root, "PauseMenuModal", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(460, 560), Dev2UiBuilder.MedinaNavyCard);
             Dev2UiBuilder.CreateHeaderRibbon(_pauseMenuModal.transform, "RELOOP TN — MENU PRINCIPAL", Dev2UiBuilder.MedinaBlueAccent, Dev2UiBuilder.MedinaCreamText, 44f, 20);
 
-            Dev2UiBuilder.CreateButton(_pauseMenuModal.transform, "Reprendre ▶", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 108), new Vector2(330, 44), Dev2UiBuilder.MedinaEcoGreen, TogglePauseMenu, 17);
-            Dev2UiBuilder.CreateButton(_pauseMenuModal.transform, "Carte Héros [P]", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 56), new Vector2(330, 44), Dev2UiBuilder.MedinaBlueAccent, () => { TogglePauseMenu(); _avatarCard?.ToggleFromMenu(); }, 17);
-            Dev2UiBuilder.CreateButton(_pauseMenuModal.transform, "Carte Stratégique [M]", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 4), new Vector2(330, 44), new Color(0.14f, 0.58f, 0.44f), () => { TogglePauseMenu(); _mapInventory?.ToggleFullMap(); }, 17);
-            Dev2UiBuilder.CreateButton(_pauseMenuModal.transform, "Arsenal & Boutique", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -48), new Vector2(330, 44), new Color(0.76f, 0.50f, 0.14f), () => { TogglePauseMenu(); _missionsShop?.OpenShop(); }, 17);
-            Dev2UiBuilder.CreateButton(_pauseMenuModal.transform, "Écran d'Accueil / Rôles", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -100), new Vector2(330, 44), new Color(0.24f, 0.40f, 0.62f), () => { controller?.SaveProgress(); TogglePauseMenu(); _profileIntro?.OpenStartScreen(); }, 16);
-            Dev2UiBuilder.CreateButton(_pauseMenuModal.transform, "Audio On / Off", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -152), new Vector2(330, 44), new Color(0.28f, 0.36f, 0.44f), () =>
+            Dev2UiBuilder.CreateButton(_pauseMenuModal.transform, "Reprendre ▶", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 160), new Vector2(330, 44), Dev2UiBuilder.MedinaEcoGreen, TogglePauseMenu, 17);
+            Dev2UiBuilder.CreateButton(_pauseMenuModal.transform, "Carte Héros [P]", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 108), new Vector2(330, 44), Dev2UiBuilder.MedinaBlueAccent, () => { TogglePauseMenu(); _avatarCard?.ToggleFromMenu(); }, 17);
+            Dev2UiBuilder.CreateButton(_pauseMenuModal.transform, "Carte Stratégique [M]", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 56), new Vector2(330, 44), new Color(0.14f, 0.58f, 0.44f), () => { TogglePauseMenu(); _mapInventory?.ToggleFullMap(); }, 17);
+            Dev2UiBuilder.CreateButton(_pauseMenuModal.transform, "Arsenal & Boutique", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 4), new Vector2(330, 44), new Color(0.76f, 0.50f, 0.14f), () => { TogglePauseMenu(); _missionsShop?.OpenShop(); }, 17);
+            Dev2UiBuilder.CreateButton(_pauseMenuModal.transform, "Campagne Guidée (S1-S7)", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -48), new Vector2(330, 44), Dev2UiBuilder.MedinaGoldAccent, () => { TogglePauseMenu(); ReLoopTN.Integration.ReMedinaGameBridge.Instance?.OpenCampaignFlow(); }, 16);
+            Dev2UiBuilder.CreateButton(_pauseMenuModal.transform, "Serveur API & Dashboard", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -100), new Vector2(330, 44), new Color(0.16f, 0.44f, 0.52f), () => { TogglePauseMenu(); ReLoopTN.Integration.ReMedinaGameBridge.Instance?.OpenSettingsModal(); }, 16);
+            Dev2UiBuilder.CreateButton(_pauseMenuModal.transform, "Écran d'Accueil / Rôles", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -152), new Vector2(330, 44), new Color(0.24f, 0.40f, 0.62f), () => { controller?.SaveProgress(); TogglePauseMenu(); _profileIntro?.OpenStartScreen(); }, 16);
+            Dev2UiBuilder.CreateButton(_pauseMenuModal.transform, "Audio On / Off", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -204), new Vector2(330, 44), new Color(0.28f, 0.36f, 0.44f), () =>
             {
                 if (Dev2AudioManager.Instance != null)
                 {

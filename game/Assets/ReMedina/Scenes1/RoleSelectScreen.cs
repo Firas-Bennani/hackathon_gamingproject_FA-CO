@@ -48,6 +48,7 @@ namespace ReMedina.Scenes1
 
             var foot = UiKit.Label(t, "Tunis medina · fair pay for informal workers · cleaner streets", 30, TextAnchor.MiddleCenter, new Color(1, 1, 1, 0.85f));
             UiKit.Place(foot.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 40), new Vector2(1600, 60));
+            UiKit.Button(t, "Open Medina 3D >", () => SceneFlow.Go("MedinaStreet"), new Vector2(1f, 0f), new Vector2(-28, 28), new Vector2(310, 74), S1Kit.Teal);
         }
 
         private void BuildAvatarPanel(Transform root)

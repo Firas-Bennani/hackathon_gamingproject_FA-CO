@@ -20,36 +20,3 @@ resultat.jpg
 predictions_sample/batch_test/
 predictions_sample/onnx_demo_can.jpg
 samples/
-
-# ReMedina builds (APK / Windows)
-builds/
-.venv/
-__pycache__/
-*.pyc
-.pytest_cache/
-.env
-*.db
-*.sqlite
-*.sqlite3
-backend/data/
-rafiq/eval/reports/
-rafiq/audio/recorded_raw/*
-!rafiq/audio/recorded_raw/.gitkeep
-rafiq/audio/cache/*
-!rafiq/audio/cache/.gitkeep
-*.tmp
-node_modules/
-.DS_Store
-.venv-voice/
-rafiq/logs/
-rafiq/audio/pron_check/
-rafiq/eval/voice_smoke/
-start_n8n.ps1
-backend/vision_model/model.onnx
-backend/vision_model/*.onnx
-
-# ReMedina: game builds (APK/Windows) are never committed
-builds/
-backend/vision_model/clip/*.onnx
-backend/vision_model/clip/*.part
-backend/vision_model/clip/tokenizer.json
