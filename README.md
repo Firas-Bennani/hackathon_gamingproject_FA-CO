@@ -1,3 +1,6 @@
+<!-- ReMedina: submission notice added on top; the original README follows unchanged -->
+> **Everything is submitted on GitHub, on this branch `integration`:** Unity game (`game/`, start with `Assets/ReMedina/Scenes/S1_RoleSelect.unity`), backend, Rafiq, n8n, collaborator platform (`dashboard/`), docs and the submission folder (`submission/GDD.md`, `DEMO_SCRIPT.md`, `CHECKLIST.md`).
+
 # ReLoop TN — Détection de déchets YOLO11s (5 classes)
 
 Classes détectées :
