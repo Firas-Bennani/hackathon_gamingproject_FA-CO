@@ -77,9 +77,9 @@ MonoBehaviour:
       - rid: 5029281862420267009
       - rid: 5029281862420267010
       - rid: 5029281862420267011
-      - rid: 8766993688401018882
-      - rid: 8766993688401018883
-      - rid: 8766993688401018884
+      - rid: 9190993958912393217
+      - rid: 9190993958912393218
+      - rid: 9190993958912393219
     m_RuntimeSettings:
       m_List: []
   m_AssetVersion: 14
@@ -546,17 +546,17 @@ MonoBehaviour:
       data:
         version: 1
         m_UseExposure: 0
-    - rid: 8766993688401018882
+    - rid: 9190993958912393217
       type: {class: URPLightFalloffSettings, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.Runtime}
       data:
         m_Version: 1
         m_LightFalloffMode: 0
-    - rid: 8766993688401018883
+    - rid: 9190993958912393218
       type: {class: UpscalerReactiveMaskResources, ns: UnityEngine.Rendering, asm: Unity.RenderPipelines.Core.Runtime}
       data:
         m_Version: 0
         m_reactiveMaskPS: {fileID: 4800000, guid: a32e79e9a0e86a14894684c864a169a3, type: 3}
-    - rid: 8766993688401018884
+    - rid: 9190993958912393219
       type: {class: AlphaUpscaler/RuntimeResources, ns: UnityEngine.Rendering, asm: Unity.RenderPipelines.Core.Runtime}
       data:
         m_AlphaUpscaleCS: {fileID: 7200000, guid: f10c23179af641eea368ee165b2e97cf, type: 3}

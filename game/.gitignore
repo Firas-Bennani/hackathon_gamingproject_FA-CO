@@ -8,6 +8,7 @@
 [Uu]serSettings/
 [Mm]emoryCaptures/
 [Rr]ecordings/
+_Recovery/
 
 # Visual Studio / IDE files
 .vs/
@@ -16,6 +17,7 @@ ExportedObj/
 *.csproj
 *.unityproj
 *.sln
+*.slnx
 *.suo
 *.tmp
 *.user
@@ -31,7 +33,7 @@ ExportedObj/
 *.pdb.meta
 *.mdb.meta
 
-# Crashlytics / OS
+# Crashlytics / OS / Large packages
 sysinfo.txt
 *.apk
 *.aab

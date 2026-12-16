@@ -1,19 +1,15 @@
-# ReLoop TN — Unity Game (`game/`)
+# ReLoop TN — Unity 6 Game (`MedinaStreet.unity`)
 
-**Engine:** Unity 6 (`6000.7.0f1`) — Universal Render Pipeline (URP)  
-**Target Platforms:** PC (Development) & Android (Mobile)  
-**Scope:** Dev 2 Characters, Civilian NPCs, Pollueurs & Plastic Monster Boss, 68m Medina Avenue, Recycling Micro-Point, Modern Mobile HUD, Game Start Screen, Tactical Avatar Card, and Interactive 3D Strategic Map.
+Eco-adventure 3D game set in the Tunis Medina (Bab El Bhar gateway, Sidi Bou Said blue doors, Sabat arches, Rond-Point, Mosque courtyard, and twin interactive Recycling Centers), built on **Unity 6 (`6000.7.0f1`)** with **URP**.
+
+## Key Implemented Features
+- **Tunisian Medina & Restoration World (`MedinaEnvironmentController`)**: Transitions dynamically from polluted fog/trash piles to a restored, vibrant Medina (palm trees, olive planters, clean cobblestones, upgraded twin Recycling Micro-Points).
+- **Scene 0 — AAA 3D Hero Showcase (`ProfileAndIntroUI`)**: Choose Citizen (Male/Female) or Barbecha Worker (Male/Female) on an interactive 3D pedestal showcase, plus Partner/Collaborator portal.
+- **Scene 1 — Intro Cinematic**: Town pollution & coastal overview -> smartphone notification -> 15s ReLoop TN campaign spot.
+- **Scene 2 — Live YOLO11s ONNX Scanner (`YoloOnnxDetector` + `ScannerAndSortingUI`)**: Runs the trained `reloop_yolo11s.onnx` model (`com.unity.ai.inference`) on Webcam, 3D Scene capture, or sample photos to classify 5 waste categories (`pet_plastic`, `can`, `glass`, `cardboard`, `organic`), record Photo + GPS proof, and play the 3-second Darija/French sorting challenge.
+- **Scene 3 & 4 — Anti-Littering Challenge, Pollueurs & Weekly Boss (`PollueurEnemy`, `BarbechaWorkerAI`)**: Timed zone defense, Barbecha worker handovers with transparent TND payout breakdown, heatwave/shade safety mechanics, and the Plastic Monster weekly boss fight.
+- **Scene 5 — Partner Rewards & Progression (`Dev2GameplayHUD`, `AvatarCardUI`)**: Individual XP/TND progression, neighborhood restoration tracking, partner telecom/voucher redemptions, and tactical HUD.
 
 ## Opening in Unity
-1. Open the `game/` directory as a Unity project with Unity `6000.7.0f1`.
-2. Open the main playable Dev 2 scene:
-   - `Assets/Dev2/Scenes/PollueursTesting.unity`
-3. Press **Play**:
-   - **Game Start Screen:** `START GAME` (Profile selection & 4-step Intro), `CONTINUER` (if saved), `OPTIONS`, `QUITTER`.
-   - **Controls:** Touch Joystick / `WASD`, drag/swipe to rotate camera, `[C]` toggle Collector POV / Strategy Orbit, `[E]` / `RAMASSER` / `ATTAQUER`, `[R]` Rally Barbecha workers against Boss, `[P]` Tactical Avatar Card (also auto-opens on enemy defeat), `[M]` Full 3D Strategic Map, `[I]` Inventory.
-
-## Architecture & Integration Contracts
-Shared interfaces prepared under `Assets/Shared/Contracts/` for external AI/backend & Dev 1 integration:
-- `WasteType.cs`, `RestorationState.cs`, `WeeklyProgressionData.cs`
-- `IInteractable.cs`, `IWasteScannerService.cs`, `IRafiqMissionService.cs`, `IRealWorldValidationService.cs`
-- `GameEvents.cs`
+Open `game/` in Unity `6000.7.0f1` and load `Assets/ReLoopTN/Scenes/MedinaStreet.unity`.
+*(Note: Unreferenced 4K raw TGA maps from `FloorsAndWalls_Vol_5` and `.unitypackage` archives > 100 MB are omitted from git to stay within GitHub limits.)*

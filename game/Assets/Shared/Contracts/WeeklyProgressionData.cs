@@ -22,5 +22,9 @@ namespace ReLoopTN.Shared
         public int GearSwordLevel;
         public int GearArmorLevel;
         public int GearToolLevel;
+        public int GearShieldLevel;
+        public int GearBlasterLevel;
+        public int GearBombLevel;
+        public int GearBoostLevel;
     }
 }

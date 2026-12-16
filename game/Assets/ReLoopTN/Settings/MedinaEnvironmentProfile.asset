@@ -1,0 +1,223 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b930539043c5914b89e70ea6eb2132c, type: 3}
+  m_Name: MedinaEnvironmentProfile
+  m_EditorClassIdentifier: Assembly-CSharp::ReLoopTN.Environment.MedinaEnvironmentProfile
+  wallMaterial: {fileID: 2100000, guid: 8a42df0cdcb39e145bed25e9b022b2f3, type: 2}
+  groundMaterial: {fileID: 2100000, guid: ba1a8d0d65d1ae8489f4ccb7b085e268, type: 2}
+  blueDoorMaterial: {fileID: 2100000, guid: 8ff4e91f2cd923f499763df954820624, type: 2}
+  ochreTrimMaterial: {fileID: 2100000, guid: b5c20cd01177fc345a92f8f3dfb4fb58, type: 2}
+  accentMaterial: {fileID: 2100000, guid: 36f6325418a58394da22bfa75d10ca2d, type: 2}
+  vegetationMaterial: {fileID: 2100000, guid: 1d8e662e175e0ec40a031217278f2b0b, type: 2}
+  skyboxMaterial: {fileID: 2100000, guid: 393bb78ef69fdc0418e64b7269d3e498, type: 2}
+  additionalMaterials:
+  - material: {fileID: 2100000, guid: b1a797285ea45ae49aeb585830c273fb, type: 2}
+    pollutedTint: {r: 0.56, g: 0.59, b: 0.54, a: 1}
+    restoredTint: {r: 1, g: 1, b: 1, a: 1}
+  - material: {fileID: 2100000, guid: 856e6799350b9a34f9150c36e4df7e2f, type: 2}
+    pollutedTint: {r: 0.56, g: 0.59, b: 0.54, a: 1}
+    restoredTint: {r: 1, g: 1, b: 1, a: 1}
+  - material: {fileID: 2100000, guid: 9c6261fb6f2c8cf4282419409cc6bddb, type: 2}
+    pollutedTint: {r: 0.56, g: 0.59, b: 0.54, a: 1}
+    restoredTint: {r: 1, g: 1, b: 1, a: 1}
+  - material: {fileID: 2100000, guid: dcfe862333efc2e4a945452706f86c15, type: 2}
+    pollutedTint: {r: 0.56, g: 0.59, b: 0.54, a: 1}
+    restoredTint: {r: 1, g: 1, b: 1, a: 1}
+  - material: {fileID: 2100000, guid: a4554b41965ddd140b9482d394793d2c, type: 2}
+    pollutedTint: {r: 0.56, g: 0.59, b: 0.54, a: 1}
+    restoredTint: {r: 1, g: 1, b: 1, a: 1}
+  - material: {fileID: 2100000, guid: 88e1707e44461ca418e5848b1b92f476, type: 2}
+    pollutedTint: {r: 0.56, g: 0.59, b: 0.54, a: 1}
+    restoredTint: {r: 1, g: 1, b: 1, a: 1}
+  - material: {fileID: 2100000, guid: 077c007c467108446912e9807150fbdf, type: 2}
+    pollutedTint: {r: 0.65, g: 0.65, b: 0.6, a: 1}
+    restoredTint: {r: 1.05, g: 0.98, b: 0.9, a: 1}
+  - material: {fileID: 2100000, guid: 2d0b554e7d49b614495903aeed93f746, type: 2}
+    pollutedTint: {r: 0.75, g: 0.8, b: 0.68, a: 1}
+    restoredTint: {r: 1.35, g: 1.5, b: 1.2, a: 1}
+  - material: {fileID: 2100000, guid: f595b971babb1a74ab1c8a38deb8a52d, type: 2}
+    pollutedTint: {r: 0.65, g: 0.65, b: 0.6, a: 1}
+    restoredTint: {r: 1.05, g: 0.98, b: 0.9, a: 1}
+  - material: {fileID: 2100000, guid: 9b74d7a6a388be343b6c9cba1d59cc1f, type: 2}
+    pollutedTint: {r: 0.65, g: 0.65, b: 0.6, a: 1}
+    restoredTint: {r: 1.05, g: 0.98, b: 0.9, a: 1}
+  - material: {fileID: 2100000, guid: 77efaf0c87af98d44a142f9aaeafc89a, type: 2}
+    pollutedTint: {r: 0.65, g: 0.65, b: 0.6, a: 1}
+    restoredTint: {r: 1.05, g: 0.98, b: 0.9, a: 1}
+  - material: {fileID: 2100000, guid: 4123024ef4e58b446bc6eebae6957516, type: 2}
+    pollutedTint: {r: 0.75, g: 0.8, b: 0.68, a: 1}
+    restoredTint: {r: 1.35, g: 1.5, b: 1.2, a: 1}
+  - material: {fileID: 2100000, guid: 6f16583b3cb065f48b487527b1fa5f05, type: 2}
+    pollutedTint: {r: 0.75, g: 0.8, b: 0.68, a: 1}
+    restoredTint: {r: 1.35, g: 1.5, b: 1.2, a: 1}
+  - material: {fileID: 2100000, guid: f1821e7f65ffbc44987652168539f8d2, type: 2}
+    pollutedTint: {r: 0.65, g: 0.65, b: 0.6, a: 1}
+    restoredTint: {r: 1.05, g: 0.98, b: 0.9, a: 1}
+  - material: {fileID: 2100000, guid: 2bdcdb310dae9164187a5125ee7e4068, type: 2}
+    pollutedTint: {r: 0.65, g: 0.65, b: 0.6, a: 1}
+    restoredTint: {r: 1.05, g: 0.98, b: 0.9, a: 1}
+  - material: {fileID: 2100000, guid: a8b758070d5a9f349b7c20a99e301e35, type: 2}
+    pollutedTint: {r: 0.65, g: 0.65, b: 0.6, a: 1}
+    restoredTint: {r: 1.05, g: 0.98, b: 0.9, a: 1}
+  - material: {fileID: 2100000, guid: 01f88f8053e244f4f877846008c6e1eb, type: 2}
+    pollutedTint: {r: 0.75, g: 0.8, b: 0.68, a: 1}
+    restoredTint: {r: 1.35, g: 1.5, b: 1.2, a: 1}
+  - material: {fileID: 2100000, guid: 811fc76a48a2e4b4990e1c9997697274, type: 2}
+    pollutedTint: {r: 0.65, g: 0.65, b: 0.6, a: 1}
+    restoredTint: {r: 1.05, g: 0.98, b: 0.9, a: 1}
+  - material: {fileID: 2100000, guid: 4b5f9e711712e6d4e970e6b690cc30cc, type: 2}
+    pollutedTint: {r: 0.75, g: 0.8, b: 0.68, a: 1}
+    restoredTint: {r: 1.35, g: 1.5, b: 1.2, a: 1}
+  - material: {fileID: 2100000, guid: 08c6252b92ffc4344a02ee1d5dc8e603, type: 2}
+    pollutedTint: {r: 0.75, g: 0.8, b: 0.68, a: 1}
+    restoredTint: {r: 1.35, g: 1.5, b: 1.2, a: 1}
+  - material: {fileID: 2100000, guid: 32284b0ddf7eba2469cec0d0f6006f26, type: 3}
+    pollutedTint: {r: 0.65, g: 0.65, b: 0.6, a: 1}
+    restoredTint: {r: 1.05, g: 0.98, b: 0.9, a: 1}
+  - material: {fileID: 2100000, guid: 84f582d01d32d3b42907ae29f9cc588e, type: 3}
+    pollutedTint: {r: 0.65, g: 0.65, b: 0.6, a: 1}
+    restoredTint: {r: 1.05, g: 0.98, b: 0.9, a: 1}
+  - material: {fileID: 2100000, guid: e318997edd53a1a4c922b2deee669aaa, type: 3}
+    pollutedTint: {r: 0.65, g: 0.65, b: 0.6, a: 1}
+    restoredTint: {r: 1.05, g: 0.98, b: 0.9, a: 1}
+  - material: {fileID: 2100000, guid: c6a0b547476f98441ab0a1e6338101b1, type: 3}
+    pollutedTint: {r: 0.65, g: 0.65, b: 0.6, a: 1}
+    restoredTint: {r: 1.05, g: 0.98, b: 0.9, a: 1}
+  - material: {fileID: 2100000, guid: af8f633b22ea4eb42a5f54897ae30dee, type: 3}
+    pollutedTint: {r: 0.65, g: 0.65, b: 0.6, a: 1}
+    restoredTint: {r: 1.05, g: 0.98, b: 0.9, a: 1}
+  - material: {fileID: 2100000, guid: fa685d05f0ae3cd46b1a25ad845962f6, type: 3}
+    pollutedTint: {r: 0.65, g: 0.65, b: 0.6, a: 1}
+    restoredTint: {r: 1.05, g: 0.98, b: 0.9, a: 1}
+  - material: {fileID: 2100000, guid: cd04206a30c78e84fbc449686e6b254c, type: 3}
+    pollutedTint: {r: 0.65, g: 0.65, b: 0.6, a: 1}
+    restoredTint: {r: 1.05, g: 0.98, b: 0.9, a: 1}
+  - material: {fileID: 2100000, guid: e575a0aa287f92f4c8d8b935845f7780, type: 3}
+    pollutedTint: {r: 0.65, g: 0.65, b: 0.6, a: 1}
+    restoredTint: {r: 1.05, g: 0.98, b: 0.9, a: 1}
+  - material: {fileID: 2100000, guid: f84c94350c56b594082c07f8ef831fbe, type: 3}
+    pollutedTint: {r: 0.65, g: 0.65, b: 0.6, a: 1}
+    restoredTint: {r: 1.05, g: 0.98, b: 0.9, a: 1}
+  - material: {fileID: 2100000, guid: fbc5cd716e0ce9c41b07f09611b2fe28, type: 3}
+    pollutedTint: {r: 0.65, g: 0.65, b: 0.6, a: 1}
+    restoredTint: {r: 1.05, g: 0.98, b: 0.9, a: 1}
+  - material: {fileID: 2100000, guid: 744e5ce69c552f04daa65190ed02187e, type: 3}
+    pollutedTint: {r: 0.65, g: 0.65, b: 0.6, a: 1}
+    restoredTint: {r: 1.05, g: 0.98, b: 0.9, a: 1}
+  - material: {fileID: 2100000, guid: 9103cb21a8485ed4aafddc0a27c9d9a1, type: 3}
+    pollutedTint: {r: 0.65, g: 0.65, b: 0.6, a: 1}
+    restoredTint: {r: 1.05, g: 0.98, b: 0.9, a: 1}
+  - material: {fileID: 670224309865224971, guid: a93bb19e7536d6c4ba9f87d9c80f607b, type: 3}
+    pollutedTint: {r: 0.68, g: 0.7, b: 0.65, a: 1}
+    restoredTint: {r: 1, g: 1, b: 1, a: 1}
+  - material: {fileID: 670224309865224971, guid: a402dd86229bd0649a0a930d618ff9dc, type: 3}
+    pollutedTint: {r: 0.68, g: 0.7, b: 0.65, a: 1}
+    restoredTint: {r: 1, g: 1, b: 1, a: 1}
+  - material: {fileID: 670224309865224971, guid: 7c254f7259153db43b84ee9acf8f2e96, type: 3}
+    pollutedTint: {r: 0.68, g: 0.7, b: 0.65, a: 1}
+    restoredTint: {r: 1, g: 1, b: 1, a: 1}
+  - material: {fileID: 2100000, guid: 194a7e2c4a9fc5f409dca86a97e93fea, type: 2}
+    pollutedTint: {r: 0.68, g: 0.7, b: 0.65, a: 1}
+    restoredTint: {r: 1, g: 1, b: 1, a: 1}
+  - material: {fileID: 2100000, guid: 0495c0891061cf543a7f93f8e422fff2, type: 2}
+    pollutedTint: {r: 0.68, g: 0.7, b: 0.65, a: 1}
+    restoredTint: {r: 1, g: 1, b: 1, a: 1}
+  - material: {fileID: 2100000, guid: 14c2361281326e243ac2b647f53239f8, type: 2}
+    pollutedTint: {r: 0.68, g: 0.7, b: 0.65, a: 1}
+    restoredTint: {r: 1, g: 1, b: 1, a: 1}
+  - material: {fileID: 2100000, guid: 03b09042d3aeb4d42a1527de9bd4af05, type: 2}
+    pollutedTint: {r: 0.68, g: 0.7, b: 0.65, a: 1}
+    restoredTint: {r: 1, g: 1, b: 1, a: 1}
+  - material: {fileID: 2100000, guid: 0b36183d9999fbb4fa6992939dd0e123, type: 2}
+    pollutedTint: {r: 0.68, g: 0.7, b: 0.65, a: 1}
+    restoredTint: {r: 1, g: 1, b: 1, a: 1}
+  - material: {fileID: 2100000, guid: 6323cbab51fb3854693cf1432f1c90ae, type: 2}
+    pollutedTint: {r: 0.68, g: 0.7, b: 0.65, a: 1}
+    restoredTint: {r: 1, g: 1, b: 1, a: 1}
+  - material: {fileID: 2100000, guid: d72b380b7e3bece46b94e2532e1d237d, type: 2}
+    pollutedTint: {r: 0.68, g: 0.7, b: 0.65, a: 1}
+    restoredTint: {r: 1, g: 1, b: 1, a: 1}
+  - material: {fileID: 2100000, guid: 3e2c21c5df1d31246a52c9d8f00900c5, type: 2}
+    pollutedTint: {r: 0.68, g: 0.7, b: 0.65, a: 1}
+    restoredTint: {r: 1, g: 1, b: 1, a: 1}
+  - material: {fileID: 2100000, guid: b5c948aff3b2c55489f1afcc1a127a8d, type: 2}
+    pollutedTint: {r: 0.58, g: 0.6, b: 0.56, a: 1}
+    restoredTint: {r: 0.95, g: 0.9, b: 0.8, a: 1}
+  - material: {fileID: 2100000, guid: 4c25c162a697eac4382e3677a9336c41, type: 2}
+    pollutedTint: {r: 0.58, g: 0.6, b: 0.56, a: 1}
+    restoredTint: {r: 0.95, g: 0.9, b: 0.8, a: 1}
+  - material: {fileID: 2100000, guid: 2904091ca6652dd4e8dcff09e3afb391, type: 2}
+    pollutedTint: {r: 0.58, g: 0.6, b: 0.56, a: 1}
+    restoredTint: {r: 0.95, g: 0.9, b: 0.8, a: 1}
+  - material: {fileID: 2100000, guid: 9bc2692389deef8498f33290f0a0f86a, type: 2}
+    pollutedTint: {r: 0.58, g: 0.6, b: 0.56, a: 1}
+    restoredTint: {r: 0.95, g: 0.9, b: 0.8, a: 1}
+  - material: {fileID: 2100000, guid: fb8142a090fe8974bae3e36f84e5bfc0, type: 2}
+    pollutedTint: {r: 0.58, g: 0.6, b: 0.56, a: 1}
+    restoredTint: {r: 0.95, g: 0.9, b: 0.8, a: 1}
+  - material: {fileID: 2100000, guid: 47705a1c5e497b94d8454c89567cf776, type: 2}
+    pollutedTint: {r: 0.58, g: 0.6, b: 0.56, a: 1}
+    restoredTint: {r: 0.95, g: 0.9, b: 0.8, a: 1}
+  - material: {fileID: 2100000, guid: 038f44ca34e337d4ba8e0fe9a6264892, type: 2}
+    pollutedTint: {r: 0.58, g: 0.6, b: 0.56, a: 1}
+    restoredTint: {r: 0.95, g: 0.9, b: 0.8, a: 1}
+  - material: {fileID: 2100000, guid: 4b70c83712d988b4a942aff4c3b23e0e, type: 2}
+    pollutedTint: {r: 0.58, g: 0.6, b: 0.56, a: 1}
+    restoredTint: {r: 0.95, g: 0.9, b: 0.8, a: 1}
+  - material: {fileID: 2100000, guid: ed2b1726099d07c419dcf42b401bfce3, type: 2}
+    pollutedTint: {r: 0.58, g: 0.6, b: 0.56, a: 1}
+    restoredTint: {r: 1, g: 1, b: 1, a: 1}
+  - material: {fileID: 2100000, guid: fe4f49d84c3e7de4489635c04afa0825, type: 2}
+    pollutedTint: {r: 0.58, g: 0.6, b: 0.56, a: 1}
+    restoredTint: {r: 1, g: 1, b: 1, a: 1}
+  - material: {fileID: 2100000, guid: 6bf3ccfd69b28764e91132ed6e454ac4, type: 2}
+    pollutedTint: {r: 0.62, g: 0.64, b: 0.6, a: 1}
+    restoredTint: {r: 1, g: 1, b: 1, a: 1}
+  - material: {fileID: 2100000, guid: 49d7d26aa95e05f448393c7e4a029155, type: 2}
+    pollutedTint: {r: 0.7, g: 0.72, b: 0.68, a: 1}
+    restoredTint: {r: 1, g: 1, b: 1, a: 1}
+  - material: {fileID: 2100000, guid: 6c7ca0bddf79a9e408c76bee3f652297, type: 2}
+    pollutedTint: {r: 0.62, g: 0.64, b: 0.58, a: 1}
+    restoredTint: {r: 0.98, g: 0.94, b: 0.86, a: 1}
+  - material: {fileID: 2100000, guid: 91e8bfc36b3409f429c2685c28343bc9, type: 2}
+    pollutedTint: {r: 0.58, g: 0.6, b: 0.56, a: 1}
+    restoredTint: {r: 0.92, g: 0.9, b: 0.86, a: 1}
+  pollutedWall: {r: 0.52156866, g: 0.5294118, b: 0.54509807, a: 1}
+  pollutedGround: {r: 0.38431373, g: 0.3764706, b: 0.4, a: 1}
+  pollutedBlueDoor: {r: 0.3254902, g: 0.34901962, b: 0.4, a: 1}
+  pollutedOchreTrim: {r: 0.50980395, g: 0.48235294, b: 0.49019608, a: 1}
+  pollutedAccent: {r: 0.40784314, g: 0.38431373, b: 0.41960785, a: 1}
+  pollutedVegetation: {r: 0.39607844, g: 0.4509804, b: 0.34901962, a: 1}
+  pollutedSunColor: {r: 0.7764706, g: 0.80784315, b: 0.78431374, a: 1}
+  pollutedSunIntensity: 1.35
+  pollutedFogColor: {r: 0.44705883, g: 0.5019608, b: 0.41568628, a: 1}
+  pollutedFogDensity: 0.022
+  pollutedSkyTop: {r: 0.36078432, g: 0.32941177, b: 0.41960785, a: 1}
+  pollutedSkyHorizon: {r: 0.49411765, g: 0.5411765, b: 0.4627451, a: 1}
+  pollutedAmbientSky: {r: 0.47843137, g: 0.4392157, b: 0.53333336, a: 1}
+  pollutedAmbientEquator: {r: 0.41960785, g: 0.45490196, b: 0.40784314, a: 1}
+  pollutedAmbientGround: {r: 0.23921569, g: 0.23137255, b: 0.25882354, a: 1}
+  restoredWall: {r: 0.95686275, g: 0.94509804, b: 0.91764706, a: 1}
+  restoredGround: {r: 0.83137256, g: 0.6392157, b: 0.34901962, a: 1}
+  restoredBlueDoor: {r: 0.11764706, g: 0.3764706, b: 0.65882355, a: 1}
+  restoredOchreTrim: {r: 0.7882353, g: 0.5411765, b: 0.29411766, a: 1}
+  restoredAccent: {r: 0.8509804, g: 0.60784316, b: 0.14901961, a: 1}
+  restoredVegetation: {r: 0.30588236, g: 0.54901963, b: 0.26666668, a: 1}
+  restoredSunColor: {r: 1, g: 0.9411765, b: 0.83137256, a: 1}
+  restoredSunIntensity: 1.55
+  restoredFogColor: {r: 0.8627451, g: 0.91764706, b: 0.9490196, a: 1}
+  restoredFogDensity: 0.0045
+  restoredSkyTop: {r: 0.22745098, g: 0.56078434, b: 0.83137256, a: 1}
+  restoredSkyHorizon: {r: 0.7490196, g: 0.8862745, b: 0.9607843, a: 1}
+  restoredAmbientSky: {r: 0.50980395, g: 0.73333335, b: 0.8901961, a: 1}
+  restoredAmbientEquator: {r: 0.92941177, g: 0.8784314, b: 0.78431374, a: 1}
+  restoredAmbientGround: {r: 0.61960787, g: 0.48235294, b: 0.32156864, a: 1}
