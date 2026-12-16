@@ -10,6 +10,14 @@ python -m venv .venv; .venv\Scripts\pip install -r backend\requirements.txt -r r
 copy .env.example .env        # then fill in (see "Tasks that need you")
 ```
 
+## FINAL SPRINT (16 Dec night) — status (lead)
+
+In progress. Workstreams run in parallel: backend-repo worktrees in `C:\ReMedina\wt\{backend,vision,submission,unityclient}`
+(branches `ws-*`); game in `C:\ReMedina\repo` branch `game-integration` (from Amal's `6afa97f`), coordination in
+`C:\ReMedina\GAME_COORDINATION.md`, progress in `C:\ReMedina\GAME_LOG.md`.
+- Android Build Support is **not installed** in Unity 6000.7.0f1 (only Windows + WebGL). Steps: see "Android APK" below once written.
+- Soundtrack: only `Soundtrack/Track 39ab el lyeli 51.mp3` exists (no other Soundtrack folder in your user folders or the repos).
+
 ---
 
 ## 0000000. Update (16 Dec): the collaborator platform (decisions #67–#68)
