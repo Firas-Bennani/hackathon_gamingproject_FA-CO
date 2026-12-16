@@ -185,8 +185,13 @@ def get_neighbourhood(nb_id: str, db: Session = Depends(get_db)):
         Bag.neighbourhood_id == nb.id, Bag.collected_by.is_not(None)))}
     heroes = sorted(w.display_name for w in (db.get(Worker, i) for i in hero_ids) if w)
     return {"neighbourhood_id": nb.id, "name": nb.name, "city": nb.city, "progress_pct": nb.progress_pct,
-            "boss": {"target_kg": nb.boss_target_kg, "current_kg": nb.boss_current_kg, "defeated": nb.boss_defeated},
+            "boss": {"target_kg": nb.boss_target_kg, "current_kg": nb.boss_current_kg, "defeated": nb.boss_defeated,
+                     "progress_pct": boss_pct(nb)},
             "heroes": heroes}
+
+
+def boss_pct(nb: Neighbourhood) -> float:
+    return min(100.0, round(100.0 * nb.boss_current_kg / nb.boss_target_kg, 1)) if nb.boss_target_kg else 0.0
 
 
 async def _ws_loop(websocket: WebSocket, nb_id: str):

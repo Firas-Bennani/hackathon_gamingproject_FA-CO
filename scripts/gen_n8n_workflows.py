@@ -180,6 +180,30 @@ def payment_check_event() -> dict:
     return workflow(wf, nodes, conns, ["reloop", "event"], "Payment check call after cash (collaborator platform)")
 
 
+# ------------------------------------------------------------------ wf_event_bag_created (decision #71)
+def bag_created_event() -> dict:
+    """Backend event 'bag_created' (a citizen handed over a sorted bag in the game) -> secret check -> 200 ack.
+    The execution in n8n is the visible proof that backend events reach n8n. Dispatch stays the morning step
+    (POST /dispatch/run), so a game bag never reshuffles the demo mission by itself."""
+    wf = "wf_event_bag_created"
+    nodes = [
+        sticky(wf, f"## {wf}  ({VERIFY})\nTrigger: backend event `events/bag_created` {{bag_id, neighbourhood_id, "
+                   "items, handover_type}} after `POST /bags` in the game.\n1. Check secret. 2. Answer 200 (ack).\n"
+                   "The bag becomes a mission at the next dispatch (`POST /dispatch/run`, morning step).", w=480, h=240),
+        webhook(wf, "Event bag_created", "events/bag_created", (0, 0)),
+        if_node(wf, "Secret OK?", (220, 0), [cond_equals("={{ $json.headers['x-reloop-key'] }}",
+                                                          "={{ $env.RELOOP_SHARED_SECRET }}")]),
+        respond(wf, "Respond", (460, -100),
+                '={{ JSON.stringify({ ok: true, via: "n8n", event: "bag_created", bag_id: $json.body.bag_id }) }}'),
+        respond(wf, "Respond 401", (460, 120), '={"ok": false, "error": "unauthorized"}', 401),
+    ]
+    conns = {
+        "Event bag_created": {"main": [link("Secret OK?")]},
+        "Secret OK?": {"main": [link("Respond"), link("Respond 401")]},
+    }
+    return workflow(wf, nodes, conns, ["reloop", "event"], "Game bag handed over (event ack)")
+
+
 def tool_workflow(fname: str, path: str, tool: str, required: list[str]) -> dict:
     conds = [cond_equals("={{ $json.headers['x-reloop-key'] }}", "={{ $env.RELOOP_SHARED_SECRET }}")]
     conds += [cond_exists(f"={{{{ $json.body.{f} }}}}") for f in required]
@@ -354,7 +378,8 @@ def main() -> None:
         (PAYLOAD_DIR / f"{fname}.json").write_text(json.dumps({"path": f"/webhook/{path}", "body": payload},
                                                               indent=2, ensure_ascii=False), encoding="utf-8")
     for fname, wf in (("wf_agent_heat_guardian", heat_guardian()), ("wf_agent_wellbeing", wellbeing()),
-                      ("wf_event_payment_check", payment_check_event())):
+                      ("wf_event_payment_check", payment_check_event()),
+                      ("wf_event_bag_created", bag_created_event())):
         (WF_DIR / f"{fname}.json").write_text(json.dumps(wf, indent=2, ensure_ascii=False), encoding="utf-8")
     (PAYLOAD_DIR / "wf_agent_heat_guardian.json").write_text(json.dumps(
         {"path": "/webhook/agents/heat-guardian", "body": {}}, indent=2), encoding="utf-8")
@@ -372,7 +397,11 @@ def main() -> None:
         {"path": "/webhook/events/payment_check",
          "body": {"event": "payment_check", "mission_id": "REPLACE_WITH_CASH_DECLARED_MISSION_ID",
                   "worker_id": "w-am-salah", "amount": 37.4}}, indent=2), encoding="utf-8")
-    print(f"wrote {len(TOOLS) + 3} workflows to {WF_DIR}")
+    (PAYLOAD_DIR / "wf_event_bag_created.json").write_text(json.dumps(
+        {"path": "/webhook/events/bag_created",
+         "body": {"event": "bag_created", "bag_id": "bag-yasmine", "neighbourhood_id": "bab-souika",
+                  "items": {"pet": 1}, "handover_type": "pickup"}}, indent=2), encoding="utf-8")
+    print(f"wrote {len(TOOLS) + 4} workflows to {WF_DIR}")
 
 
 if __name__ == "__main__":

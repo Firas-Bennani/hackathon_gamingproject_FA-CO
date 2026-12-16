@@ -2,7 +2,7 @@
   "GET /admin/alerts": {
     "response": [
       {
-        "alert_id": "alrt_f9293b3cde",
+        "alert_id": "alrt_a907130489",
         "kind": "callback",
         "worker_id": "w-am-salah",
         "topic": "asks how to register with the CNSS",
@@ -11,7 +11,7 @@
         "details": {
           "reason": null
         },
-        "created_at": "2026-12-16T01:19:27.179053",
+        "created_at": "2026-12-16T06:13:34.265786",
         "done_at": null
       }
     ],
@@ -20,25 +20,25 @@
   "GET /admin/audit": {
     "response": [
       {
-        "id": "aud_12e91157d8",
+        "id": "aud_7b8dcc8146",
         "actor": "admin",
         "action": "mission_resumed",
         "entity": "mission",
-        "entity_id": "mis_86dfb775de",
+        "entity_id": "mis_eb785b6935",
         "payload": {},
-        "created_at": "2026-12-16T01:19:20.926695"
+        "created_at": "2026-12-16T06:13:28.196459"
       },
       {
-        "id": "aud_f3253d2ac5",
+        "id": "aud_feca79fb14",
         "actor": "admin",
         "action": "mission_paused",
         "entity": "mission",
-        "entity_id": "mis_86dfb775de",
+        "entity_id": "mis_eb785b6935",
         "payload": {},
-        "created_at": "2026-12-16T01:19:20.912176"
+        "created_at": "2026-12-16T06:13:28.177286"
       },
       {
-        "id": "aud_cbfe03bb2d",
+        "id": "aud_7f4e80706e",
         "actor": "admin",
         "action": "heat_override",
         "entity": "heat_status",
@@ -46,13 +46,13 @@
         "payload": {
           "level": "extreme",
           "before": "dangerous",
-          "valid_to": "2026-12-16T04:19:20.896787",
+          "valid_to": "2026-12-16T09:13:28.154298",
           "affected_missions": [
-            "mis_86dfb775de"
+            "mis_eb785b6935"
           ],
           "affected_workers": []
         },
-        "created_at": "2026-12-16T01:19:20.899814"
+        "created_at": "2026-12-16T06:13:28.160462"
       }
     ],
     "status": 200
@@ -60,13 +60,13 @@
   "GET /admin/contests": {
     "response": [
       {
-        "contest_id": "ctt_f267e4f2e1",
-        "mission_id": "mis_69ce290e3d",
+        "contest_id": "ctt_675107b3dd",
+        "mission_id": "mis_a6927d9af0",
         "worker_id": "w-am-salah",
         "reason_text": "The scale showed more",
         "status": "open",
         "reviewer_note": null,
-        "created_at": "2026-12-16T01:19:20.303695"
+        "created_at": "2026-12-16T06:13:27.423922"
       }
     ],
     "status": 200
@@ -74,12 +74,12 @@
   "GET /admin/deliveries": {
     "response": [
       {
-        "verification_id": "dlv_665213fc45",
-        "mission_id": "mis_45d830e99c",
+        "verification_id": "dlv_c045a49626",
+        "mission_id": "mis_1a7f98ea84",
         "partner_id": "partner-recycler-todo",
         "status": "delivered_verified",
         "coherent": true,
-        "vision_status": "ok",
+        "vision_status": "unavailable",
         "reasons": [],
         "weights": {
           "pet": 7.08,
@@ -87,23 +87,21 @@
           "cardboard": 6.6,
           "glass": 4.2
         },
-        "photo_counts": {
-          "pet": 2
-        },
+        "photo_counts": null,
         "photo_stored": true,
-        "created_at": "2026-12-16T01:19:22.356871",
+        "created_at": "2026-12-16T06:13:29.492566",
         "payment": {
           "due": 0.0,
           "paid_amount": 14.978,
           "paid": true,
           "method": "cash",
           "paid_by": "partner",
-          "paid_at": "2026-12-16T01:19:26.819894",
+          "paid_at": "2026-12-16T06:13:34.047497",
           "has_payments": true
         }
       },
       {
-        "verification_id": "dlv_68f528f66f",
+        "verification_id": "dlv_6aa287e5cc",
         "mission_id": "mis-mp-today-01",
         "partner_id": "mp-bab-souika",
         "status": "delivered_verified",
@@ -116,14 +114,14 @@
         },
         "photo_counts": null,
         "photo_stored": false,
-        "created_at": "2026-12-16T01:19:21.224514",
+        "created_at": "2026-12-16T06:13:28.577579",
         "payment": {
           "due": 0.0,
           "paid_amount": 4.981,
           "paid": true,
           "method": "cash",
           "paid_by": "micropoint",
-          "paid_at": "2026-12-16T01:19:27.074709",
+          "paid_at": "2026-12-16T06:13:34.113455",
           "has_payments": true
         }
       }
@@ -137,44 +135,7 @@
   "GET /admin/missions": {
     "response": [
       {
-        "mission_id": "mis_45d830e99c",
-        "type": "collection",
-        "status": "delivered_verified",
-        "worker_id": "w-am-salah",
-        "area": "bab-souika",
-        "neighbourhood_id": "bab-souika",
-        "window": "07:30-09:00",
-        "homes": 14,
-        "total_tnd": 18.723,
-        "worker_share_tnd": 14.978,
-        "to_partner_id": "partner-recycler-todo",
-        "scheduled_start": "2026-12-16T07:30:00",
-        "verification": {
-          "status": "delivered_verified",
-          "coherent": true,
-          "vision_status": "ok",
-          "reasons": []
-        },
-        "worker_display": "Am Salah"
-      },
-      {
-        "mission_id": "mis_61e45bf1b0",
-        "type": "collection",
-        "status": "offered",
-        "worker_id": null,
-        "area": "bab-jedid",
-        "neighbourhood_id": "bab-jedid",
-        "window": "07:30-09:00",
-        "homes": 4,
-        "total_tnd": 4.806,
-        "worker_share_tnd": 3.845,
-        "to_partner_id": "partner-recycler-todo",
-        "scheduled_start": "2026-12-16T07:30:00",
-        "verification": null,
-        "worker_display": null
-      },
-      {
-        "mission_id": "mis_c733f71e11",
+        "mission_id": "mis_0395335dcd",
         "type": "collection",
         "status": "offered",
         "worker_id": null,
@@ -190,7 +151,44 @@
         "worker_display": null
       },
       {
-        "mission_id": "mis_d91226680d",
+        "mission_id": "mis_1a7f98ea84",
+        "type": "collection",
+        "status": "delivered_verified",
+        "worker_id": "w-am-salah",
+        "area": "bab-souika",
+        "neighbourhood_id": "bab-souika",
+        "window": "07:30-09:00",
+        "homes": 14,
+        "total_tnd": 18.723,
+        "worker_share_tnd": 14.978,
+        "to_partner_id": "partner-recycler-todo",
+        "scheduled_start": "2026-12-16T07:30:00",
+        "verification": {
+          "status": "delivered_verified",
+          "coherent": true,
+          "vision_status": "unavailable",
+          "reasons": []
+        },
+        "worker_display": "Am Salah"
+      },
+      {
+        "mission_id": "mis_1c4f1d275e",
+        "type": "collection",
+        "status": "offered",
+        "worker_id": null,
+        "area": "bab-jedid",
+        "neighbourhood_id": "bab-jedid",
+        "window": "07:30-09:00",
+        "homes": 4,
+        "total_tnd": 4.806,
+        "worker_share_tnd": 3.845,
+        "to_partner_id": "partner-recycler-todo",
+        "scheduled_start": "2026-12-16T07:30:00",
+        "verification": null,
+        "worker_display": null
+      },
+      {
+        "mission_id": "mis_70912f3571",
         "type": "collection",
         "status": "offered",
         "worker_id": null,
@@ -334,7 +332,7 @@
           "level": "extreme",
           "before": "dangerous",
           "affected_missions": [
-            "mis_86dfb775de"
+            "mis_eb785b6935"
           ],
           "affected_workers": []
         },
@@ -343,7 +341,7 @@
       {
         "event": "unwell_reported",
         "payload": {
-          "report_id": "unw_4abddd0fa4",
+          "report_id": "unw_1b01a0f566",
           "worker_id": "w-karim",
           "worker_name": "Karim",
           "severity": "mild",
@@ -363,7 +361,7 @@
             }
           ],
           "contact_alerted": true,
-          "supervisor_alert_id": "alrt_56691bff81",
+          "supervisor_alert_id": "alrt_35c82e386b",
           "missions_paused": []
         },
         "status": "noop (N8N_BASE_URL empty)"
@@ -374,14 +372,14 @@
   "GET /admin/notify-requests": {
     "response": [
       {
-        "request_id": "ntf_9c9ca8f777",
+        "request_id": "ntf_82e9f5aec4",
         "worker_id": "w-am-salah",
         "area": "bab-souika",
         "until": "2026-12-16T18:00:00",
         "until_local": "18:00",
         "status": "open",
         "mission_id": null,
-        "created_at": "2026-12-16T01:19:27.473692",
+        "created_at": "2026-12-16T06:13:34.726340",
         "notified_at": null
       }
     ],
@@ -390,10 +388,10 @@
   "GET /admin/outbound-calls": {
     "response": [
       {
-        "at": "2026-12-16T01:19:22.368408",
+        "at": "2026-12-16T06:13:29.506220",
         "event": "delivery_verified",
         "worker_id": "w-am-salah",
-        "mission_id": "mis_45d830e99c",
+        "mission_id": "mis_1a7f98ea84",
         "reason": "delivery_confirmed",
         "n8n_status": "noop (N8N_BASE_URL empty)",
         "via": "pipecat_direct",
@@ -401,7 +399,7 @@
         "request": {
           "worker_id": "w-am-salah",
           "reason": "delivery_confirmed",
-          "mission_id": "mis_45d830e99c"
+          "mission_id": "mis_1a7f98ea84"
         },
         "ok": false
       }
@@ -418,14 +416,14 @@
         "to": "***00",
         "text": "[ReMedina superviseur] unwell (normal) - Karim: unwell (mild): ma nhessech rou7i labes",
         "kind": "supervisor_unwell",
-        "at": "2026-12-16T01:19:20.772748+00:00",
+        "at": "2026-12-16T06:13:27.980073+00:00",
         "provider": "console"
       },
       {
         "to": "***02",
         "text": "[ReMedina] Karim ne se sent pas bien (mild). Point d'ombre: Place Bab Souika (arcades).",
         "kind": "unwell_contact",
-        "at": "2026-12-16T01:19:20.765465+00:00",
+        "at": "2026-12-16T06:13:27.970992+00:00",
         "provider": "console"
       }
     ],
@@ -450,8 +448,8 @@
   },
   "GET /bags/{bag_id}": {
     "response": {
-      "bag_id": "bag_08af0af7b8",
-      "citizen_id": "cit_1cf6cc04b2",
+      "bag_id": "bag_84fce45303",
+      "citizen_id": "cit_4f7e2d1c5b",
       "neighbourhood_id": "bab-souika",
       "items": {
         "pet": 1
@@ -481,9 +479,41 @@
     },
     "status": 200
   },
+  "GET /citizens/{citizen_id}/progress": {
+    "response": {
+      "individual": {
+        "citizen_id": "cit-yasmine",
+        "display_name": "Yasmine",
+        "points": 120,
+        "points_pending": 45,
+        "points_week": 0,
+        "level": 1,
+        "streak_days": 3
+      },
+      "collective": {
+        "neighbourhood_id": "bab-souika",
+        "name": "Bab Souika",
+        "week_no": 1,
+        "week_started_at": null,
+        "collective_points": 1095,
+        "collective_points_pending": 6075,
+        "collective_level": 3,
+        "next_level_at": 1500,
+        "citizens": 14,
+        "street_progress_pct": 34.0,
+        "boss": {
+          "target_kg": 1000.0,
+          "current_kg": 820.0,
+          "defeated": false,
+          "progress_pct": 82.0
+        }
+      }
+    },
+    "status": 200
+  },
   "GET /collab/orders/{order_id}": {
     "response": {
-      "order_id": "ord_5cdc256c3c",
+      "order_id": "ord_370c2c75dd",
       "collab_id": "collab-plastique-ben-arous",
       "kind": "need",
       "text": "J'ai besoin de 100 kg de bouteilles PET",
@@ -637,22 +667,22 @@
       },
       "missions": [
         {
-          "mission_id": "mis_86f189a170",
+          "mission_id": "mis_050f9b9a86",
           "status": "offered",
           "worker_id": "w-am-salah",
           "area": "bab-souika",
           "kg": 50.0
         },
         {
-          "mission_id": "mis_2a06bece8c",
+          "mission_id": "mis_fb096b8e64",
           "status": "offered",
           "worker_id": null,
           "area": "halfaouine",
           "kg": 50.0
         }
       ],
-      "created_at": "2026-12-16T01:19:27.947999",
-      "paid_at": "2026-12-16T01:19:27.980960",
+      "created_at": "2026-12-16T06:13:35.373512",
+      "paid_at": "2026-12-16T06:13:35.414984",
       "payment_note": "demo payment, no real money"
     },
     "status": 200
@@ -748,11 +778,11 @@
   "GET /collab/{collab_id}/arriving": {
     "response": [
       {
-        "mission_id": "mis_86f189a170",
+        "mission_id": "mis_050f9b9a86",
         "type": "collection",
         "status": "accepted",
         "kind": "need",
-        "order_id": "ord_5cdc256c3c",
+        "order_id": "ord_370c2c75dd",
         "materials": [
           "pet"
         ],
@@ -852,11 +882,11 @@
   "GET /collab/{collab_id}/missions": {
     "response": [
       {
-        "mission_id": "mis_2a06bece8c",
+        "mission_id": "mis_fb096b8e64",
         "type": "collection",
         "status": "offered",
         "kind": "need",
-        "order_id": "ord_5cdc256c3c",
+        "order_id": "ord_370c2c75dd",
         "materials": [
           "pet"
         ],
@@ -878,11 +908,11 @@
         "to_partner_id": "collab-plastique-ben-arous"
       },
       {
-        "mission_id": "mis_86f189a170",
+        "mission_id": "mis_050f9b9a86",
         "type": "collection",
         "status": "delivered_verified",
         "kind": "need",
-        "order_id": "ord_5cdc256c3c",
+        "order_id": "ord_370c2c75dd",
         "materials": [
           "pet"
         ],
@@ -911,7 +941,7 @@
   "GET /collab/{collab_id}/orders": {
     "response": [
       {
-        "order_id": "ord_5cdc256c3c",
+        "order_id": "ord_370c2c75dd",
         "collab_id": "collab-plastique-ben-arous",
         "kind": "need",
         "text": "J'ai besoin de 100 kg de bouteilles PET",
@@ -1065,22 +1095,22 @@
         },
         "missions": [
           {
-            "mission_id": "mis_86f189a170",
+            "mission_id": "mis_050f9b9a86",
             "status": "offered",
             "worker_id": "w-am-salah",
             "area": "bab-souika",
             "kg": 50.0
           },
           {
-            "mission_id": "mis_2a06bece8c",
+            "mission_id": "mis_fb096b8e64",
             "status": "offered",
             "worker_id": null,
             "area": "halfaouine",
             "kg": 50.0
           }
         ],
-        "created_at": "2026-12-16T01:19:27.947999",
-        "paid_at": "2026-12-16T01:19:27.980960",
+        "created_at": "2026-12-16T06:13:35.373512",
+        "paid_at": "2026-12-16T06:13:35.414984",
         "payment_note": "demo payment, no real money"
       }
     ],
@@ -1091,9 +1121,9 @@
       "collab_id": "collab-plastique-ben-arous",
       "rows": [
         {
-          "escrow_id": "esc_6f64ba2dd3",
-          "order_id": "ord_5cdc256c3c",
-          "mission_id": "mis_2a06bece8c",
+          "escrow_id": "esc_084a495073",
+          "order_id": "ord_370c2c75dd",
+          "mission_id": "mis_fb096b8e64",
           "collab_id": "collab-plastique-ben-arous",
           "deposit": 42.582,
           "protection": 2.129,
@@ -1134,9 +1164,9 @@
           "material": "pet"
         },
         {
-          "escrow_id": "esc_6413cc2d8e",
-          "order_id": "ord_5cdc256c3c",
-          "mission_id": "mis_86f189a170",
+          "escrow_id": "esc_bd64babb7e",
+          "order_id": "ord_370c2c75dd",
+          "mission_id": "mis_050f9b9a86",
           "collab_id": "collab-plastique-ben-arous",
           "deposit": 42.5,
           "protection": 2.125,
@@ -1153,8 +1183,8 @@
           "used_for_worker": 0.0,
           "extra_due": 0.8499999999999996,
           "alert_id": null,
-          "cash_declared_at": "2026-12-16T01:19:28.318905",
-          "closed_at": "2026-12-16T01:19:32.654305",
+          "cash_declared_at": "2026-12-16T06:13:35.626686",
+          "closed_at": "2026-12-16T06:13:40.145629",
           "deposit_words": {
             "dinars": 42,
             "millimes": 500
@@ -1363,7 +1393,7 @@
     "media_type": "text/csv"
   },
   "GET /collab/{collab_id}/reports/missions.csv": {
-    "text": "mission_id,date,kind,status,materials,est_kg,real_kg,worker,total_tnd,worker_share_tnd,hold_status\r\nmis_2a06bece8c,2026-12-16,need,offered,pet,\"{\"\"pet\"\": 50.0}\",{},-,42.582,34.066,held\r\nmis_86f189a170,2026-12-16,need,delivered_verified,pet,\"{\"\"pet\"\": 50.0}\",\"{\"\"pet\"\": 50.0}\",Am Salah,46.75,37.4,released\r\n",
+    "text": "mission_id,date,kind,status,materials,est_kg,real_kg,worker,total_tnd,worker_share_tnd,hold_status\r\nmis_fb096b8e64,2026-12-16,need,offered,pet,\"{\"\"pet\"\": 50.0}\",{},-,42.582,34.066,held\r\nmis_050f9b9a86,2026-12-16,need,delivered_verified,pet,\"{\"\"pet\"\": 50.0}\",\"{\"\"pet\"\": 50.0}\",Am Salah,46.75,37.4,released\r\n",
     "media_type": "text/csv"
   },
   "GET /collab/{partner_id}/esg-report.csv": {
@@ -1391,7 +1421,7 @@
           "worker_paid": true
         },
         {
-          "mission_id": "mis_45d830e99c",
+          "mission_id": "mis_1a7f98ea84",
           "date": "2026-12-16",
           "status": "delivered_verified",
           "collector": "C-705a20e0",
@@ -1491,7 +1521,7 @@
       "partner_id": "partner-recycler-todo",
       "rows": [
         {
-          "bale_id": "wgh_a6de9d1278",
+          "bale_id": "wgh_9389bf1d79",
           "mission_id": "mis-hist-01",
           "material": "pet",
           "kg": 9.2,
@@ -1500,7 +1530,7 @@
           "date": "2026-11-13"
         },
         {
-          "bale_id": "wgh_048c258a6d",
+          "bale_id": "wgh_98752895d9",
           "mission_id": "mis-hist-01",
           "material": "can",
           "kg": 3.1,
@@ -1509,7 +1539,7 @@
           "date": "2026-11-13"
         },
         {
-          "bale_id": "wgh_2a730e0ccd",
+          "bale_id": "wgh_fa8f5e4698",
           "mission_id": "mis-hist-02",
           "material": "pet",
           "kg": 6.5,
@@ -1518,7 +1548,7 @@
           "date": "2026-11-20"
         },
         {
-          "bale_id": "wgh_b4402e0096",
+          "bale_id": "wgh_165839924e",
           "mission_id": "mis-hist-02",
           "material": "cardboard",
           "kg": 12.0,
@@ -1527,7 +1557,7 @@
           "date": "2026-11-20"
         },
         {
-          "bale_id": "wgh_6c8ba0cbaf",
+          "bale_id": "wgh_ed40a08178",
           "mission_id": "mis-hist-03",
           "material": "pet",
           "kg": 11.4,
@@ -1536,7 +1566,7 @@
           "date": "2026-11-27"
         },
         {
-          "bale_id": "wgh_b6529403e3",
+          "bale_id": "wgh_304115f2c3",
           "mission_id": "mis-hist-03",
           "material": "can",
           "kg": 4.0,
@@ -1545,7 +1575,7 @@
           "date": "2026-11-27"
         },
         {
-          "bale_id": "wgh_daef47eaf7",
+          "bale_id": "wgh_57dd5ea624",
           "mission_id": "mis-hist-03",
           "material": "cardboard",
           "kg": 6.0,
@@ -1554,7 +1584,7 @@
           "date": "2026-11-27"
         },
         {
-          "bale_id": "wgh_52505a93ad",
+          "bale_id": "wgh_b7ee117604",
           "mission_id": "mis-hist-05",
           "material": "pet",
           "kg": 7.7,
@@ -1563,7 +1593,7 @@
           "date": "2026-12-10"
         },
         {
-          "bale_id": "wgh_40d38ffc03",
+          "bale_id": "wgh_b5d353adc0",
           "mission_id": "mis-hist-05",
           "material": "can",
           "kg": 2.2,
@@ -1572,7 +1602,7 @@
           "date": "2026-12-10"
         },
         {
-          "bale_id": "wgh_1cc2311c5a",
+          "bale_id": "wgh_d003c1ced5",
           "mission_id": "mis-hist-06",
           "material": "pet",
           "kg": 10.1,
@@ -1581,7 +1611,7 @@
           "date": "2026-12-14"
         },
         {
-          "bale_id": "wgh_7fcd2a3112",
+          "bale_id": "wgh_bb2b4e315f",
           "mission_id": "mis-hist-06",
           "material": "can",
           "kg": 3.6,
@@ -1590,7 +1620,7 @@
           "date": "2026-12-14"
         },
         {
-          "bale_id": "wgh_0a426bd0e8",
+          "bale_id": "wgh_b7bebad38c",
           "mission_id": "mis-hist-06",
           "material": "glass",
           "kg": 8.0,
@@ -1608,7 +1638,7 @@
       "level": "normal",
       "apparent_temp": 24.0,
       "source": "demo",
-      "valid_to": "2026-12-16T01:49:20.687950",
+      "valid_to": "2026-12-16T06:43:27.880811",
       "rules": {
         "new_missions": true,
         "missions_paused": false,
@@ -1671,7 +1701,7 @@
   },
   "GET /missions/{mission_id}": {
     "response": {
-      "mission_id": "mis_69ce290e3d",
+      "mission_id": "mis_a6927d9af0",
       "type": "collection",
       "status": "offered",
       "worker_id": "w-am-salah",
@@ -1699,9 +1729,9 @@
       "medina_flag": true,
       "from_partner_id": null,
       "to_partner_id": "partner-recycler-todo",
-      "scheduled_start": "2026-12-16T06:00:00",
+      "scheduled_start": "2026-12-16T07:13:00",
       "scheduled_end": "2026-12-16T09:00:00",
-      "window": "06:00-09:00",
+      "window": "07:13-09:00",
       "est_kg": {
         "pet": 7.08,
         "can": 1.86,
@@ -1710,7 +1740,7 @@
       },
       "total_tnd": 17.021,
       "worker_share_tnd": 13.617,
-      "price_quote_id": "pq_6e1c6b9bd6",
+      "price_quote_id": "pq_ae31bdd548",
       "verification": null,
       "collab_order_id": null
     },
@@ -1718,15 +1748,15 @@
   },
   "GET /missions/{mission_id}/delivery": {
     "response": {
-      "mission_id": "mis_45d830e99c",
+      "mission_id": "mis_1a7f98ea84",
       "status": "delivered_verified",
       "verification": {
-        "verification_id": "dlv_665213fc45",
-        "mission_id": "mis_45d830e99c",
+        "verification_id": "dlv_c045a49626",
+        "mission_id": "mis_1a7f98ea84",
         "partner_id": "partner-recycler-todo",
         "status": "delivered_verified",
         "coherent": true,
-        "vision_status": "ok",
+        "vision_status": "unavailable",
         "reasons": [],
         "weights": {
           "pet": 7.08,
@@ -1734,11 +1764,9 @@
           "cardboard": 6.6,
           "glass": 4.2
         },
-        "photo_counts": {
-          "pet": 2
-        },
+        "photo_counts": null,
         "photo_stored": true,
-        "created_at": "2026-12-16T01:19:22.356871"
+        "created_at": "2026-12-16T06:13:29.492566"
       },
       "payment": {
         "due": 14.978,
@@ -1754,8 +1782,8 @@
   },
   "GET /missions/{mission_id}/price": {
     "response": {
-      "quote_id": "pq_6e1c6b9bd6",
-      "mission_id": "mis_69ce290e3d",
+      "quote_id": "pq_ae31bdd548",
+      "mission_id": "mis_a6927d9af0",
       "kind": "estimate",
       "lines": [
         {
@@ -1854,7 +1882,7 @@
         "guaranteed_min": null
       },
       "currency": "TND",
-      "created_at": "2026-12-16T01:19:20.227356"
+      "created_at": "2026-12-16T06:13:27.330600"
     },
     "status": 200
   },
@@ -1867,11 +1895,33 @@
       "boss": {
         "target_kg": 1000.0,
         "current_kg": 820.03,
-        "defeated": false
+        "defeated": false,
+        "progress_pct": 82.0
       },
       "heroes": [
         "Am Salah"
       ]
+    },
+    "status": 200
+  },
+  "GET /neighbourhoods/{nb_id}/progress": {
+    "response": {
+      "neighbourhood_id": "bab-souika",
+      "name": "Bab Souika",
+      "week_no": 1,
+      "week_started_at": null,
+      "collective_points": 1095,
+      "collective_points_pending": 6075,
+      "collective_level": 3,
+      "next_level_at": 1500,
+      "citizens": 14,
+      "street_progress_pct": 34.0,
+      "boss": {
+        "target_kg": 1000.0,
+        "current_kg": 820.0,
+        "defeated": false,
+        "progress_pct": 82.0
+      }
     },
     "status": 200
   },
@@ -1987,6 +2037,81 @@
         "get_worker_context",
         "pause_my_mission",
         "confirm_cash_received"
+      ]
+    },
+    "status": 200
+  },
+  "GET /rewards": {
+    "response": {
+      "rewards": [
+        {
+          "id": "data-1gb",
+          "kind": "individual",
+          "cost_points": 100,
+          "title_fr": "1 Go de data mobile",
+          "title_en": "1 GB mobile data",
+          "title_ar": "1 جيغا أنترنت",
+          "partner": "DEMO operator",
+          "can_redeem": true,
+          "reason": null
+        },
+        {
+          "id": "data-5gb",
+          "kind": "individual",
+          "cost_points": 400,
+          "title_fr": "5 Go de data mobile",
+          "title_en": "5 GB mobile data",
+          "title_ar": "5 جيغا أنترنت",
+          "partner": "DEMO operator",
+          "can_redeem": false,
+          "reason": "not_enough_points"
+        },
+        {
+          "id": "metro-ticket",
+          "kind": "individual",
+          "cost_points": 150,
+          "title_fr": "Ticket métro/bus",
+          "title_en": "Metro/bus ticket",
+          "title_ar": "تذكرة مترو",
+          "partner": "DEMO transport",
+          "can_redeem": false,
+          "reason": "not_enough_points"
+        },
+        {
+          "id": "collective-data-5gb",
+          "kind": "collective",
+          "cost_points": 0,
+          "title_fr": "5 Go offerts au quartier (boss vaincu)",
+          "title_en": "5 GB for the neighbourhood (boss defeated)",
+          "title_ar": "5 جيغا للحومة",
+          "partner": "DEMO operator",
+          "can_redeem": false,
+          "reason": "boss_not_defeated"
+        }
+      ],
+      "citizen_points": 120,
+      "demo": true
+    },
+    "status": 200
+  },
+  "GET /server-info": {
+    "response": {
+      "lan_ips": [
+        "192.168.100.3",
+        "192.168.1.29"
+      ],
+      "port": 8000,
+      "dashboard_url": "http://192.168.100.3:8000/dashboard/",
+      "api_base": "http://192.168.100.3:8000/api/v1",
+      "ws_url": "ws://192.168.100.3:8000/ws/neighbourhood/bab-souika",
+      "collector_url": "http://192.168.100.3:8000/collector",
+      "dashboard_urls": [
+        "http://192.168.100.3:8000/dashboard/",
+        "http://192.168.1.29:8000/dashboard/"
+      ],
+      "api_bases": [
+        "http://192.168.100.3:8000/api/v1",
+        "http://192.168.1.29:8000/api/v1"
       ]
     },
     "status": 200
@@ -2150,7 +2275,7 @@
       "worker_id": "w-am-salah",
       "summaries": [
         {
-          "at": "2026-12-16T01:19",
+          "at": "2026-12-16T06:13",
           "reason": null,
           "outcome": "callback",
           "summary_en": "Asked about the CNSS.",
@@ -2184,7 +2309,7 @@
       },
       "today_missions": [
         {
-          "mission_id": "mis_45d830e99c",
+          "mission_id": "mis_1a7f98ea84",
           "status": "delivered_verified",
           "area": "bab-souika",
           "homes": 14,
@@ -2196,7 +2321,7 @@
       ],
       "last_missions": [
         {
-          "mission_id": "mis_45d830e99c",
+          "mission_id": "mis_1a7f98ea84",
           "status": "delivered_verified",
           "area": "bab-souika",
           "homes": 14,
@@ -2429,7 +2554,7 @@
       "worker_id": "w-am-salah",
       "missions": [
         {
-          "mission_id": "mis_69ce290e3d",
+          "mission_id": "mis_a6927d9af0",
           "type": "collection",
           "status": "offered",
           "worker_id": "w-am-salah",
@@ -2457,9 +2582,9 @@
           "medina_flag": true,
           "from_partner_id": null,
           "to_partner_id": "partner-recycler-todo",
-          "scheduled_start": "2026-12-16T06:00:00",
+          "scheduled_start": "2026-12-16T07:13:00",
           "scheduled_end": "2026-12-16T09:00:00",
-          "window": "06:00-09:00",
+          "window": "07:13-09:00",
           "est_kg": {
             "pet": 7.08,
             "can": 1.86,
@@ -2468,7 +2593,7 @@
           },
           "total_tnd": 17.021,
           "worker_share_tnd": 13.617,
-          "price_quote_id": "pq_6e1c6b9bd6",
+          "price_quote_id": "pq_ae31bdd548",
           "verification": null,
           "collab_order_id": null
         }
@@ -2482,7 +2607,7 @@
       "rule_text_key": "heat_normal",
       "missions": [
         {
-          "mission_id": "mis_69ce290e3d",
+          "mission_id": "mis_a6927d9af0",
           "type": "collection",
           "status": "offered",
           "worker_id": "w-am-salah",
@@ -2510,9 +2635,9 @@
           "medina_flag": true,
           "from_partner_id": null,
           "to_partner_id": "partner-recycler-todo",
-          "scheduled_start": "2026-12-16T06:00:00",
+          "scheduled_start": "2026-12-16T07:13:00",
           "scheduled_end": "2026-12-16T09:00:00",
-          "window": "06:00-09:00",
+          "window": "07:13-09:00",
           "est_kg": {
             "pet": 7.08,
             "can": 1.86,
@@ -2521,7 +2646,7 @@
           },
           "total_tnd": 17.021,
           "worker_share_tnd": 13.617,
-          "price_quote_id": "pq_6e1c6b9bd6",
+          "price_quote_id": "pq_ae31bdd548",
           "verification": null,
           "collab_order_id": null
         }
@@ -2543,7 +2668,7 @@
       "mode": "walking",
       "suggestions": [
         {
-          "mission_id": "mis_2a2fad6165",
+          "mission_id": "mis_785daa53e7",
           "type": "collection",
           "area": "halfaouine",
           "area_label": "Halfaouine",
@@ -2567,7 +2692,7 @@
           "after_weighing": "can_only_go_up"
         },
         {
-          "mission_id": "mis_7cd1e5545b",
+          "mission_id": "mis_f8d43a08e3",
           "type": "collection",
           "area": "bab-bnet",
           "area_label": "Bab Bnet",
@@ -2597,7 +2722,7 @@
   },
   "POST /admin/alerts/{alert_id}/done": {
     "response": {
-      "alert_id": "alrt_f9293b3cde",
+      "alert_id": "alrt_a907130489",
       "kind": "callback",
       "worker_id": "w-am-salah",
       "topic": "asks how to register with the CNSS",
@@ -2606,14 +2731,14 @@
       "details": {
         "reason": null
       },
-      "created_at": "2026-12-16T01:19:27.179053",
-      "done_at": "2026-12-16T01:19:27.227576"
+      "created_at": "2026-12-16T06:13:34.265786",
+      "done_at": "2026-12-16T06:13:34.337959"
     },
     "status": 200
   },
   "POST /admin/contests/{contest_id}": {
     "response": {
-      "contest_id": "ctt_f267e4f2e1",
+      "contest_id": "ctt_675107b3dd",
       "status": "rejected",
       "reviewer_note": "Scale checked",
       "adjustment": null
@@ -2647,7 +2772,7 @@
       "dispatch": {
         "missions_created": [
           {
-            "mission_id": "mis_04fc2248f8",
+            "mission_id": "mis_11bb6d5d03",
             "neighbourhood_id": "bab-souika",
             "area": "bab-souika",
             "stops": 14,
@@ -2671,14 +2796,14 @@
             "phone": "***01",
             "has_smartphone": false,
             "mission_ids": [
-              "mis_04fc2248f8"
+              "mis_11bb6d5d03"
             ]
           }
         ],
         "notify_requests_notified": []
       },
       "mission": {
-        "mission_id": "mis_04fc2248f8",
+        "mission_id": "mis_11bb6d5d03",
         "type": "collection",
         "status": "offered",
         "worker_id": "w-am-salah",
@@ -2717,7 +2842,7 @@
         },
         "total_tnd": 17.021,
         "worker_share_tnd": 13.617,
-        "price_quote_id": "pq_d1082ce9e5",
+        "price_quote_id": "pq_ef32d759f2",
         "verification": null,
         "collab_order_id": null
       },
@@ -2745,7 +2870,7 @@
         "decline_no_penalty": true
       },
       "affected_missions": [
-        "mis_86dfb775de"
+        "mis_eb785b6935"
       ],
       "affected_workers": []
     },
@@ -2761,7 +2886,7 @@
   },
   "POST /admin/missions/{mission_id}/pause": {
     "response": {
-      "mission_id": "mis_86dfb775de",
+      "mission_id": "mis_eb785b6935",
       "type": "collection",
       "status": "paused",
       "worker_id": null,
@@ -2800,7 +2925,7 @@
       },
       "total_tnd": 17.021,
       "worker_share_tnd": 13.617,
-      "price_quote_id": "pq_8804daf68e",
+      "price_quote_id": "pq_7ba06afffd",
       "verification": null,
       "collab_order_id": null
     },
@@ -2808,7 +2933,7 @@
   },
   "POST /admin/missions/{mission_id}/resume": {
     "response": {
-      "mission_id": "mis_86dfb775de",
+      "mission_id": "mis_eb785b6935",
       "type": "collection",
       "status": "offered",
       "worker_id": null,
@@ -2847,7 +2972,7 @@
       },
       "total_tnd": 17.021,
       "worker_share_tnd": 13.617,
-      "price_quote_id": "pq_8804daf68e",
+      "price_quote_id": "pq_7ba06afffd",
       "verification": null,
       "collab_order_id": null
     },
@@ -2855,9 +2980,9 @@
   },
   "POST /bags": {
     "response": {
-      "bag_id": "bag_08af0af7b8",
-      "qr_token": "eyJ0IjoiYmFnIiwiaWQiOiJiYWdfMDhhZjBhZjdiOCIsImV4cCI6MTc5NzM4NDAyMCwibiI6IjJiMWI5ZjdkIn0.EpOm25VJ-TkSYzMHWycxIqc9UISs8qH8TaeUhvSwqnE",
-      "qr_exp": 1797384020,
+      "bag_id": "bag_84fce45303",
+      "qr_token": "eyJ0IjoiYmFnIiwiaWQiOiJiYWdfODRmY2U0NTMwMyIsImV4cCI6MTc5NzQwMTY2NywibiI6IjEwZTZlZjkyIn0.2Wn5BfD0bAtYw--ZW71nfVPEiczL2HOU2NF6Ru0Z24w",
+      "qr_exp": 1797401667,
       "items": {
         "pet": 1
       },
@@ -2870,7 +2995,7 @@
   },
   "POST /bags/{bag_id}/confirm": {
     "response": {
-      "bag_id": "bag_08af0af7b8",
+      "bag_id": "bag_84fce45303",
       "status": "collected",
       "points_credited": 15,
       "capped": false,
@@ -2886,7 +3011,7 @@
       {
         "_room": "bab-souika",
         "type": "bag_collected",
-        "bag_id": "bag_08af0af7b8",
+        "bag_id": "bag_84fce45303",
         "worker_display": "Am Salah",
         "points": 15
       },
@@ -2912,7 +3037,7 @@
   },
   "POST /citizens": {
     "response": {
-      "citizen_id": "cit_1cf6cc04b2",
+      "citizen_id": "cit_4f7e2d1c5b",
       "display_name": "Yasmine",
       "age_band": "minor",
       "neighbourhood_id": "bab-souika",
@@ -2920,6 +3045,27 @@
       "level": 1,
       "streak_days": 0,
       "last_sort_date": null
+    },
+    "status": 200
+  },
+  "POST /citizens/{citizen_id}/redeem": {
+    "response": {
+      "citizen_id": "cit-yasmine",
+      "reward": {
+        "id": "data-1gb",
+        "kind": "individual",
+        "cost_points": 100,
+        "title_fr": "1 Go de data mobile",
+        "title_en": "1 GB mobile data",
+        "title_ar": "1 جيغا أنترنت",
+        "partner": "DEMO operator"
+      },
+      "points_spent": 100,
+      "citizen_points": 20,
+      "level": 1,
+      "voucher_code": "DEMO-B8A847",
+      "week_no": 1,
+      "demo": true
     },
     "status": 200
   },
@@ -3359,9 +3505,9 @@
       "ok": true,
       "answer": "yes",
       "escrow": {
-        "escrow_id": "esc_6413cc2d8e",
-        "order_id": "ord_5cdc256c3c",
-        "mission_id": "mis_86f189a170",
+        "escrow_id": "esc_bd64babb7e",
+        "order_id": "ord_370c2c75dd",
+        "mission_id": "mis_050f9b9a86",
         "collab_id": "collab-plastique-ben-arous",
         "deposit": 42.5,
         "protection": 2.125,
@@ -3378,8 +3524,8 @@
         "used_for_worker": 0.0,
         "extra_due": 0.8499999999999996,
         "alert_id": null,
-        "cash_declared_at": "2026-12-16T01:19:28.318905",
-        "closed_at": "2026-12-16T01:19:32.654305",
+        "cash_declared_at": "2026-12-16T06:13:35.626686",
+        "closed_at": "2026-12-16T06:13:40.145629",
         "deposit_words": {
           "dinars": 42,
           "millimes": 500
@@ -3413,7 +3559,7 @@
   "POST /collab/orders/{order_id}/pay": {
     "response": {
       "order": {
-        "order_id": "ord_5cdc256c3c",
+        "order_id": "ord_370c2c75dd",
         "collab_id": "collab-plastique-ben-arous",
         "kind": "need",
         "text": "J'ai besoin de 100 kg de bouteilles PET",
@@ -3567,27 +3713,27 @@
         },
         "missions": [
           {
-            "mission_id": "mis_86f189a170",
+            "mission_id": "mis_050f9b9a86",
             "status": "offered",
             "worker_id": "w-am-salah",
             "area": "bab-souika",
             "kg": 50.0
           },
           {
-            "mission_id": "mis_2a06bece8c",
+            "mission_id": "mis_fb096b8e64",
             "status": "offered",
             "worker_id": null,
             "area": "halfaouine",
             "kg": 50.0
           }
         ],
-        "created_at": "2026-12-16T01:19:27.947999",
-        "paid_at": "2026-12-16T01:19:27.980960",
+        "created_at": "2026-12-16T06:13:35.373512",
+        "paid_at": "2026-12-16T06:13:35.414984",
         "payment_note": "demo payment, no real money"
       },
       "missions": [
         {
-          "mission_id": "mis_86f189a170",
+          "mission_id": "mis_050f9b9a86",
           "type": "collection",
           "status": "offered",
           "worker_id": "w-am-salah",
@@ -3608,12 +3754,12 @@
           },
           "total_tnd": 42.5,
           "worker_share_tnd": 34.0,
-          "price_quote_id": "pq_54f872ec5a",
+          "price_quote_id": "pq_f45d82fe75",
           "verification": null,
-          "collab_order_id": "ord_5cdc256c3c"
+          "collab_order_id": "ord_370c2c75dd"
         },
         {
-          "mission_id": "mis_2a06bece8c",
+          "mission_id": "mis_fb096b8e64",
           "type": "collection",
           "status": "offered",
           "worker_id": null,
@@ -3634,9 +3780,9 @@
           },
           "total_tnd": 42.582,
           "worker_share_tnd": 34.066,
-          "price_quote_id": "pq_39e776d3b4",
+          "price_quote_id": "pq_96df28d4df",
           "verification": null,
-          "collab_order_id": "ord_5cdc256c3c"
+          "collab_order_id": "ord_370c2c75dd"
         }
       ],
       "notify_requests_notified": []
@@ -3780,25 +3926,25 @@
       "ok": true,
       "payout": {
         "ok": true,
-        "mission_id": "mis_86f189a170",
+        "mission_id": "mis_050f9b9a86",
         "worker_id": "w-am-salah",
         "amount": 37.4,
         "method": "cash",
         "paid_by": "partner",
         "payer_id": "collab-plastique-ben-arous",
         "payment_ids": [
-          "pay_5e900bb0ba"
+          "pay_927e948982"
         ],
         "amount_words": {
           "dinars": 37,
           "millimes": 400
         },
-        "paid_at": "2026-12-16T01:19:28.318760"
+        "paid_at": "2026-12-16T06:13:35.626465"
       },
       "escrow": {
-        "escrow_id": "esc_6413cc2d8e",
-        "order_id": "ord_5cdc256c3c",
-        "mission_id": "mis_86f189a170",
+        "escrow_id": "esc_bd64babb7e",
+        "order_id": "ord_370c2c75dd",
+        "mission_id": "mis_050f9b9a86",
         "collab_id": "collab-plastique-ben-arous",
         "deposit": 42.5,
         "protection": 2.125,
@@ -3815,7 +3961,7 @@
         "used_for_worker": 0.0,
         "extra_due": 0.8499999999999996,
         "alert_id": null,
-        "cash_declared_at": "2026-12-16T01:19:28.318905",
+        "cash_declared_at": "2026-12-16T06:13:35.626686",
         "closed_at": null,
         "deposit_words": {
           "dinars": 42,
@@ -3848,7 +3994,7 @@
   "POST /collab/{collab_id}/missions/{mission_id}/end": {
     "response": {
       "mission": {
-        "mission_id": "mis_86f189a170",
+        "mission_id": "mis_050f9b9a86",
         "type": "collection",
         "status": "delivered_verified",
         "worker_id": "w-am-salah",
@@ -3869,24 +4015,22 @@
         },
         "total_tnd": 46.75,
         "worker_share_tnd": 37.4,
-        "price_quote_id": "pq_e917b47b3a",
+        "price_quote_id": "pq_f7b41c41dd",
         "verification": {
           "status": "delivered_verified",
           "coherent": true,
-          "vision_status": "ok",
+          "vision_status": "unavailable",
           "reasons": []
         },
-        "collab_order_id": "ord_5cdc256c3c"
+        "collab_order_id": "ord_370c2c75dd"
       },
       "verification": {
-        "verification_id": "dlv_8e90b4e1d8",
+        "verification_id": "dlv_8155665fa2",
         "status": "delivered_verified",
         "coherent": true,
         "reasons": [],
-        "vision_status": "ok",
-        "photo_counts": {
-          "pet": 2
-        },
+        "vision_status": "unavailable",
+        "photo_counts": null,
         "weights": {
           "pet": 50.0
         },
@@ -3896,20 +4040,12 @@
         "details": {
           "est_kg_total": 50.0,
           "real_kg_total": 50.0,
-          "kg_ratio": 1.0,
-          "photo_vs_weights": {
-            "pet": {
-              "photo_kg": 0.06,
-              "weighed_kg": 50.0,
-              "tolerance_kg": 25.0
-            }
-          },
-          "photo_rule": "overcount_only"
+          "kg_ratio": 1.0
         }
       },
       "quote": {
-        "quote_id": "pq_e917b47b3a",
-        "mission_id": "mis_86f189a170",
+        "quote_id": "pq_f7b41c41dd",
+        "mission_id": "mis_050f9b9a86",
         "kind": "final",
         "lines": [
           {
@@ -3967,10 +4103,10 @@
           "guaranteed_min": 42.5
         },
         "currency": "TND",
-        "created_at": "2026-12-16T01:19:28.289968"
+        "created_at": "2026-12-16T06:13:35.588539"
       },
       "payment": {
-        "payment_id": "pay_5e900bb0ba",
+        "payment_id": "pay_927e948982",
         "amount": 37.4,
         "method": "cash",
         "status": "due",
@@ -3984,42 +4120,17 @@
       "payout_mode": "daily",
       "bags_credited": 0,
       "vision": {
-        "status": "ok",
+        "status": "error",
         "photos": [
           {
             "index": 0,
             "width": 320,
             "height": 240,
-            "detections": [
-              {
-                "label": "pet",
-                "confidence": 0.6968,
-                "box": [
-                  19,
-                  40,
-                  292,
-                  145
-                ],
-                "low_confidence_class": false
-              },
-              {
-                "label": "pet",
-                "confidence": 0.4385,
-                "box": [
-                  208,
-                  168,
-                  242,
-                  202
-                ],
-                "low_confidence_class": false
-              }
-            ],
-            "status": "ok"
+            "detections": [],
+            "status": "error"
           }
         ],
-        "counts": {
-          "pet": 2
-        },
+        "counts": {},
         "low_confidence_counts": {},
         "low_confidence_classes": [
           "cardboard"
@@ -4027,9 +4138,9 @@
       },
       "photos_stored": 1,
       "escrow": {
-        "escrow_id": "esc_6413cc2d8e",
-        "order_id": "ord_5cdc256c3c",
-        "mission_id": "mis_86f189a170",
+        "escrow_id": "esc_bd64babb7e",
+        "order_id": "ord_370c2c75dd",
+        "mission_id": "mis_050f9b9a86",
         "collab_id": "collab-plastique-ben-arous",
         "deposit": 42.5,
         "protection": 2.125,
@@ -4075,7 +4186,7 @@
   },
   "POST /collab/{collab_id}/orders": {
     "response": {
-      "order_id": "ord_5cdc256c3c",
+      "order_id": "ord_370c2c75dd",
       "collab_id": "collab-plastique-ben-arous",
       "kind": "need",
       "text": "J'ai besoin de 100 kg de bouteilles PET",
@@ -4228,7 +4339,7 @@
         "millimes": 82
       },
       "missions": [],
-      "created_at": "2026-12-16T01:19:27.947999",
+      "created_at": "2026-12-16T06:13:35.373512",
       "paid_at": null,
       "payment_note": "demo payment, no real money"
     },
@@ -4246,12 +4357,12 @@
     "response": {
       "missions_created": [
         {
-          "mission_id": "mis_69ce290e3d",
+          "mission_id": "mis_a6927d9af0",
           "neighbourhood_id": "bab-souika",
           "area": "bab-souika",
           "stops": 14,
           "worker_id": "w-am-salah",
-          "window": "06:00-09:00",
+          "window": "07:13-09:00",
           "est_kg": {
             "pet": 7.08,
             "can": 1.86,
@@ -4270,7 +4381,7 @@
           "phone": "***01",
           "has_smartphone": false,
           "mission_ids": [
-            "mis_69ce290e3d"
+            "mis_a6927d9af0"
           ]
         }
       ],
@@ -4332,7 +4443,7 @@
     "response": {
       "ok": true,
       "mission": {
-        "mission_id": "mis_69ce290e3d",
+        "mission_id": "mis_a6927d9af0",
         "type": "collection",
         "status": "accepted",
         "worker_id": "w-am-salah",
@@ -4360,9 +4471,9 @@
         "medina_flag": true,
         "from_partner_id": null,
         "to_partner_id": "partner-recycler-todo",
-        "scheduled_start": "2026-12-16T06:00:00",
+        "scheduled_start": "2026-12-16T07:13:00",
         "scheduled_end": "2026-12-16T09:00:00",
-        "window": "06:00-09:00",
+        "window": "07:13-09:00",
         "est_kg": {
           "pet": 7.08,
           "can": 1.86,
@@ -4371,7 +4482,7 @@
         },
         "total_tnd": 17.021,
         "worker_share_tnd": 13.617,
-        "price_quote_id": "pq_6e1c6b9bd6",
+        "price_quote_id": "pq_ae31bdd548",
         "verification": null,
         "collab_order_id": null
       }
@@ -4381,7 +4492,7 @@
   "POST /missions/{mission_id}/complete": {
     "response": {
       "mission": {
-        "mission_id": "mis_69ce290e3d",
+        "mission_id": "mis_a6927d9af0",
         "type": "collection",
         "status": "completed",
         "worker_id": "w-am-salah",
@@ -4409,9 +4520,9 @@
         "medina_flag": true,
         "from_partner_id": null,
         "to_partner_id": "partner-recycler-todo",
-        "scheduled_start": "2026-12-16T06:00:00",
+        "scheduled_start": "2026-12-16T07:13:00",
         "scheduled_end": "2026-12-16T09:00:00",
-        "window": "06:00-09:00",
+        "window": "07:13-09:00",
         "est_kg": {
           "pet": 7.08,
           "can": 1.86,
@@ -4420,13 +4531,13 @@
         },
         "total_tnd": 19.236,
         "worker_share_tnd": 15.389,
-        "price_quote_id": "pq_063e7be183",
+        "price_quote_id": "pq_d6493518e8",
         "verification": null,
         "collab_order_id": null
       },
       "quote": {
-        "quote_id": "pq_063e7be183",
-        "mission_id": "mis_69ce290e3d",
+        "quote_id": "pq_d6493518e8",
+        "mission_id": "mis_a6927d9af0",
         "kind": "final",
         "lines": [
           {
@@ -4520,10 +4631,10 @@
           "guaranteed_min": 17.021
         },
         "currency": "TND",
-        "created_at": "2026-12-16T01:19:20.440318"
+        "created_at": "2026-12-16T06:13:27.586947"
       },
       "payment": {
-        "payment_id": "pay_e992557186",
+        "payment_id": "pay_f7b12e19d2",
         "amount": 15.389,
         "method": "cash",
         "status": "due",
@@ -4561,7 +4672,7 @@
   },
   "POST /missions/{mission_id}/contest": {
     "response": {
-      "contest_id": "ctt_f267e4f2e1",
+      "contest_id": "ctt_675107b3dd",
       "status": "open",
       "message_key": "contest_human_will_check"
     },
@@ -4571,14 +4682,14 @@
     "response": {
       "ok": true,
       "penalty": 0,
-      "mission_id": "mis_86dfb775de"
+      "mission_id": "mis_eb785b6935"
     },
     "status": 200
   },
   "POST /missions/{mission_id}/delivery": {
     "response": {
       "mission": {
-        "mission_id": "mis_45d830e99c",
+        "mission_id": "mis_1a7f98ea84",
         "type": "collection",
         "status": "delivered_verified",
         "worker_id": "w-am-salah",
@@ -4617,24 +4728,22 @@
         },
         "total_tnd": 18.723,
         "worker_share_tnd": 14.978,
-        "price_quote_id": "pq_73faae73b9",
+        "price_quote_id": "pq_1d285d4a0b",
         "verification": {
           "status": "delivered_verified",
           "coherent": true,
-          "vision_status": "ok",
+          "vision_status": "unavailable",
           "reasons": []
         },
         "collab_order_id": null
       },
       "verification": {
-        "verification_id": "dlv_665213fc45",
+        "verification_id": "dlv_c045a49626",
         "status": "delivered_verified",
         "coherent": true,
         "reasons": [],
-        "vision_status": "ok",
-        "photo_counts": {
-          "pet": 2
-        },
+        "vision_status": "unavailable",
+        "photo_counts": null,
         "weights": {
           "pet": 7.08,
           "can": 1.86,
@@ -4647,30 +4756,12 @@
         "details": {
           "est_kg_total": 19.74,
           "real_kg_total": 19.74,
-          "kg_ratio": 1.0,
-          "photo_vs_weights": {
-            "can": {
-              "photo_kg": 0.0,
-              "weighed_kg": 1.86,
-              "tolerance_kg": 1.0
-            },
-            "glass": {
-              "photo_kg": 0.0,
-              "weighed_kg": 4.2,
-              "tolerance_kg": 2.1
-            },
-            "pet": {
-              "photo_kg": 0.06,
-              "weighed_kg": 7.08,
-              "tolerance_kg": 3.54
-            }
-          },
-          "photo_rule": "overcount_only"
+          "kg_ratio": 1.0
         }
       },
       "quote": {
-        "quote_id": "pq_73faae73b9",
-        "mission_id": "mis_45d830e99c",
+        "quote_id": "pq_1d285d4a0b",
+        "mission_id": "mis_1a7f98ea84",
         "kind": "final",
         "lines": [
           {
@@ -4775,10 +4866,10 @@
           "guaranteed_min": 17.021
         },
         "currency": "TND",
-        "created_at": "2026-12-16T01:19:22.280296"
+        "created_at": "2026-12-16T06:13:29.413209"
       },
       "payment": {
-        "payment_id": "pay_cf8e3f1b5b",
+        "payment_id": "pay_7aef3f0c83",
         "amount": 14.978,
         "method": "cash",
         "status": "due",
@@ -4798,20 +4889,20 @@
   "POST /missions/{mission_id}/payout": {
     "response": {
       "ok": true,
-      "mission_id": "mis_45d830e99c",
+      "mission_id": "mis_1a7f98ea84",
       "worker_id": "w-am-salah",
       "amount": 14.978,
       "method": "cash",
       "paid_by": "partner",
       "payer_id": null,
       "payment_ids": [
-        "pay_cf8e3f1b5b"
+        "pay_7aef3f0c83"
       ],
       "amount_words": {
         "dinars": 14,
         "millimes": 978
       },
-      "paid_at": "2026-12-16T01:19:26.819894"
+      "paid_at": "2026-12-16T06:13:34.047497"
     },
     "status": 200
   },
@@ -4820,7 +4911,7 @@
       "ok": true,
       "gps_stored": false,
       "mission": {
-        "mission_id": "mis_69ce290e3d",
+        "mission_id": "mis_a6927d9af0",
         "type": "collection",
         "status": "in_progress",
         "worker_id": "w-am-salah",
@@ -4848,9 +4939,9 @@
         "medina_flag": true,
         "from_partner_id": null,
         "to_partner_id": "partner-recycler-todo",
-        "scheduled_start": "2026-12-16T06:00:00",
+        "scheduled_start": "2026-12-16T07:13:00",
         "scheduled_end": "2026-12-16T09:00:00",
-        "window": "06:00-09:00",
+        "window": "07:13-09:00",
         "est_kg": {
           "pet": 7.08,
           "can": 1.86,
@@ -4859,7 +4950,7 @@
         },
         "total_tnd": 17.021,
         "worker_share_tnd": 13.617,
-        "price_quote_id": "pq_6e1c6b9bd6",
+        "price_quote_id": "pq_ae31bdd548",
         "verification": null,
         "collab_order_id": null
       }
@@ -4868,20 +4959,55 @@
   },
   "POST /missions/{mission_id}/weigh": {
     "response": {
-      "weighing_id": "wgh_4c146e03a5",
-      "mission_id": "mis_69ce290e3d",
+      "weighing_id": "wgh_afa4be0aab",
+      "mission_id": "mis_a6927d9af0",
       "material": "pet",
       "kg": 8.4,
       "weighed_by": "partner"
     },
     "status": 200
   },
+  "POST /neighbourhoods/{nb_id}/new-week": {
+    "response": {
+      "type": "new_week",
+      "neighbourhood_id": "bab-souika",
+      "week_no": 2,
+      "boss": {
+        "target_kg": 1000.0,
+        "current_kg": 0.0,
+        "defeated": false,
+        "progress_pct": 0.0
+      },
+      "progress_pct": 34.0,
+      "previous": {
+        "boss_current_kg": 1000.0,
+        "boss_defeated": true,
+        "progress_pct": 34.0
+      }
+    },
+    "status": 200,
+    "events": [
+      {
+        "_room": "bab-souika",
+        "type": "new_week",
+        "neighbourhood_id": "bab-souika",
+        "week_no": 2,
+        "boss": {
+          "target_kg": 1000.0,
+          "current_kg": 0.0,
+          "defeated": false,
+          "progress_pct": 0.0
+        },
+        "progress_pct": 34.0
+      }
+    ]
+  },
   "POST /qr/issue": {
     "response": {
       "subject_type": "bag",
-      "subject_id": "bag_08af0af7b8",
-      "qr_token": "eyJ0IjoiYmFnIiwiaWQiOiJiYWdfMDhhZjBhZjdiOCIsImV4cCI6MTc5NzM4NDAyMCwibiI6ImUyZmMyYzJkIn0.9-2U2irWCiK1B5jrGLrAL3CLkTYJ-tHdawccVnBn49M",
-      "exp": 1797384020,
+      "subject_id": "bag_84fce45303",
+      "qr_token": "eyJ0IjoiYmFnIiwiaWQiOiJiYWdfODRmY2U0NTMwMyIsImV4cCI6MTc5NzQwMTY2NywibiI6ImM4NjUyNzkyIn0.a22CGiIRJ6CFJv-mGxu1WL4TwxSXMuTRKqYRiR1RlSo",
+      "exp": 1797401667,
       "ttl_seconds": 60
     },
     "status": 200
@@ -4892,8 +5018,8 @@
       "subject_type": "bag",
       "scanner_worker_id": "w-am-salah",
       "bag": {
-        "bag_id": "bag_08af0af7b8",
-        "citizen_id": "cit_1cf6cc04b2",
+        "bag_id": "bag_84fce45303",
+        "citizen_id": "cit_4f7e2d1c5b",
         "neighbourhood_id": "bab-souika",
         "items": {
           "pet": 1
@@ -4907,7 +5033,7 @@
         "medina_flag": true,
         "collected_by_display": null
       },
-      "next": "POST /api/v1/bags/bag_08af0af7b8/confirm"
+      "next": "POST /api/v1/bags/bag_84fce45303/confirm"
     },
     "status": 200
   },
@@ -4916,7 +5042,7 @@
       "heat_level": "normal",
       "missions": [
         {
-          "mission_id": "mis_263dc86b06",
+          "mission_id": "mis_ddab6f0b30",
           "area": "bab-souika",
           "homes": 14,
           "window": "07:30-09:00",
@@ -4940,7 +5066,7 @@
   },
   "POST /scans": {
     "response": {
-      "scan_id": "scan_a40bd3ce40",
+      "scan_id": "scan_a479479f74",
       "status": "ok",
       "material": "pet",
       "pollueur": {
@@ -4953,7 +5079,7 @@
       {
         "_room": "bab-souika",
         "type": "pollueur_spawned",
-        "scan_id": "scan_a40bd3ce40",
+        "scan_id": "scan_a479479f74",
         "pollueur": "plastikor",
         "level": 1
       }
@@ -4961,7 +5087,7 @@
   },
   "POST /scans/{scan_id}/sort": {
     "response": {
-      "scan_id": "scan_a40bd3ce40",
+      "scan_id": "scan_a479479f74",
       "correct": true,
       "points_pending": 10,
       "streak_bonus_pending": 0,
@@ -5047,7 +5173,7 @@
   "POST /workers/{worker_id}/callbacks": {
     "response": {
       "ok": true,
-      "callback_id": "alrt_f9293b3cde",
+      "callback_id": "alrt_a907130489",
       "urgency": "normal",
       "status": "open"
     },
@@ -5056,7 +5182,7 @@
   "POST /workers/{worker_id}/notify-when-available": {
     "response": {
       "ok": true,
-      "request_id": "ntf_9c9ca8f777",
+      "request_id": "ntf_82e9f5aec4",
       "area": "bab-souika",
       "until": "2026-12-16T18:00:00",
       "until_local": "18:00"
@@ -5065,7 +5191,7 @@
   },
   "POST /workers/{worker_id}/unwell": {
     "response": {
-      "report_id": "unw_4abddd0fa4",
+      "report_id": "unw_1b01a0f566",
       "severity": "mild",
       "shade": [
         {
@@ -5110,7 +5236,7 @@
       "advice_key": "unwell_mild",
       "contact_status": "alert_sent",
       "supervisor_alerted": true,
-      "supervisor_alert_id": "alrt_56691bff81",
+      "supervisor_alert_id": "alrt_35c82e386b",
       "missions_paused": [],
       "do_not_walk": false,
       "water_point": {

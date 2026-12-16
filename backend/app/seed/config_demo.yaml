@@ -55,6 +55,14 @@ shade:
 neighbourhood:
   progress_pct_per_bag: 3          # street revival per collected bag
   boss_reward: collective_mobile_data
+  collective_points_per_level: 500  # game: neighbourhood collective level = 1 + weekly credited points // this
+# Game rewards (DEMO catalogue, decision #71). individual: costs credited points. collective: free, unlocked when the
+# neighbourhood boss is defeated this week, one claim per citizen per week. Partners are placeholders (TEAM).
+rewards:
+  - { id: data-1gb,        kind: individual, cost_points: 100, title_fr: "1 Go de data mobile",          title_en: "1 GB mobile data",          title_ar: "1 جيغا أنترنت",        partner: "DEMO operator" }
+  - { id: data-5gb,        kind: individual, cost_points: 400, title_fr: "5 Go de data mobile",          title_en: "5 GB mobile data",          title_ar: "5 جيغا أنترنت",        partner: "DEMO operator" }
+  - { id: metro-ticket,    kind: individual, cost_points: 150, title_fr: "Ticket métro/bus",              title_en: "Metro/bus ticket",          title_ar: "تذكرة مترو",            partner: "DEMO transport" }
+  - { id: collective-data-5gb, kind: collective, cost_points: 0, title_fr: "5 Go offerts au quartier (boss vaincu)", title_en: "5 GB for the neighbourhood (boss defeated)", title_ar: "5 جيغا للحومة", partner: "DEMO operator" }
 pollueurs: { pet: plastikor, can: canetor, glass: verrax, cardboard: kartonix, organic: organox }
 # Area name -> coordinates (DEMO, used for heat and "area" lookups)
 areas:

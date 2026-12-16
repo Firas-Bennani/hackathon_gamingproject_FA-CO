@@ -1,0 +1,12 @@
+{
+  "path": "/webhook/events/bag_created",
+  "body": {
+    "event": "bag_created",
+    "bag_id": "bag-yasmine",
+    "neighbourhood_id": "bab-souika",
+    "items": {
+      "pet": 1
+    },
+    "handover_type": "pickup"
+  }
+}

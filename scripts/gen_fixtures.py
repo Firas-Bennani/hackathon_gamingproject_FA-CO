@@ -217,6 +217,27 @@ with TestClient(app) as c:
     fx["POST /vision/detect"] = {"response": {"width": 320, "height": 240, "status": "ok", "detections": [
         {"label": "pet", "confidence": 0.6968, "box": [19, 40, 292, 145]},
         {"label": "pet", "confidence": 0.4385, "box": [208, 168, 242, 202]}]}, "status": 200}
+    # game additions (decision #71): server info, progress, rewards, new week
+    c.post(f"{API}/admin/demo/reset")
+    si = c.get(f"{API}/server-info").json()
+    fx["GET /server-info"] = {"response": {**si, "lan_ips": ["192.168.100.3", "192.168.1.29"], "port": 8000,
+                                           "dashboard_url": "http://192.168.100.3:8000/dashboard/",
+                                           "api_base": "http://192.168.100.3:8000/api/v1",
+                                           "ws_url": "ws://192.168.100.3:8000/ws/neighbourhood/bab-souika",
+                                           "collector_url": "http://192.168.100.3:8000/collector",
+                                           "dashboard_urls": ["http://192.168.100.3:8000/dashboard/",
+                                                              "http://192.168.1.29:8000/dashboard/"],
+                                           "api_bases": ["http://192.168.100.3:8000/api/v1",
+                                                         "http://192.168.1.29:8000/api/v1"]},
+                              "status": 200}
+    rec("GET /citizens/{citizen_id}/progress", c.get(f"{API}/citizens/cit-yasmine/progress"))
+    rec("GET /neighbourhoods/{nb_id}/progress", c.get(f"{API}/neighbourhoods/bab-souika/progress"))
+    rec("GET /rewards", c.get(f"{API}/rewards", params={"citizen_id": "cit-yasmine"}))
+    rec("POST /citizens/{citizen_id}/redeem", c.post(f"{API}/citizens/cit-yasmine/redeem", json={"reward_id": "data-1gb"}))
+    c.post(f"{API}/admin/demo/step/boss_win")
+    r = c.post(f"{API}/neighbourhoods/bab-souika/new-week")
+    rec("POST /neighbourhoods/{nb_id}/new-week", r, [{"_room": "bab-souika", **{k: v for k, v in r.json().items()
+                                                                                  if k != "previous"}}])
     # demo steps
     c.post(f"{API}/admin/demo/reset")
     rec("POST /admin/demo/step/{name}", c.post(f"{API}/admin/demo/step/morning"), note="example for name=morning")

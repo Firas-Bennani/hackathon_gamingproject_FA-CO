@@ -45,7 +45,22 @@ async def lifespan(app: FastAPI):
                 log.info("empty database seeded with DEMO data")
     log.info(f"backend ready (mock_mode={s.mock_mode}, n8n={'on' if s.n8n_base_url else 'off'}, "
              f"heat_live={s.heat_live})")
+    print_lan_urls()
     yield
+
+
+def print_lan_urls() -> None:
+    """Startup banner: the URLs a phone on the same Wi-Fi must use (uvicorn must run with --host 0.0.0.0)."""
+    from .services.netinfo import server_info
+
+    info = server_info()
+    lines = ["", "=" * 64, f"ReMedina backend - laptop LAN IPs: {', '.join(info['lan_ips']) or 'none (offline?)'}"]
+    for ip in info["lan_ips"] or ["localhost"]:
+        lines += [f"  dashboard : http://{ip}:{info['port']}/dashboard/",
+                  f"  game API  : http://{ip}:{info['port']}/api/v1   (game settings: server URL http://{ip}:{info['port']})"]
+    lines += ["  (phone and laptop on the same network; uvicorn --host 0.0.0.0; firewall TCP %d allowed)" % info["port"],
+              "=" * 64, ""]
+    print("\n".join(lines), flush=True)
 
 
 app = FastAPI(
@@ -55,7 +70,9 @@ app = FastAPI(
                 "Human guide: docs/API_CONTRACT.md. Set MOCK_MODE=1 to get fixtures for every endpoint.",
     lifespan=lifespan,
 )
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+# CORS: every origin (game on a phone, dashboard from a LAN IP, Unreal web views). DEMO only, no cookies (decision #70).
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"],
+                   expose_headers=["X-ReMedina-Mock"])
 
 for r in (game.router, qr.router, worker.router, missions.router, collab.router, admin.router, vision.router,
           rafiq_tools.router, rafiq_support.router):
@@ -67,6 +84,9 @@ app.include_router(delivery_router.router, prefix=API)
 from .routers import collab_platform  # noqa: E402  collaborator platform (decision #67)
 
 app.include_router(collab_platform.router, prefix=API)
+from .routers import game_progress  # noqa: E402  game: progress, rewards, new week (decision #71)
+
+app.include_router(game_progress.router, prefix=API)
 
 
 @app.websocket("/ws/neighbourhood/{nb_id}")
@@ -86,14 +106,43 @@ def health():
             "n8n": bool(s.n8n_base_url), "heat_live": s.heat_live, "demo_clock": demo_clock_str()}
 
 
-@app.get("/dashboard/{name}", include_in_schema=False)
-def dashboard_file(name: str):
+@app.get("/api/v1/server-info", tags=["meta"], summary="LAN IPs and URLs for the game settings screen (public)")
+def server_info_endpoint(request: Request):
+    from .services.netinfo import server_info
+
+    return server_info(request.url.port)
+
+
+DASHBOARD_DIR = (REPO_DIR / "dashboard").resolve()  # absolute: works whatever the current directory is
+
+
+def _dashboard_file(name: str):
     from fastapi.responses import FileResponse
 
-    p = (REPO_DIR / "dashboard" / name).resolve()
-    if p.parent != (REPO_DIR / "dashboard").resolve() or not p.exists():
+    p = (DASHBOARD_DIR / (name or "index.html")).resolve()
+    if p.parent != DASHBOARD_DIR or not p.is_file():
         return JSONResponse({"error": "not_found"}, 404)
-    return FileResponse(p)
+    return FileResponse(p, headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/dashboard", include_in_schema=False)
+def dashboard_root_redirect():
+    return RedirectResponse("/dashboard/")  # relative URLs (app.js, app.css) need the trailing slash
+
+
+@app.get("/dashboard/", include_in_schema=False)
+def dashboard_index():
+    return _dashboard_file("index.html")
+
+
+@app.get("/dashboard/{name}", include_in_schema=False)
+def dashboard_file(name: str):
+    return _dashboard_file(name)
+
+
+@app.get("/collector", include_in_schema=False)
+def collector_page():
+    return RedirectResponse("/dashboard/collector.html")
 
 
 # ---------------- MOCK_MODE ----------------
