@@ -1,0 +1,222 @@
+{
+  "id": "rmdn05135d9a7632",
+  "name": "ReMedina - Rafiq tool accept_mission [wf_tool_accept]",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## wf_tool_accept  (TO VERIFY IN EDITOR)\nWebhook `POST /webhook/rafiq/accept` -> check X-ReLoop-Key + input -> backend `POST /rafiq/tools/accept_mission` -> respond small JSON.\nNo LLM here (speed, determinism). Error branch returns 502 so Rafiq falls back to the backend directly.\nNeeds env: RELOOP_BACKEND_URL, RELOOP_SHARED_SECRET (docker-compose).",
+        "height": 300,
+        "width": 420
+      },
+      "id": "120e32b2-ee31-5567-9141-70536fb06d16",
+      "name": "README",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "rafiq/accept",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "895a6252-2b58-5fb5-8bd2-a23293636c76",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "f1b1fc58-3e49-5ef9-8e21-9092b7cecdf9"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "56993d1f-ffbc-5e9d-88d0-8032f21a7d60",
+              "leftValue": "={{ $json.headers['x-reloop-key'] }}",
+              "rightValue": "={{ $env.RELOOP_SHARED_SECRET }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "4cbebd25-2a85-5e5a-be77-b6fe31cbc4ae",
+              "leftValue": "={{ $json.body.mission_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "522b93f7-82c3-55c9-9e53-10e4f03b4743",
+      "name": "Secret + input OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.RELOOP_BACKEND_URL }}/rafiq/tools/accept_mission",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-ReLoop-Key",
+              "value": "={{ $env.RELOOP_SHARED_SECRET }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 1500
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}"
+      },
+      "id": "9bcdb609-1b5f-5e1e-abb6-e25695eb1b2c",
+      "name": "Backend tool",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        -100
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "8d707916-bf69-544e-8e2e-006563f523be",
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"ok\": false, \"error\": \"backend_unavailable\", \"fallback\": \"call_backend_directly\"}",
+        "options": {
+          "responseCode": 502
+        }
+      },
+      "id": "db251fba-ecb4-5ce1-b851-404236437966",
+      "name": "Respond fallback",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"ok\": false, \"error\": \"unauthorized_or_bad_input\"}",
+        "options": {
+          "responseCode": 401
+        }
+      },
+      "id": "b49c29df-5dee-545a-a6ad-07724ee5f660",
+      "name": "Respond 401",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        460,
+        140
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Secret + input OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Secret + input OK?": {
+      "main": [
+        [
+          {
+            "node": "Backend tool",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 401",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Backend tool": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond fallback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "reloop": {
+      "status": "TO VERIFY IN EDITOR",
+      "note": "Rafiq tool accept_mission",
+      "generated_by": "scripts/gen_n8n_workflows.py"
+    }
+  },
+  "tags": []
+}

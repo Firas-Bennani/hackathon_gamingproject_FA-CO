@@ -1,0 +1,8 @@
+{
+  "path": "/webhook/rafiq/callback",
+  "body": {
+    "worker_id": "w-am-salah",
+    "topic": "asks how to register with the CNSS",
+    "urgency": "normal"
+  }
+}

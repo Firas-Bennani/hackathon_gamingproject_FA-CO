@@ -1,0 +1,22 @@
+[
+  {"id": "w-am-salah", "name": "Salah", "display_name": "Am Salah", "phone": "+21600000001",
+   "language": "darija", "role": "collector", "coop_id": "coop-bab-souika", "level": 1,
+   "qr_card_id": "CARD-0001", "emergency_contact_phone": "+21600000101", "consent_voice": true,
+   "consent_gps": false, "is_adult": true, "has_smartphone": false, "available_today": true,
+   "last_known_area": "bab-souika", "_note": "DEMO character: no smartphone, printed QR card"},
+  {"id": "w-karim", "name": "Karim", "display_name": "Karim", "phone": "+21600000002",
+   "language": "darija", "role": "rider", "coop_id": "coop-bab-souika", "level": 2,
+   "qr_card_id": "CARD-0002", "emergency_contact_phone": "+21600000102", "consent_voice": true,
+   "consent_gps": true, "is_adult": true, "has_smartphone": true, "available_today": true,
+   "last_known_area": "bab-souika", "_note": "DEMO character: delivery rider"},
+  {"id": "w-hanen", "name": "Hanen", "display_name": "Hanen", "phone": "+21600000003",
+   "language": "darija", "role": "micropoint", "coop_id": "coop-bab-souika", "level": 3,
+   "qr_card_id": "CARD-0003", "emergency_contact_phone": "+21600000103", "consent_voice": true,
+   "consent_gps": false, "is_adult": true, "has_smartphone": true, "available_today": true,
+   "last_known_area": "bab-souika", "_note": "DEMO character: runs the micro-point"},
+  {"id": "w-moussa", "name": "Moussa", "display_name": "Moussa", "phone": "+21600000004",
+   "language": "fr", "role": "collector", "coop_id": "coop-bab-souika", "level": 1,
+   "qr_card_id": "CARD-0004", "emergency_contact_phone": "+21600000104", "consent_voice": true,
+   "consent_gps": false, "is_adult": true, "has_smartphone": false, "available_today": false,
+   "last_known_area": "bab-souika", "_note": "DEMO character: new, speaks French"}
+]

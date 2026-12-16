@@ -1,0 +1,17 @@
+# Copy to manifest.yaml and fill in (TEAM). One entry per recorded WAV in this folder.
+# 30 utterances, several Tunisian voices (age, gender, region), phone mic, some with street noise.
+# expected_transcript: Arabic script as the speaker said it (Darija). intent: one of the intents below.
+# intents: greeting_ok, unwell_mild, unwell_severe, available_yes, available_no, ask_price, accept, decline,
+#          contest, location, french_switch, confused
+- file: u01_labes.wav
+  speaker: S1 (male, 50s, Bab Souika)
+  expected_transcript: "لاباس الحمد لله"
+  intent: greeting_ok
+- file: u02_unwell.wav
+  speaker: S2 (female, 30s)
+  expected_transcript: "ما نحسّش روحي لاباس راسي يدور"
+  intent: unwell_mild
+- file: u03_9addech.wav
+  speaker: S1
+  expected_transcript: "قدّاش السوم"
+  intent: ask_price

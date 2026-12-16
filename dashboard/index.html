@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReMedina — Plateforme partenaires</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side" aria-label="menu">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><use href="#star"/></svg>
+      <div><b>ReMedina</b><small data-t="brand_sub">Partenaires</small></div>
+    </div>
+    <div class="tiles" aria-hidden="true"></div>
+    <nav id="nav"></nav>
+    <div class="side-foot"><span class="demo-tag" data-t="demo_badge">DEMO</span> <a href="collector.html" data-t="worker_page">Page collecteur</a></div>
+  </aside>
+  <div class="body">
+    <header class="top">
+      <label class="prof"><span data-t="profile">Profil</span>
+        <select id="profile"></select></label>
+      <div class="langs" role="group" aria-label="language">
+        <button data-lang="fr">FR</button><button data-lang="en">EN</button><button data-lang="ar">عربي</button>
+      </div>
+    </header>
+    <main id="main" tabindex="-1"></main>
+  </div>
+</div>
+<div id="tip" class="tip" role="tooltip" hidden></div>
+<div id="toast" class="toast" hidden></div>
+<div id="modal" class="modal" hidden></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="star" viewBox="0 0 40 40">
+      <rect x="9" y="9" width="22" height="22" rx="2" fill="#1F5FA8"/>
+      <rect x="9" y="9" width="22" height="22" rx="2" fill="#1F5FA8" transform="rotate(45 20 20)"/>
+      <circle cx="20" cy="20" r="6.5" fill="#fff"/><circle cx="20" cy="20" r="3.2" fill="#C8892B"/>
+    </symbol>
+  </defs>
+</svg>
+<script src="app.js"></script>
+</body>
+</html>

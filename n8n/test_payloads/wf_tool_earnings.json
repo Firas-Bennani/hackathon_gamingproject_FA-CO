@@ -1,0 +1,6 @@
+{
+  "path": "/webhook/rafiq/earnings",
+  "body": {
+    "worker_id": "w-am-salah"
+  }
+}
