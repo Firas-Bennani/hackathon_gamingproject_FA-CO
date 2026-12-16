@@ -20,3 +20,6 @@ resultat.jpg
 predictions_sample/batch_test/
 predictions_sample/onnx_demo_can.jpg
 samples/
+
+# ReMedina builds (APK / Windows)
+builds/
