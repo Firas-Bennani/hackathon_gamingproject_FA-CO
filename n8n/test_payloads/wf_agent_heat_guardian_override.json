@@ -1,0 +1,15 @@
+{
+  "path": "/webhook/events/heat_overridden",
+  "body": {
+    "event": "heat_overridden",
+    "area": "bab-souika",
+    "level": "extreme",
+    "before": "normal",
+    "affected_missions": [
+      "mis_x"
+    ],
+    "affected_workers": [
+      "w-am-salah"
+    ]
+  }
+}

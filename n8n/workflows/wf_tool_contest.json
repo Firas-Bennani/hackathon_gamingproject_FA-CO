@@ -1,0 +1,222 @@
+{
+  "id": "rmdne3f5b2693077",
+  "name": "ReMedina - Rafiq tool contest_price [wf_tool_contest]",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## wf_tool_contest  (TO VERIFY IN EDITOR)\nWebhook `POST /webhook/rafiq/contest` -> check X-ReLoop-Key + input -> backend `POST /rafiq/tools/contest_price` -> respond small JSON.\nNo LLM here (speed, determinism). Error branch returns 502 so Rafiq falls back to the backend directly.\nNeeds env: RELOOP_BACKEND_URL, RELOOP_SHARED_SECRET (docker-compose).",
+        "height": 300,
+        "width": 420
+      },
+      "id": "163df8cd-d3ce-5791-b843-fa4d4e7fab02",
+      "name": "README",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "rafiq/contest",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "4256ba03-7cc0-542d-a43e-9080cde6abbe",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "12f146be-0b19-5ff7-9264-efac8bf74e49"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "8f48ce4e-433c-54d1-a010-24208863a2de",
+              "leftValue": "={{ $json.headers['x-reloop-key'] }}",
+              "rightValue": "={{ $env.RELOOP_SHARED_SECRET }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "b995fc50-b02e-5809-914c-1dca2cde7355",
+              "leftValue": "={{ $json.body.mission_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "507a748b-1c4d-592f-b85e-683df6c4b4fe",
+      "name": "Secret + input OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.RELOOP_BACKEND_URL }}/rafiq/tools/contest_price",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-ReLoop-Key",
+              "value": "={{ $env.RELOOP_SHARED_SECRET }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 1500
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}"
+      },
+      "id": "218bee16-5c81-5601-abb4-2e8df55804b0",
+      "name": "Backend tool",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        -100
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "186c1611-ce8e-5a11-be2e-091045901e5e",
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"ok\": false, \"error\": \"backend_unavailable\", \"fallback\": \"call_backend_directly\"}",
+        "options": {
+          "responseCode": 502
+        }
+      },
+      "id": "c41d59f9-1699-5c1f-ba83-9e8f6ddf953e",
+      "name": "Respond fallback",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"ok\": false, \"error\": \"unauthorized_or_bad_input\"}",
+        "options": {
+          "responseCode": 401
+        }
+      },
+      "id": "09fc9df9-edbf-5985-8bee-10be60c92caa",
+      "name": "Respond 401",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        460,
+        140
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Secret + input OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Secret + input OK?": {
+      "main": [
+        [
+          {
+            "node": "Backend tool",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 401",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Backend tool": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond fallback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "reloop": {
+      "status": "TO VERIFY IN EDITOR",
+      "note": "Rafiq tool contest_price",
+      "generated_by": "scripts/gen_n8n_workflows.py"
+    }
+  },
+  "tags": []
+}

@@ -1,0 +1,5 @@
+# Text mode + eval (works in the backend .venv)
+anthropic
+httpx
+pyyaml
+python-dotenv

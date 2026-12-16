@@ -1,0 +1,32 @@
+# Domain glossary (spec §11.2). TO REVIEW BY NATIVE SPEAKER - every "darija" and "latin" value (TEAM).
+# Fields: darija (Arabic script, what TTS reads) / latin (how people text it) / fr / meaning
+- {key: bottles,      darija: "بوتيلات",          latin: "bouteillet",        fr: "bouteilles",            meaning: "plastic bottles (PET)"}
+- {key: cans,         darija: "كانيتات",          latin: "canettes",          fr: "canettes",              meaning: "aluminium cans"}
+- {key: cardboard,    darija: "كرطون",            latin: "karton",            fr: "carton",                meaning: "cardboard"}
+- {key: plastic,      darija: "بلاستيك",          latin: "plastique",         fr: "plastique",             meaning: "plastic"}
+- {key: glass,        darija: "بلّار",            latin: "bellar",            fr: "verre",                 meaning: "glass"}
+- {key: organic,      darija: "فضلات الماكلة",    latin: "fadhlet el mekla",  fr: "déchets organiques",    meaning: "food waste"}
+- {key: collector,    darija: "برباشة",           latin: "barbecha",          fr: "récupérateur",          meaning: "informal waste collector"}
+- {key: micropoint,   darija: "الميكرو بوان",     latin: "micro-point",       fr: "micro-point",           meaning: "small drop-off point"}
+- {key: mission,      darija: "ميسيون",           latin: "mission",           fr: "mission",               meaning: "collection job"}
+- {key: price,        darija: "السوم",            latin: "soum",              fr: "prix",                  meaning: "price"}
+- {key: dinar,        darija: "دينار",            latin: "dinar",             fr: "dinar",                 meaning: "TND"}
+- {key: millime,      darija: "مليم",             latin: "millim",            fr: "millime",               meaning: "1/1000 TND"}
+- {key: kilo,         darija: "كيلو",             latin: "kilo",              fr: "kilo",                  meaning: "kilogram"}
+- {key: shade,        darija: "الظل",             latin: "dhel",              fr: "ombre",                 meaning: "shade"}
+- {key: heat,         darija: "السخانة",          latin: "skhana",            fr: "chaleur",               meaning: "heat"}
+- {key: water,        darija: "الماء",            latin: "el ma",             fr: "eau",                   meaning: "water"}
+- {key: gloves,       darija: "القفازات",         latin: "el gants",          fr: "gants",                 meaning: "gloves"}
+- {key: tired,        darija: "تاعب",             latin: "ta3eb",             fr: "fatigué",               meaning: "tired"}
+- {key: unwell,       darija: "ما نحسّش روحي لاباس", latin: "ma nhessech rou7i labes", fr: "je ne me sens pas bien", meaning: "I don't feel well"}
+- {key: dizzy,        darija: "راسي يدور",        latin: "rasi ydour",        fr: "j'ai le vertige",       meaning: "dizzy"}
+- {key: faint,        darija: "باش نطيح",         latin: "bech nti7",         fr: "je vais tomber",        meaning: "about to faint"}
+- {key: cooperative,  darija: "الكوبيراتيف",      latin: "el coopérative",    fr: "coopérative",           meaning: "workers' cooperative"}
+- {key: contest,      darija: "موش موافق",        latin: "mouch mwafe9",      fr: "pas d'accord",          meaning: "I disagree"}
+- {key: today,        darija: "اليوم",            latin: "lyoum",             fr: "aujourd'hui",           meaning: "today"}
+- {key: now,          darija: "توا",              latin: "tawa",              fr: "maintenant",            meaning: "now"}
+- {key: how_much,     darija: "قدّاش",            latin: "9addech",           fr: "combien",               meaning: "how much"}
+- {key: yes,          darija: "إيه",              latin: "ey",                fr: "oui",                   meaning: "yes"}
+- {key: no,           darija: "لا",               latin: "le",                fr: "non",                   meaning: "no"}
+- {key: bab_souika,   darija: "باب سويقة",        latin: "Bab Souika",        fr: "Bab Souika",            meaning: "neighbourhood (place)"}
+- {key: medina,       darija: "المدينة العربي",   latin: "el medina el 3arbi", fr: "la Médina",            meaning: "old city"}

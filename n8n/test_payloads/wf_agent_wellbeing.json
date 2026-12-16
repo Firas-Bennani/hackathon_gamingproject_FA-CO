@@ -1,0 +1,18 @@
+{
+  "path": "/webhook/events/unwell_reported",
+  "body": {
+    "event": "unwell_reported",
+    "report_id": "unw_x",
+    "worker_id": "w-karim",
+    "worker_name": "Karim",
+    "severity": "mild",
+    "worker_words": "nhess rou7i bech nogos, rasi ydour",
+    "shade": [
+      {
+        "name": "Place Bab Souika (arcades)",
+        "minutes": 1
+      }
+    ],
+    "contact_alerted": true
+  }
+}

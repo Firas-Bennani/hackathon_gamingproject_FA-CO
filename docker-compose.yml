@@ -1,0 +1,50 @@
+# docker compose up -d   ->  postgres :5432, backend :8000, n8n :5678 (adminer :8080 with --profile tools)
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: reloop
+      POSTGRES_PASSWORD: reloop
+      POSTGRES_DB: reloop
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U reloop"]
+      interval: 5s
+      retries: 10
+
+  backend:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    env_file: [.env]
+    environment:
+      DATABASE_URL: postgresql+psycopg://reloop:reloop@postgres:5432/reloop
+      N8N_BASE_URL: http://n8n:5678
+    ports: ["8000:8000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    environment:
+      GENERIC_TIMEZONE: Africa/Tunis
+      TZ: Africa/Tunis
+      N8N_SECURE_COOKIE: "false"
+      # Workflows read these with {{ $env.X }} (see n8n/README.md)
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+      RELOOP_BACKEND_URL: http://backend:8000/api/v1
+      RELOOP_SHARED_SECRET: ${N8N_SHARED_SECRET:-change-me}
+      PIPECAT_CALLS_URL: ${PIPECAT_CALLS_URL:-http://host.docker.internal:7860/calls/start}
+    ports: ["5678:5678"]
+    volumes:
+      - n8n_data:/home/node/.n8n          # n8n's own SQLite database
+      - ./n8n/workflows:/workflows:ro      # for `n8n import:workflow --separate --input=/workflows`
+    depends_on: [backend]
+
+  adminer:
+    image: adminer
+    profiles: [tools]
+    ports: ["8080:8080"]
+
+volumes:
+  pgdata:
+  n8n_data:

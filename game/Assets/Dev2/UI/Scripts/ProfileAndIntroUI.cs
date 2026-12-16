@@ -272,7 +272,8 @@ namespace ReLoopTN.Dev2
             bgrt.offsetMin = Vector2.zero; bgrt.offsetMax = Vector2.zero;
 
             Dev2UiBuilder.CreateButton(_startScreen.transform, "START GAME", new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0.5f), new Vector2(0, 266f), new Vector2(320, 56), Dev2UiBuilder.MedinaEcoGreen, OpenProfileScreen, 22);
-            Dev2UiBuilder.CreateButton(_startScreen.transform, "OPTIONS", new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0.5f), new Vector2(0, 200f), new Vector2(260, 48), Dev2UiBuilder.MedinaBlueAccent, OpenOptions, 18);
+            Dev2UiBuilder.CreateButton(_startScreen.transform, "CAMPAGNE S1-S7", new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0.5f), new Vector2(-166, 200f), new Vector2(190, 48), Dev2UiBuilder.MedinaGoldAccent, () => ReLoopTN.Integration.ReMedinaGameBridge.Instance?.OpenCampaignFlow(), 15);
+            Dev2UiBuilder.CreateButton(_startScreen.transform, "OPTIONS", new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0.5f), new Vector2(84, 200f), new Vector2(190, 48), Dev2UiBuilder.MedinaBlueAccent, OpenOptions, 16);
             Dev2UiBuilder.CreateButton(_startScreen.transform, "QUITTER", new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0.5f), new Vector2(0, 142f), new Vector2(260, 46), Dev2UiBuilder.MedinaTerracotta, () =>
             {
                 if (Application.isEditor)
@@ -406,10 +407,11 @@ namespace ReLoopTN.Dev2
             }
 
             // Collaborator Sub-Panel
-            _collaboratorSubPanel = Dev2UiBuilder.CreatePanel(_profileModal.transform, "CollaboratorPanel", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(620, 210), Dev2UiBuilder.MedinaNavyCard);
+            _collaboratorSubPanel = Dev2UiBuilder.CreatePanel(_profileModal.transform, "CollaboratorPanel", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(620, 220), Dev2UiBuilder.MedinaNavyCard);
             Dev2UiBuilder.CreateHeaderRibbon(_collaboratorSubPanel.transform, "PORTAIL COLLABORATEUR RELOOP TN", Dev2UiBuilder.MedinaTerracotta, Dev2UiBuilder.MedinaGoldAccent, 40f, 18);
-            Dev2UiBuilder.CreateText(_collaboratorSubPanel.transform, 16, TextAnchor.MiddleCenter, new Vector2(0, 0.28f), new Vector2(1, 0.78f), new Vector2(20, 0), new Vector2(-20, 0), Dev2UiBuilder.MedinaCreamText, "Espace Associations, Collectivités & Industries de Recyclage :\nhttps://reloop-tn.partner  (Synchronisation finale prévue)", true);
-            Dev2UiBuilder.CreateButton(_collaboratorSubPanel.transform, "FERMER", new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 18), new Vector2(160, 40), Dev2UiBuilder.MedinaTerracotta, () => _collaboratorSubPanel.SetActive(false), 15);
+            Dev2UiBuilder.CreateText(_collaboratorSubPanel.transform, 16, TextAnchor.MiddleCenter, new Vector2(0, 0.28f), new Vector2(1, 0.78f), new Vector2(20, 0), new Vector2(-20, 0), Dev2UiBuilder.MedinaCreamText, "Espace Associations, Collectivités & Industries de Recyclage :\nPortail Web connecté au serveur ReMedina (/dashboard/)", true);
+            Dev2UiBuilder.CreateButton(_collaboratorSubPanel.transform, "OUVRIR DASHBOARD", new Vector2(0.32f, 0), new Vector2(0.32f, 0), new Vector2(0.5f, 0), new Vector2(0, 18), new Vector2(210, 40), Dev2UiBuilder.MedinaEcoGreen, () => ReLoopTN.Integration.ReMedinaGameBridge.Instance?.OpenCollaboratorDashboard(), 14);
+            Dev2UiBuilder.CreateButton(_collaboratorSubPanel.transform, "FERMER", new Vector2(0.75f, 0), new Vector2(0.75f, 0), new Vector2(0.5f, 0), new Vector2(0, 18), new Vector2(150, 40), Dev2UiBuilder.MedinaTerracotta, () => _collaboratorSubPanel.SetActive(false), 14);
             _collaboratorSubPanel.SetActive(false);
 
             // BOTTOM CENTER: Exact SELECT (Emerald) + BACK (Burnt Bronze) Plates from Image 1
@@ -417,6 +419,7 @@ namespace ReLoopTN.Dev2
             {
                 var h = Heroes[_selectedHeroIdx];
                 _controller?.SelectProfile(h.Profile, h.Gender);
+                ReLoopTN.Integration.ReMedinaGameBridge.Instance?.SyncRoleAndGender(h.Profile, h.Gender);
                 StartIntroCinematic();
             }, 17);
 

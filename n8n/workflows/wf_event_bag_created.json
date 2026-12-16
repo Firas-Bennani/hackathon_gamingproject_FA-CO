@@ -1,0 +1,148 @@
+{
+  "id": "rmdn6eddc053df16",
+  "name": "ReMedina - Game bag handed over (event ack) [wf_event_bag_created]",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## wf_event_bag_created  (TO VERIFY IN EDITOR)\nTrigger: backend event `events/bag_created` {bag_id, neighbourhood_id, items, handover_type}} after `POST /bags` in the game.\n1. Check secret. 2. Answer 200 (ack).\nThe bag becomes a mission at the next dispatch (`POST /dispatch/run`, morning step).",
+        "height": 240,
+        "width": 480
+      },
+      "id": "40c07410-cd34-50e5-9d31-e85d8bb9c790",
+      "name": "README",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "events/bag_created",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "aa428fc4-c215-5da8-a97e-6b92821afa71",
+      "name": "Event bag_created",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "56a31264-0dff-5f29-b4b3-982413a0e49b"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "247059a8-d010-5871-8d29-201bf8062f2c",
+              "leftValue": "={{ $json.headers['x-reloop-key'] }}",
+              "rightValue": "={{ $env.RELOOP_SHARED_SECRET }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3d3db1d1-3047-586a-a223-7c4a90a6d3a6",
+      "name": "Secret OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, via: \"n8n\", event: \"bag_created\", bag_id: $json.body.bag_id }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "9da6a258-e539-5067-b81e-1cf67b61725c",
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        460,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"ok\": false, \"error\": \"unauthorized\"}",
+        "options": {
+          "responseCode": 401
+        }
+      },
+      "id": "c74be9d9-2abe-5a2d-912f-0a74387eca0d",
+      "name": "Respond 401",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        460,
+        120
+      ]
+    }
+  ],
+  "connections": {
+    "Event bag_created": {
+      "main": [
+        [
+          {
+            "node": "Secret OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Secret OK?": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 401",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "reloop": {
+      "status": "TO VERIFY IN EDITOR",
+      "note": "Game bag handed over (event ack)",
+      "generated_by": "scripts/gen_n8n_workflows.py"
+    }
+  },
+  "tags": []
+}

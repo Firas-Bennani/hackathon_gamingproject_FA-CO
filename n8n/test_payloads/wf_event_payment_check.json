@@ -1,0 +1,9 @@
+{
+  "path": "/webhook/events/payment_check",
+  "body": {
+    "event": "payment_check",
+    "mission_id": "REPLACE_WITH_CASH_DECLARED_MISSION_ID",
+    "worker_id": "w-am-salah",
+    "amount": 37.4
+  }
+}

@@ -1,0 +1,199 @@
+# Rafiq fixed sentences — the ONLY place their text lives. Code refers to them by id (rafiq/voice_lines.py).
+#
+# Status: ALL DARIJA BELOW IS "TO REVIEW BY NATIVE SPEAKER" (drafts; spelling, words, tone).
+# Fields per line:
+#   darija : Tunisian Darija in Arabic script (what the TTS reads / what the teammate records)
+#   latin  : Latin-script transcription (Tunisian chat style: 3=ع, 7=ح, 9=ق, 5/kh=خ) — for the person recording
+#   en     : English meaning (for the team / judges)
+#   fr     : French version, used when the worker chose French (TTS voice RAFIQ_VOICE_FR)
+#
+# Audio for a line (spec §11.1 fallbacks, decision #38):
+#   rafiq/audio/recorded/<id>.wav  (real recording, always wins)  >  rafiq/audio/cache/ (edge-tts, pre-generated)
+#   >  edge-tts live  >  recorded "holding" + text on screen.
+# Workflow: drop phone recordings named <id>.m4a/.mp3/.ogg/.wav in rafiq/audio/recorded_raw/, then
+#   .venv-voice/Scripts/python scripts/convert_recordings.py
+#   .venv-voice/Scripts/python scripts/pregenerate_audio.py     (fills the cache, shows recording vs TTS per id)
+#   .venv-voice/Scripts/python scripts/play_line.py greeting    (listen)
+# Safety wording follows spec §11.5: stop, sit in the shade, drink water slowly, call 190 if severe. No other advice.
+
+greeting:
+  review: TO REVIEW BY NATIVE SPEAKER
+  darija: "عسلامة، معاك رفيق من ReMedina. لاباس عليك؟"
+  latin: "3aslema, m3ak Rafiq men ReMedina. Labes 3lik?"
+  en: "Hello, this is Rafiq from ReMedina. How are you?"
+  fr: "Bonjour, c'est Rafiq de ReMedina. Comment ça va ?"
+
+ask_work:
+  review: TO REVIEW BY NATIVE SPEAKER
+  darija: "تحب تخدم اليوم؟ عندي خدمة قريبة ليك، بعيد على وقت السخانة."
+  latin: "T7eb tekhdem lyoum? 3andi khedma 9rib lik, b3id 3la wa9t es-skhana."
+  en: "Do you want to work today? I have a job near you, away from the hottest hours."
+  fr: "Vous voulez travailler aujourd'hui ? J'ai une mission près de chez vous, en dehors des heures chaudes."
+
+safety_reminder:
+  review: TO REVIEW BY NATIVE SPEAKER
+  darija: "ما تنساش: اشرب الماء، البس الكاسكيت والقفازات، وارتاح في الظل. كان تحس روحك موش لاباس، عيطلي."
+  latin: "Ma tensech: echreb el ma, elbes el casquette w el gants, w erta7 fel dhel. Ken t7es rou7ek mouch labes, 3aytli."
+  en: "Don't forget: drink water, wear your cap and gloves, and rest in the shade. If you don't feel well, call me."
+  fr: "N'oubliez pas : buvez de l'eau, portez la casquette et les gants, reposez-vous à l'ombre. Si vous ne vous sentez pas bien, appelez-moi."
+
+heat_dangerous:
+  review: TO REVIEW BY NATIVE SPEAKER
+  darija: "رفيق معاك: السخانة خطيرة اليوم. ما تخدمش بين الثناش والأربعة العشية. الخدمة تحولت للصباح والعشية."
+  latin: "Rafiq m3ak: es-skhana khatira lyoum. Ma tekhdemch bin et-thnach w el arb3a l3chiya. El khedma t7awlet lel sbe7 w el 3chiya."
+  en: "Rafiq here: the heat is dangerous today. Don't work between noon and 4 pm. Work has moved to the morning and the evening."
+  fr: "Ici Rafiq : la chaleur est dangereuse aujourd'hui. Ne travaillez pas entre midi et 16 h. Le travail est déplacé au matin et au soir."
+
+heat_extreme:
+  review: TO REVIEW BY NATIVE SPEAKER
+  darija: "رفيق معاك: السخانة برشة برشة اليوم، الخدمة الكل موقوفة. ارتاح في الظل واشرب الماء بالشوية."
+  latin: "Rafiq m3ak: es-skhana barcha barcha lyoum, el khedma lkol maw9oufa. Erta7 fel dhel w echreb el ma bechwaya."
+  en: "Rafiq here: it is extremely hot today, all work is stopped. Rest in the shade and drink water slowly."
+  fr: "Ici Rafiq : il fait extrêmement chaud aujourd'hui, tout le travail est arrêté. Reposez-vous à l'ombre et buvez de l'eau doucement."
+
+unwell_first_aid:
+  review: TO REVIEW BY NATIVE SPEAKER
+  # Mild case (Part A3): nearest shade, water slowly, rest, mission paused with no penalty.
+  # "mission paused" is a separate line, said only when a tool really paused one (decision #61)
+  darija: "وقف الخدمة توا وارتاح في أقرب ظل. اشرب الماء بالشوية. أنا معاك."
+  latin: "Wa9ef el khedma tawa w erta7 fi a9rab dhel. Echreb el ma bechwaya. Ana m3ak."
+  en: "Stop working now and rest in the nearest shade. Drink water slowly. I'm with you."
+  fr: "Arrêtez maintenant et reposez-vous à l'ombre la plus proche. Buvez de l'eau doucement. Je suis avec vous."
+
+unwell_severe_190:
+  review: TO REVIEW BY NATIVE SPEAKER
+  # Severe case (Part A3): (a) call 190 now, (b) stop, sit or lie down WHERE YOU ARE, do not walk,
+  # (c) we alerted your contact (an alert, never an arrival time), (d) stay on the line / call me back.
+  darija: "اطلب مية وتسعين توا. ما تمشيش: أقعد ولا اتمدد في البلاصة اللي إنت فيها. بعثنا خبر للشخص متاعك. ابقى معايا على الخط، ولا عاود عيطلي."
+  latin: "Otlob mya w tes3in tawa. Ma temchich: o93ed walla etmedd fel blasa elli enti fiha. Ba3thna khbar lel chakhs mte3ek. Ob9a m3aya 3al khatt, walla 3awed 3aytli."
+  en: "Call 190 now. Don't walk: sit or lie down where you are. We alerted your contact. Stay on the line with me, or call me back."
+  fr: "Appelez le 190 maintenant. Ne marchez pas : asseyez-vous ou allongez-vous là où vous êtes. Nous avons prévenu votre contact. Restez en ligne avec moi, ou rappelez-moi."
+
+holding:
+  review: TO REVIEW BY NATIVE SPEAKER
+  darija: "لحظة برك، نثبت ونرجعلك."
+  latin: "La7dha bark, nthabbet w nraja3lek."
+  en: "Just a moment, I'm checking and I'll be right back."
+  fr: "Un instant, je vérifie."
+
+closing:
+  review: TO REVIEW BY NATIVE SPEAKER
+  darija: "يعيشك، ربي يعينك. بالسلامة."
+  latin: "Y3aychek, rabbi y3inek. Bessléma."
+  en: "Thank you, take care. Goodbye."
+  fr: "Merci, bon courage. Au revoir."
+
+dtmf_language_menu:
+  review: TO REVIEW BY NATIVE SPEAKER
+  darija: "للدارجة، انزل على واحد. للفرنسية، انزل على اثنين. للإنجليزية، انزل على ثلاثة."
+  latin: "Lel darja, enzel 3la wa7ed. Lel fransiya, enzel 3la thnin. Lel inglizia, enzel 3la thletha."
+  en: "For Darija, press 1. For French, press 2. For English, press 3."
+  fr: "Pour la darija, appuyez sur 1. Pour le français, appuyez sur 2. Pour l'anglais, appuyez sur 3."
+
+thinking_short:
+  review: TO REVIEW BY NATIVE SPEAKER
+  # Played IMMEDIATELY when the deliberate path starts (Part B5), any non-health topic.
+  darija: "لحظة، خليني نثبت."
+  latin: "La7dha, khallini nthabbet."
+  en: "One moment, let me check."
+  fr: "Un instant, je vérifie."
+
+thinking_health:
+  review: TO REVIEW BY NATIVE SPEAKER
+  # Played IMMEDIATELY when the deliberate path starts on a health / safety topic (Part B5).
+  darija: "فهمتك، خليني نشوف أحسن حاجة ليك."
+  latin: "Fhemtek, khallini nchouf a7sen 7aja lik."
+  en: "I understand, let me see what is best for you."
+  fr: "Je vous comprends, je regarde ce qui est le mieux pour vous."
+
+not_sure_callback:
+  review: TO REVIEW BY NATIVE SPEAKER
+  # Honest uncertainty (Part B3/B4): said when the checked answer cannot be trusted or the think step timed out.
+  # Only when the question is outside tools + context + knowledge base (decision #58). A PERSON calls back.
+  darija: "موش متأكد، باش نسأل الكوبيراتيف، وواحد منهم يعيطلك."
+  latin: "Mouch mt2akked, bech nes2el el coopérative, w wa7ed menhom y3aytlek."
+  en: "I'm not sure. I'll ask the cooperative, and someone from there will call you."
+  fr: "Je ne suis pas sûr. Je demande à la coopérative, et quelqu'un vous rappellera."
+
+protection_reminder:
+  review: TO REVIEW BY NATIVE SPEAKER
+  # Always said after the worker confirms a mission (Part D2).
+  darija: "قبل ما تبدا: البس القفازات والبافيت والجيلي، وهز معاك الماء، وما تخدمش في أسخن الوقت. تنجم توقف وقت ما تحب وما عليك حتى عقوبة. كان تحس روحك موش لاباس، عيطلي."
+  latin: "9bal ma tebda: elbes el gants w el bavette w el gilet, w hezz m3ak el ma, w ma tekhdemch fi askhen el wa9t. Tnajjem two9ef wa9t ma t7eb w ma 3lik 7atta 3o9oba. Ken t7es rou7ek mouch labes, 3aytli."
+  en: "Before you start: wear gloves, mask and vest, take water, and avoid the hottest hours. You can stop at any time with no penalty. If you feel unwell, call me."
+  fr: "Avant de commencer : gants, masque et gilet, prenez de l'eau, évitez les heures les plus chaudes. Vous pouvez arrêter à tout moment, sans pénalité. Si vous ne vous sentez pas bien, appelez-moi."
+
+delivery_instructions:
+  review: TO REVIEW BY NATIVE SPEAKER
+  # Said right after protection_reminder (Part D2).
+  darija: "كي توصل للمعمل ولا لنقطة الرسكلة، الشريك يصوّر الحاجة اللي جبتها باش يثبت ويحسب، ويخلصك حقك كاش، ومن بعد نعيطلك باش نأكدلك."
+  latin: "Ki toussel lel ma3mel walla l nou9tet er-recyclage, ech-charik ysawwer el 7aja elli jebtha bech ythabbet w y7seb, w ykhallsek 7a99ek cash, w men ba3d n3aytlek bech n2akkedlek."
+  en: "At the recycling centre or factory, the partner takes a photo of what you bring to check and count it, pays you your share in cash, and then I call you to confirm."
+  fr: "Au centre de recyclage ou à l'usine, le partenaire photographie ce que vous apportez pour vérifier et compter, vous paie votre part en espèces, puis je vous appelle pour confirmer."
+
+after_decline:
+  review: TO REVIEW BY NATIVE SPEAKER
+  # Asked ONCE after a declined mission (Part D1). A decline never means "not working today".
+  darija: "ما فما حتى مشكل. تحب ميسيون أخرى اليوم، ولا ترتاح اليوم؟"
+  latin: "Ma fama 7atta mochkla. T7eb mission okhra lyoum, walla terta7 lyoum?"
+  en: "No problem at all. Do you want another mission today, or rest today?"
+  fr: "Aucun problème. Vous voulez une autre mission aujourd'hui, ou vous reposer aujourd'hui ?"
+
+thinking_still:
+  review: TO REVIEW BY NATIVE SPEAKER
+  # Said once if the deliberate answer is not ready after ~6 s (health topics may take up to 15 s).
+  darija: "مازلت معاك، لحظة برك."
+  latin: "Mazelt m3ak, la7dha bark."
+  en: "I'm still with you, just a moment."
+  fr: "Je suis toujours là, un instant."
+
+mission_paused_no_penalty:
+  review: TO REVIEW BY NATIVE SPEAKER
+  # Only when a tool returned missions_paused (never claimed otherwise).
+  darija: "الميسيون وقفناها، وما عليك حتى عقوبة."
+  latin: "El mission wa9afnaha, w ma 3lik 7atta 3o9oba."
+  en: "We paused the mission, with no penalty."
+  fr: "La mission est en pause, sans pénalité."
+
+no_penalty_stop:
+  review: TO REVIEW BY NATIVE SPEAKER
+  darija: "وما عليك حتى عقوبة كان توقف."
+  latin: "W ma 3lik 7atta 3o9oba ken two9ef."
+  en: "And there is no penalty if you stop."
+  fr: "Et aucune pénalité si vous arrêtez."
+
+cooperative_will_call:
+  review: TO REVIEW BY NATIVE SPEAKER
+  darija: "واحد من الكوبيراتيف باش يعيطلك."
+  latin: "Wa7ed men el coopérative bech y3aytlek."
+  en: "Someone from the cooperative will call you."
+  fr: "Quelqu'un de la coopérative va vous appeler."
+
+# ---- payment check call (collaborator platform, decision #67) ----
+payment_check_keypad:
+  review: TO REVIEW BY NATIVE SPEAKER
+  darija: "قول إيه ولا لا. ولا انزل واحد كان وصلك، واثنين كان ما وصلكش."
+  latin: "Goul eyh walla le. Walla anzel wa7ed ken wselek, w thnin ken ma wselekch."
+  en: "Say yes or no. Or press 1 if you received it, 2 if you did not."
+  fr: "Dites oui ou non. Ou appuyez sur 1 si vous l'avez reçu, 2 sinon."
+
+payment_check_thanks:
+  review: TO REVIEW BY NATIVE SPEAKER
+  darija: "يعطيك الصحة. الحساب صحيح والكل مسكّر. ردّ بالك على روحك."
+  latin: "Y3ateek es-sa7a. El 7seb s7i7 w el kol msakker. Rodd belek 3la rou7ek."
+  en: "Thank you. The account is right and everything is closed. Take care of yourself."
+  fr: "Merci. Le compte est juste et tout est réglé. Prenez soin de vous."
+
+payment_check_dispute:
+  review: TO REVIEW BY NATIVE SPEAKER
+  darija: "سامحني على هالمشكلة. فلوسك مضمونة: ما تتعاركش مع حد، ومسؤول من الكوبيراتيف باش يعيطلك."
+  latin: "Sam7ni 3la hal-mochkla. Flousek madhmouna: ma tet3arekch m3a 7ad, w mas2oul men el cooperative bech y3aytlek."
+  en: "I'm sorry about this problem. Your money is guaranteed: don't argue with anyone, a supervisor from the cooperative will call you."
+  fr: "Désolé pour ce problème. Votre argent est garanti : ne vous disputez avec personne, un responsable de la coopérative va vous appeler."
+
+payment_check_repeat:
+  review: TO REVIEW BY NATIVE SPEAKER
+  darija: "ما فهمتكش مليح. الفلوس وصلتك كاش ولا لا؟"
+  latin: "Ma fhemtekch mli7. El flous wsoltek cash walla le?"
+  en: "I didn't understand well. Did you receive the money in cash or not?"
+  fr: "Je n'ai pas bien compris. Avez-vous reçu l'argent en espèces, oui ou non ?"

@@ -1,0 +1,7 @@
+{
+  "path": "/webhook/rafiq/pause",
+  "body": {
+    "worker_id": "w-am-salah",
+    "reason": "cart broken"
+  }
+}

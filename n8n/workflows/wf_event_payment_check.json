@@ -1,0 +1,213 @@
+{
+  "id": "rmdn2db0cc9f869e",
+  "name": "ReMedina - Payment check call after cash (collaborator platform) [wf_event_payment_check]",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## wf_event_payment_check  (TO VERIFY IN EDITOR)\nTrigger: backend event `events/payment_check` {mission_id, worker_id, amount} after a collaborator clicked 'I paid the worker in cash'.\n1. Check secret. 2. Ask Pipecat to call the worker (reason=payment_check): Rafiq says the amounts and asks 'did you receive X dinars in cash?' (yes/no or keypad 1/2 -> tool confirm_cash_received).\nPipecat down -> 502 -> the backend calls PIPECAT_CALLS_URL directly (never blocks the collaborator).",
+        "height": 300,
+        "width": 520
+      },
+      "id": "f9e3843d-bb44-5bac-9e7d-74ed89193dd3",
+      "name": "README",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "events/payment_check",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "28844e34-fe7a-5420-917f-71a17d8eee87",
+      "name": "Event payment_check",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "c040d554-0b31-554c-99b2-8d3c01038805"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "ef6a0059-c732-563d-a1b2-b21fcc8653cd",
+              "leftValue": "={{ $json.headers['x-reloop-key'] }}",
+              "rightValue": "={{ $env.RELOOP_SHARED_SECRET }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "2328db15-e375-5f34-abfe-67947de136a7",
+      "name": "Secret OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.PIPECAT_CALLS_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ worker_id: $json.body.worker_id, reason: 'payment_check', mission_id: $json.body.mission_id }) }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-ReLoop-Key",
+              "value": "={{ $env.RELOOP_SHARED_SECRET }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 3000
+        }
+      },
+      "id": "c7b8a6c3-8b92-595f-af4f-466f3329f535",
+      "name": "Start Rafiq call",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        -100
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"ok\": true, \"via\": \"n8n\", \"reason\": \"payment_check\"}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "9989d63a-d676-5118-9654-c14b00bc807c",
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"ok\": false, \"error\": \"pipecat_unavailable\", \"fallback\": \"backend_direct_call\"}",
+        "options": {
+          "responseCode": 502
+        }
+      },
+      "id": "f39b0b40-6910-5ea6-bcd5-1607f6489a0a",
+      "name": "Respond fallback",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"ok\": false, \"error\": \"unauthorized\"}",
+        "options": {
+          "responseCode": 401
+        }
+      },
+      "id": "0eb77c76-e9a8-559c-945d-568f281e6630",
+      "name": "Respond 401",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        460,
+        140
+      ]
+    }
+  ],
+  "connections": {
+    "Event payment_check": {
+      "main": [
+        [
+          {
+            "node": "Secret OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Secret OK?": {
+      "main": [
+        [
+          {
+            "node": "Start Rafiq call",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 401",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Rafiq call": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond fallback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "reloop": {
+      "status": "TO VERIFY IN EDITOR",
+      "note": "Payment check call after cash (collaborator platform)",
+      "generated_by": "scripts/gen_n8n_workflows.py"
+    }
+  },
+  "tags": []
+}

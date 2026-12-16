@@ -1,0 +1,7 @@
+{
+  "path": "/webhook/rafiq/nearby",
+  "body": {
+    "worker_id": "w-am-salah",
+    "area_or_coords": "bab-souika"
+  }
+}

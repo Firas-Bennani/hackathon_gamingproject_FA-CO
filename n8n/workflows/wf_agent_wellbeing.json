@@ -1,0 +1,310 @@
+{
+  "id": "rmdnf56daf1c5eb9",
+  "name": "ReMedina - Wellbeing / emergency (draft) [wf_agent_wellbeing]",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## wf_agent_wellbeing  (TO VERIFY IN EDITOR)\nTrigger: backend event `events/unwell_reported` (sent when Rafiq's tool `report_unwell` runs; the backend has ALREADY returned the nearest shade and alerted the contact).\n1. Check secret. 2. Claude Haiku classifies severity from the worker's words (can only UPGRADE mild -> severe, never downgrade). 3. Severe: URGENT supervisor alert + instruction to call 190. Mild: normal supervisor notification.\nCredentials (TEAM): Anthropic API key, SMTP or Telegram.",
+        "height": 320,
+        "width": 520
+      },
+      "id": "340a8117-49fe-50b5-8b50-3db24106e7b9",
+      "name": "README",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "events/unwell_reported",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "3c910166-8a11-5703-937b-5d9ca8d7f54f",
+      "name": "Event unwell_reported",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "193c8301-dd33-5ae3-bd21-730037ca2360"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "00a3026c-5a2a-5dd7-9a16-f6f3c6f29fa5",
+              "leftValue": "={{ $json.headers['x-reloop-key'] }}",
+              "rightValue": "={{ $env.RELOOP_SHARED_SECRET }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f0406358-9868-54a3-b0b9-69e7fa4cad6b",
+      "name": "Secret OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=A Tunisian waste collector said (Darija, may be transcribed in Latin letters): \"{{ $json.body.worker_words }}\".\nAnswer with exactly one word: severe if they mention fainting, chest pain, confusion, vomiting, not able to stand or breathe; otherwise mild.",
+        "hasOutputParser": false
+      },
+      "id": "8f79685d-837b-5d5b-9314-91b16e542b3e",
+      "name": "Classify severity (Haiku)",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        460,
+        -60
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-haiku-5-5"
+        },
+        "options": {
+          "maxTokensToSample": 400
+        }
+      },
+      "id": "f67da07f-d1a5-5713-8df6-b5ddd6a71ae5",
+      "name": "Claude Haiku",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        460,
+        160
+      ],
+      "credentials": {
+        "anthropicApi": {
+          "id": "rmdnAnthropic0001",
+          "name": "Anthropic (ReMedina n8n, delete after hackathon)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const ev = $('Event unwell_reported').first().json.body;\nconst llm = String($json.text || $json.response || '').toLowerCase();\n// never downgrade what the backend/Rafiq reported\nconst severe = ev.severity === 'severe' || llm.includes('severe');\nreturn [{ json: { ...ev, severity_final: severe ? 'severe' : 'mild', llm_raw: llm } }];"
+      },
+      "id": "2b9fb1c9-c99e-5537-9ead-9e3fb1cf0c79",
+      "name": "Decide severity",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "a603b976-1c6c-507c-b8bd-1fef600b5704",
+              "leftValue": "={{ $json.severity_final }}",
+              "rightValue": "severe",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "52ccb172-30ee-514f-97f8-0ea7f545e8a0",
+      "name": "Severe?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        960,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $env.RELOOP_ALERT_FROM || 'remedina@example.org' }}",
+        "toEmail": "={{ $env.RELOOP_SUPERVISOR_EMAIL || 'supervisor@example.org' }}",
+        "subject": "=URGENT ReMedina: {{ $json.worker_name }} unwell (severe) - call 190",
+        "emailFormat": "text",
+        "text": "={{ $json.worker_name }} reported feeling unwell (SEVERE).\nWords: {{ $json.worker_words }}\nNearest shade: {{ $json.shade?.[0]?.name }}\nEmergency contact alerted: {{ $json.contact_alerted }}\nACTION: call the worker now; if no answer or fainting/chest pain: call 190 (SAMU).",
+        "options": {}
+      },
+      "id": "b01ade80-2426-5fdc-881e-77de996baa3a",
+      "name": "URGENT supervisor alert",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1200,
+        -100
+      ],
+      "onError": "continueRegularOutput",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $env.RELOOP_ALERT_FROM || 'remedina@example.org' }}",
+        "toEmail": "={{ $env.RELOOP_SUPERVISOR_EMAIL || 'supervisor@example.org' }}",
+        "subject": "=ReMedina: {{ $json.worker_name }} unwell (mild)",
+        "emailFormat": "text",
+        "text": "={{ $json.worker_name }} feels unwell (mild). Words: {{ $json.worker_words }}. Nearest shade: {{ $json.shade?.[0]?.name }}. Contact alerted: {{ $json.contact_alerted }}.",
+        "options": {}
+      },
+      "id": "c69adb95-ce29-5364-b251-1a9091ccd32b",
+      "name": "Supervisor notification",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1200,
+        120
+      ],
+      "onError": "continueRegularOutput",
+      "disabled": true
+    },
+    {
+      "parameters": {},
+      "id": "9995a947-bdf6-5986-9263-6bdd5c419685",
+      "name": "Rejected (bad secret)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        460,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Event unwell_reported": {
+      "main": [
+        [
+          {
+            "node": "Secret OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Secret OK?": {
+      "main": [
+        [
+          {
+            "node": "Classify severity (Haiku)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rejected (bad secret)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify severity (Haiku)": {
+      "main": [
+        [
+          {
+            "node": "Decide severity",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Decide severity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude Haiku": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Classify severity (Haiku)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decide severity": {
+      "main": [
+        [
+          {
+            "node": "Severe?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Severe?": {
+      "main": [
+        [
+          {
+            "node": "URGENT supervisor alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Supervisor notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "reloop": {
+      "status": "TO VERIFY IN EDITOR",
+      "note": "Wellbeing / emergency (draft)",
+      "generated_by": "scripts/gen_n8n_workflows.py"
+    }
+  },
+  "tags": []
+}

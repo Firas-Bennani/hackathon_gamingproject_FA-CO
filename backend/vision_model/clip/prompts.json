@@ -1,0 +1,12 @@
+{
+  "_doc": "CLIP zero-shot classes for the /vision/classify second opinion. 'material' = backend material the class counts as (null = not a priced material). Text embeddings: clip_text_embeds.json (scripts/install_clip_model.py --embed).",
+  "classes": {
+    "pet":       {"material": "pet",       "prompts": ["a photo of a plastic bottle", "a photo of an empty PET water bottle", "a photo of crushed plastic bottles", "a photo of a plastic soda bottle"]},
+    "can":       {"material": "can",       "prompts": ["a photo of an aluminium can", "a photo of a crushed soda can", "a photo of a metal drink can", "a photo of empty beer cans"]},
+    "glass":     {"material": "glass",     "prompts": ["a photo of a glass bottle", "a photo of a glass jar", "a photo of broken glass bottles", "a photo of a green glass bottle"]},
+    "cardboard": {"material": "cardboard", "prompts": ["a photo of a cardboard box", "a photo of flattened cardboard", "a photo of corrugated cardboard", "a photo of crushed brown cardboard boxes"]},
+    "paper":     {"material": "cardboard", "prompts": ["a photo of paper waste", "a photo of a stack of newspapers", "a photo of crumpled paper", "a photo of an egg carton"]},
+    "organic":   {"material": "organic",   "prompts": ["a photo of food waste", "a photo of fruit and vegetable peels", "a photo of a banana peel", "a photo of bread and leftovers"]},
+    "other":     {"material": null,        "prompts": ["a photo of a person", "a photo of a street", "a photo of a room", "a blurry photo"]}
+  }
+}

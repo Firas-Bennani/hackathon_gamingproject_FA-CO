@@ -1,0 +1,6 @@
+{
+  "path": "/webhook/rafiq/price",
+  "body": {
+    "mission_id": "REPLACE_WITH_MISSION_ID"
+  }
+}

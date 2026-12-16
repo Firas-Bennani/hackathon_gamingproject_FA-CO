@@ -1,0 +1,9 @@
+{
+  "path": "/webhook/rafiq/unwell",
+  "body": {
+    "worker_id": "w-karim",
+    "area_or_coords": "bab-souika",
+    "severity": "mild",
+    "worker_words": "ma nhessech rou7i labes"
+  }
+}

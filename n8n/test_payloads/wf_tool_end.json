@@ -1,0 +1,13 @@
+{
+  "path": "/webhook/rafiq/end",
+  "body": {
+    "worker_id": "w-am-salah",
+    "summary": "Accepted the Bab Souika mission.",
+    "outcome": "accepted",
+    "tools_called": [
+      "list_available_missions",
+      "accept_mission"
+    ],
+    "duration_s": 95
+  }
+}

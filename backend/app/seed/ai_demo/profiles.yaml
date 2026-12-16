@@ -1,0 +1,32 @@
+# Collaborator profiles that use the ReMedina platform (decision #67). FICTIONAL - DEMO.
+# Each profile is also a Partner row (type "collaborator", so the morning dispatch never picks it by itself).
+review: DEMO DATA (fictional companies)
+profiles:
+  - id: collab-plastique-ben-arous
+    name: "Recyclage Plastique Ben Arous"
+    sector: { fr: "Recycleur plastique", en: "Plastic recycler", ar: "رسكلة البلاستيك" }
+    role: buyer                      # usually creates NEEDS
+    city: Ben Arous
+    area: ben-arous
+    lat: 36.7531
+    lon: 10.2189
+    materials_needed: [pet, can]
+    materials_declared: []
+    contact: "Mme Sana (DEMO)"
+    example_text: { fr: "J'ai besoin de 500 kg de bouteilles PET avant vendredi",
+                    en: "I need 500 kg of PET bottles by Friday",
+                    ar: "نحتاج 500 كغ قوارير بلاستيك قبل الجمعة" }
+  - id: collab-bois-manouba
+    name: "Menuiserie Bois Manouba"
+    sector: { fr: "Menuiserie", en: "Carpentry workshop", ar: "نجارة" }
+    role: seller                     # usually DECLARES waste
+    city: Manouba
+    area: manouba
+    lat: 36.8081
+    lon: 10.0972
+    materials_needed: []
+    materials_declared: [wood]
+    contact: "M. Hichem (DEMO)"
+    example_text: { fr: "300 kg de déchets de bois à enlever demain",
+                    en: "300 kg of wood waste to pick up tomorrow",
+                    ar: "عندي 300 كغ فضلات الخشب غدوة" }

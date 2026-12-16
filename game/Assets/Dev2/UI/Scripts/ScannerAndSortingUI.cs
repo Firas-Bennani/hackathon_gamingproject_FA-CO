@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using ReLoopTN.AI;
+using ReLoopTN.Integration;
 using ReLoopTN.Shared;
 using UnityEngine;
 using UnityEngine.UI;
@@ -216,6 +217,8 @@ namespace ReLoopTN.Dev2
 
             GameEvents.RaiseWasteScanned(res);
             Dev2AudioManager.Instance?.PlayPickup();
+            if (!isMock)
+                ReMedinaGameBridge.Instance?.RegisterScan(cat, confidence);
             return res;
         }
 
@@ -273,8 +276,50 @@ namespace ReLoopTN.Dev2
                         $"PREUVE VALIDÉE · Photo {proof.PhotoId} · GPS ({proof.Latitude:F4}°N, {proof.Longitude:F4}°E)\n" +
                         $"Classe {_lastScannedCategory} partagée aux Barbecha (Destination débloquée !)";
                 }
+                ReMedinaGameBridge.Instance?.SubmitBagPickup(_lastScannedCategory, proof.Latitude, proof.Longitude, 1.5f, (bagId, online) =>
+                {
+                    if (_gpsProofText != null)
+                        _gpsProofText.text = online
+                            ? $"SERVEUR REMEDINA SYNC · Sac {bagId} créé (n8n + Barbecha Collector notifiés !)\nGPS ({proof.Latitude:F4}°N, {proof.Longitude:F4}°E) · Classe {_lastScannedCategory}"
+                            : $"PREUVE VALIDÉE LOCAL · Sac {bagId} (Hors-ligne) · GPS ({proof.Latitude:F4}°N, {proof.Longitude:F4}°E)";
+                });
             }
             Dev2AudioManager.Instance?.PlayUpgrade();
+        }
+
+        public void ClassifyCurrentWithBackendServer()
+        {
+            Texture tex = _cameraFeedView != null ? _cameraFeedView.texture : null;
+            if (tex == null)
+            {
+                ScanNextYoloTestPhoto();
+                tex = _cameraFeedView != null ? _cameraFeedView.texture : null;
+            }
+            if (_yoloStatusText != null) _yoloStatusText.text = "Analyse Serveur YOLO+CLIP en cours…";
+            var bridge = ReMedinaGameBridge.Instance;
+            if (bridge == null) { ScanCurrentSource(); return; }
+            bridge.ClassifyWithBackendServer(tex, (res, err) =>
+            {
+                if (res == null)
+                {
+                    if (_yoloStatusText != null) _yoloStatusText.text = "Serveur hors-ligne (" + err + ") — Bascule YOLO11s local GPU";
+                    RunYoloInferenceOnCurrentTexture(tex, "YOLO11s Local");
+                    return;
+                }
+                if (res.status == "none" || (string.IsNullOrEmpty(res.material) && (res.guesses == null || res.guesses.Length == 0)))
+                {
+                    if (_scanResultText != null) _scanResultText.text = "Serveur YOLO+CLIP : Aucun déchet identifié sur cette vue.";
+                    return;
+                }
+                string chosen = res.material;
+                if (string.IsNullOrEmpty(chosen) && res.guesses != null && res.guesses.Length > 0) chosen = res.guesses[0].material;
+                WasteType wt = ReMedinaGameBridge.FromBackendMaterial(chosen);
+                string tag = res.status == "unsure" && res.guesses != null && res.guesses.Length >= 2
+                    ? $"YOLO+CLIP hésite ({res.guesses[0].material} / {res.guesses[1].material})"
+                    : $"YOLO+CLIP Serveur ({res.status})";
+                if (_yoloStatusText != null) _yoloStatusText.text = $"{tag} · {res.elapsed_ms:F0} ms";
+                ApplyDetectionResult(wt, Mathf.Max(0.55f, res.confidence), $"{chosen} ({tag})", false);
+            });
         }
 
         private void ToggleRealWebCam()
@@ -451,10 +496,11 @@ namespace ReLoopTN.Dev2
             _laserLine = laserGo.GetComponent<RectTransform>();
 
             // Top-bar controls inside viewfinder
-            var camBtn = Dev2UiBuilder.CreateButton(vfBox.transform, "ACTIVER WEBCAM", new Vector2(1, 1), new Vector2(1, 1), new Vector2(1, 1), new Vector2(-10, -10), new Vector2(150, 30), Dev2UiBuilder.MedinaBlueAccent, ToggleRealWebCam, 11);
+            var camBtn = Dev2UiBuilder.CreateButton(vfBox.transform, "ACTIVER WEBCAM", new Vector2(1, 1), new Vector2(1, 1), new Vector2(1, 1), new Vector2(-10, -10), new Vector2(132, 30), Dev2UiBuilder.MedinaBlueAccent, ToggleRealWebCam, 10);
             _camToggleLabel = camBtn.GetComponentInChildren<Text>();
-            Dev2UiBuilder.CreateButton(vfBox.transform, "TEST PHOTO YOLO", new Vector2(1, 1), new Vector2(1, 1), new Vector2(1, 1), new Vector2(-168, -10), new Vector2(148, 30), Dev2UiBuilder.MedinaEcoGreen, ScanNextYoloTestPhoto, 11);
-            Dev2UiBuilder.CreateButton(vfBox.transform, "CAPTURER SCÈNE 3D", new Vector2(1, 1), new Vector2(1, 1), new Vector2(1, 1), new Vector2(-324, -10), new Vector2(154, 30), Dev2UiBuilder.MedinaTerracotta, Capture3DSceneAndRunYolo, 11);
+            Dev2UiBuilder.CreateButton(vfBox.transform, "TEST PHOTO YOLO", new Vector2(1, 1), new Vector2(1, 1), new Vector2(1, 1), new Vector2(-148, -10), new Vector2(132, 30), Dev2UiBuilder.MedinaEcoGreen, ScanNextYoloTestPhoto, 10);
+            Dev2UiBuilder.CreateButton(vfBox.transform, "CAPTURER 3D", new Vector2(1, 1), new Vector2(1, 1), new Vector2(1, 1), new Vector2(-286, -10), new Vector2(114, 30), Dev2UiBuilder.MedinaTerracotta, Capture3DSceneAndRunYolo, 10);
+            Dev2UiBuilder.CreateButton(vfBox.transform, "SERVEUR YOLO+CLIP", new Vector2(1, 1), new Vector2(1, 1), new Vector2(1, 1), new Vector2(-406, -10), new Vector2(134, 30), Dev2UiBuilder.MedinaGoldAccent, ClassifyCurrentWithBackendServer, 10);
 
             _yoloStatusText = Dev2UiBuilder.CreateText(vfBox.transform, 12, TextAnchor.MiddleLeft, new Vector2(0, 1), new Vector2(0.45f, 1), new Vector2(12, -36), new Vector2(-4, -8), Dev2UiBuilder.StatCyanBar, "YOLO11s prêt (5 classes)", true);
             _confidenceFill = Dev2UiBuilder.CreateProgressBar(vfBox.transform, "ConfidenceGauge", new Vector2(0, 0), new Vector2(0, 0), new Vector2(0, 0), new Vector2(12, 10), new Vector2(220, 12), new Color(0.10f, 0.12f, 0.16f), Dev2UiBuilder.StatLimeBar);

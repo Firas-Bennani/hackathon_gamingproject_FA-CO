@@ -1,0 +1,6 @@
+{
+  "path": "/webhook/rafiq/delivery-summary",
+  "body": {
+    "mission_id": "REPLACE_WITH_DELIVERED_MISSION_ID"
+  }
+}

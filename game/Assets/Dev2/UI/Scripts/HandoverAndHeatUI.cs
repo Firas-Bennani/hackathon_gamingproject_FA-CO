@@ -65,7 +65,11 @@ namespace ReLoopTN.Dev2
 
         public bool ValidateQrCode(string missionId, string qrCode) => !string.IsNullOrEmpty(qrCode) && qrCode.StartsWith("RELOOP-QR");
 
-        public void RequestWorkerRest(string workerId, string reason) => _controller?.TriggerWorkerRest();
+        public void RequestWorkerRest(string workerId, string reason)
+        {
+            _controller?.TriggerWorkerRest();
+            ReLoopTN.Integration.ReMedinaGameBridge.Instance?.ReportWorkerUnwell(reason);
+        }
 
         private void RefreshHandoverDetails()
         {

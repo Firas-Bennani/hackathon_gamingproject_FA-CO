@@ -1,0 +1,113 @@
+# ALL values here are DEMO placeholders (spec §6). Replace with real partner/health-expert values (TEAM).
+split:            { worker: 0.80, social_fund: 0.05, equipment_fund: 0.03, platform: 0.12 }
+materials:        # DEMO prices in TND per kg - replace with real partner prices (TEAM)
+  # unit = how Rafiq tells the quantity in the confirmation call (item: "N bottles at X each"; kg: "N kg at X")
+  pet:       { base_price: 0.80, middleman_price: 0.55, kg_per_item: 0.03, unit: item }
+  can:       { base_price: 2.00, middleman_price: 1.50, kg_per_item: 0.015, unit: item }
+  cardboard: { base_price: 0.25, middleman_price: 0.15, kg_per_item: 0.20, unit: kg }
+  glass:     { base_price: 0.10, middleman_price: 0.05, kg_per_item: 0.35, unit: kg }
+  organic:   { base_price: 0.00, middleman_price: 0.00, kg_per_item: 0.30, unit: kg }   # routed to composting partner
+  wood:      { base_price: 0.12, middleman_price: 0.08, kg_per_item: 2.00, unit: kg }   # collaborator platform only (not a game material)
+mission_fees:
+  per_km_after_first: 0.40
+  medina_difficulty_flat: 1.50     # stairs / narrow streets flag on pickup points
+  per_extra_stop: 0.30
+bonuses:
+  quality_pct: 0.10                # material confirmed clean and sorted
+  heat_warm_pct: 0.15              # accepted in "warm" level outside paused hours
+points:
+  per_object_correct_sort: 10
+  handover_pickup_multiplier: 1.5
+  handover_micropoint_multiplier: 1.2
+  quality_bonus_pct: 0.20
+  streak_7_days_bonus: 50
+  daily_cap_per_household: 300
+heat:             # DEMO thresholds on apparent temperature (C) - validate with health experts (TEAM)
+  warm: 32
+  dangerous: 37
+  extreme: 41
+  paused_hours_when_dangerous: ["12:00", "16:00"]
+  cache_minutes: 30
+  override_minutes: 180            # how long an admin override stays valid
+  offline_fallback: { level: normal, apparent_temp: 24.0 }   # used when Open-Meteo is off/unreachable
+qr: { ttl_seconds: 60 }
+delivery:         # DEMO: partner-side delivery verification + daily payment (Part D)
+  min_ratio: 0.5                   # real kg / estimated kg below this -> needs_review (never a penalty)
+  max_ratio: 2.0                   # ... above this -> needs_review
+  photo_tolerance_ratio: 0.5       # per material: |photo kg - weighed kg| allowed = max(ratio * weighed kg, min_kg)
+  photo_tolerance_min_kg: 1.0
+  payout_overdue_hours: 24         # worker share still due this long after verification -> admin overdue list
+fraud:
+  max_same_hash_per_user_per_day: 1
+  max_objects_per_user_per_day: 60
+  max_kg_per_deposit: 50
+  flag_bags_same_citizen_per_collector_per_day: 3   # more than this -> flag for human review
+  flag_weight_vs_estimate_factor: 3.0               # real kg > factor * estimate -> flag
+dispatch:
+  cluster_radius_m: 600
+  max_stops: 15
+  # Candidate mission windows (local time). Dangerous heat removes windows overlapping paused hours.
+  windows: [["06:00", "09:00"], ["16:30", "19:00"]]
+  utc_offset_hours: 1             # Tunisia = UTC+1, no DST (avoids tzdata on Windows)
+shade:
+  walking_m_per_min: 75
+  top_n: 3
+neighbourhood:
+  progress_pct_per_bag: 3          # street revival per collected bag
+  boss_reward: collective_mobile_data
+  collective_points_per_level: 500  # game: neighbourhood collective level = 1 + weekly credited points // this
+# Game rewards (DEMO catalogue, decision #71). individual: costs credited points. collective: free, unlocked when the
+# neighbourhood boss is defeated this week, one claim per citizen per week. Partners are placeholders (TEAM).
+rewards:
+  - { id: data-1gb,        kind: individual, cost_points: 100, title_fr: "1 Go de data mobile",          title_en: "1 GB mobile data",          title_ar: "1 جيغا أنترنت",        partner: "DEMO operator" }
+  - { id: data-5gb,        kind: individual, cost_points: 400, title_fr: "5 Go de data mobile",          title_en: "5 GB mobile data",          title_ar: "5 جيغا أنترنت",        partner: "DEMO operator" }
+  - { id: metro-ticket,    kind: individual, cost_points: 150, title_fr: "Ticket métro/bus",              title_en: "Metro/bus ticket",          title_ar: "تذكرة مترو",            partner: "DEMO transport" }
+  - { id: collective-data-5gb, kind: collective, cost_points: 0, title_fr: "5 Go offerts au quartier (boss vaincu)", title_en: "5 GB for the neighbourhood (boss defeated)", title_ar: "5 جيغا للحومة", partner: "DEMO operator" }
+pollueurs: { pet: plastikor, can: canetor, glass: verrax, cardboard: kartonix, organic: organox }
+# Area name -> coordinates (DEMO, used for heat and "area" lookups)
+areas:
+  bab-souika: { lat: 36.8046, lon: 10.1690, label: "Bab Souika" }
+  medina:     { lat: 36.7987, lon: 10.1706, label: "Médina de Tunis" }
+  ettadhamen: { lat: 36.8395, lon: 10.1010, label: "Ettadhamen" }
+  ben-arous:  { lat: 36.7531, lon: 10.2189, label: "Ben Arous" }
+  ariana:     { lat: 36.8625, lon: 10.1956, label: "Ariana" }
+  manouba:    { lat: 36.8081, lon: 10.0972, label: "Manouba" }
+  # Part F nearby areas (Tunis medina). DEMO coordinates, verified: false - TEAM must check them on the ground.
+  # 'aliases' = other spellings the worker / ASR may use (matched by geo.normalise_area).
+  bab-bnet:   { lat: 36.8003, lon: 10.1640, label: "Bab Bnet", verified: false, aliases: ["bab bnet", "bab benet", "bab el bnet", "باب البنات", "باب بنات"] }
+  halfaouine: { lat: 36.8075, lon: 10.1700, label: "Halfaouine", verified: false, aliases: ["halfaouin", "el halfaouine", "الحلفاوين"] }
+  bab-jedid:  { lat: 36.7930, lon: 10.1720, label: "Bab Jedid", verified: false, aliases: ["bab jdid", "bab el jedid", "باب الجديد", "باب جديد"] }
+default_area: bab-souika
+# Part F: when there is no mission in the worker's area, Rafiq suggests the nearest area that has work (DEMO values).
+# collector_max_km = COLLECTOR_MAX_KM, rider_max_km = RIDER_MAX_KM (names used by the team).
+nearby:
+  collector_max_km: 2.5            # COLLECTOR_MAX_KM: collectors walk with a cart
+  rider_max_km: 8                  # RIDER_MAX_KM
+  walking_m_per_min: 75            # same speed as shade minutes
+  riding_km_per_h: 15
+  mission_min_minutes: 60          # arrival + this must still fit before the end of the mission window
+  max_suggestions: 2
+esg:              # DEMO kg CO2e avoided per kg recycled - replace with partner/LCA factors (TEAM)
+  co2_avoided_per_kg: { pet: 1.5, can: 9.0, cardboard: 0.9, glass: 0.3, organic: 0.5, wood: 0.4 }
+  pseudonym_salt_env: QR_SECRET    # collector ids are pseudonymised with a salted hash
+demo:             # DEMO: the jury demo must work at any hour (decision #43)
+  morning_clock: "07:30"   # the 'morning' step sets the demo clock to this (unless DEMO_CLOCK is set in .env)
+  worker: w-am-salah
+  homes: 14                # Bab Souika mission offered to Am Salah by the 'morning' step
+supervision:      # DEMO (Parts A4/B4): supervisor alerted by simulated SMS + admin list GET /admin/alerts (TEAM: real number)
+  supervisor_phone: "+21600000900"
+collab:           # DEMO: collaborator platform (decision #67). Demo payments only, no real money.
+  default_profile: collab-plastique-ben-arous
+  rider_above_kg: 5                # declared waste / pickup: more than this -> delivery rider (livreur); else barbecha
+  max_kg_per_mission: 50           # one mission carries at most this (= fraud.max_kg_per_deposit); bigger orders are split
+  max_missions_per_order: 20       # 20 x 50 kg = 1000 kg max per order in the demo
+  vision_low_confidence: [cardboard]   # Chaima's model: cardboard mAP50 0.04 -> count shown as low confidence, weight only
+  photo_overcount_only: true       # a photo can show FEWER items than delivered (not all visible); only MORE flags review
+  recommendation_weights: { distance: 0.35, price: 0.25, capacity: 0.25, rating: 0.15 }
+  recommendation_max_km: 40
+vision:           # DEMO: /vision/classify sure/unsure rule (Workstream D). Low-confidence classes: collab.vision_low_confidence
+  sure_min_confidence: 0.50        # YOLO top below this -> unsure (2 buttons in the game)
+  clip_confirm_min: 0.60           # CLIP agreeing with YOLO's top at >= this makes a low YOLO score sure (never cardboard)
+  clip_alone_sure_min: 0.80        # no YOLO box: CLIP alone is sure only at >= this (never cardboard)
+  clip_candidate_min: 0.30         # CLIP cardboard(+paper) prob >= this makes cardboard a candidate -> unsure
+  total_budget_s: 2.8              # whole request budget (< 3 s); CLIP gets min(VISION_CLIP_TIMEOUT_S, what is left)
