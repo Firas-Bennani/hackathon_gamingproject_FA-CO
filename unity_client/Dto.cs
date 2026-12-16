@@ -3,12 +3,19 @@ using System;
 
 namespace ReMedina
 {
+    [Serializable] public class ClassifyGuess { public string material; public float confidence; public string source; }
+
     [Serializable] public class ClassifyResult
     {
-        public string material;      // pet | can | cardboard | glass | organic
+        public string material;      // pet | can | cardboard | glass | organic | null (empty string after JsonUtility)
         public float confidence;
+        public string status;        // sure | unsure | none
+        public ClassifyGuess[] guesses;
+        public string count_mode;    // items | weight_only
         public string image_phash;
+        public float elapsed_ms;
         public bool offline;         // true = local guess (server unreachable)
+        public bool IsSure => status == "sure" && !string.IsNullOrEmpty(material);
     }
 
     [Serializable] public class PointsResult

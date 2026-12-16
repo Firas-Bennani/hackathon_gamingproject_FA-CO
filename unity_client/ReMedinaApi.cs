@@ -102,16 +102,25 @@ namespace ReMedina
         public void Health(Action<string> ok, Action<string> err) => Get(ApiPaths.Health, ok, err);
 
         /// <summary>Creates the citizen on the backend the first time (Session.CitizenId), then calls next.</summary>
+        private List<Action<string>> _citizenWaiters;
+
         public void EnsureCitizen(Action<string> next)
         {
             if (!string.IsNullOrEmpty(RM.S.CitizenId)) { next?.Invoke(RM.S.CitizenId); return; }
+            if (_citizenWaiters != null) { _citizenWaiters.Add(next); return; }   // creation already in flight
+            _citizenWaiters = new List<Action<string>> { next };
+            Action done = () =>
+            {
+                var w = _citizenWaiters; _citizenWaiters = null;
+                foreach (var cb in w) { try { cb?.Invoke(RM.S.CitizenId); } catch (Exception ex) { Debug.LogException(ex); } }
+            };
             var body = new CitizenCreate { display_name = RM.S.DisplayName, neighbourhood_id = RM.NeighbourhoodId };
             PostJson(ApiPaths.Citizens, JsonUtility.ToJson(body), r =>
             {
                 var c = Parse<CitizenDto>(r);
                 if (c != null && !string.IsNullOrEmpty(c.citizen_id)) { RM.S.CitizenId = c.citizen_id; RM.S.Save(); }
-                next?.Invoke(RM.S.CitizenId);
-            }, e => next?.Invoke(RM.S.CitizenId));
+                done();
+            }, e => done());
         }
 
         public void ClassifyWaste(byte[] jpg, Action<ClassifyResult> ok, Action<string> err)
@@ -119,8 +128,8 @@ namespace ReMedina
             PostImage(ApiPaths.Classify, jpg, null, r =>
             {
                 var c = Parse<ClassifyResult>(r);
-                if (c == null || string.IsNullOrEmpty(c.material)) err?.Invoke("bad classify answer");
-                else ok?.Invoke(c);
+                if (c == null) err?.Invoke("bad classify answer");
+                else ok?.Invoke(c);   // check c.status: sure | unsure (show c.guesses) | none
             }, err, "image");
         }
 
