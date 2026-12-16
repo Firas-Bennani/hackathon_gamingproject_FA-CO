@@ -51,13 +51,20 @@ namespace ReMedina.Scenes1
             c.SetWorkerGender(gender == "female" ? WorkerGender.Female : WorkerGender.Male);
         }
 
-        /// <summary>Deactivates UI objects (by exact name) built by her HUD, e.g. the daily-missions card.</summary>
+        /// <summary>Hides (CanvasGroup alpha 0) UI objects (by exact name) built by her HUD, e.g. the daily-missions card.</summary>
         public static int HideHudObjects(params string[] names)
         {
             int n = 0;
-            foreach (var rt in Object.FindObjectsByType<RectTransform>(FindObjectsSortMode.None))
+            foreach (var rt in Object.FindObjectsByType<RectTransform>(FindObjectsInactive.Include))
                 foreach (var name in names)
-                    if (rt.name == name) { rt.gameObject.SetActive(false); n++; }
+                    if (rt.name == name)
+                    {
+                        // her HUD re-activates some of these every frame: make them invisible instead of inactive
+                        var cg = rt.GetComponent<CanvasGroup>();
+                        if (cg == null) cg = rt.gameObject.AddComponent<CanvasGroup>();
+                        cg.alpha = 0f; cg.blocksRaycasts = false; cg.interactable = false;
+                        n++;
+                    }
             return n;
         }
 

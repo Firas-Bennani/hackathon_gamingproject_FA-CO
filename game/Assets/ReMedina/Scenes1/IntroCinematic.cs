@@ -64,7 +64,7 @@ namespace ReMedina.Scenes1
             RenderSettings.fogColor = new Color(0.58f, 0.58f, 0.56f);
             RenderSettings.fogDensity = 0.010f;
             RenderSettings.ambientLight = new Color(0.55f, 0.55f, 0.55f);
-            foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None))
+            foreach (var l in FindObjectsByType<Light>())
                 if (l.type == LightType.Directional) { l.color = new Color(0.72f, 0.70f, 0.66f); l.intensity *= 1.1f; }
             _cam.clearFlags = CameraClearFlags.SolidColor;
             _cam.backgroundColor = new Color(0.46f, 0.46f, 0.45f);
