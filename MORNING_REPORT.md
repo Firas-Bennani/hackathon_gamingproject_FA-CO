@@ -12,6 +12,10 @@ copy .env.example .env        # then fill in (see "Tasks that need you")
 
 ---
 
+## Workstream E — submission (16 Dec night)
+Added `submission/GDD.md` (scenes S1–S7, Rafiq, pay, SDGs, art, continuity; built vs in progress vs planned), `submission/DEMO_SCRIPT.md` (3-minute timed script + fallbacks) and `submission/CHECKLIST.md`.
+To verify: game scenes marked "In progress", the accept one-liner in the demo script, and `builds/` is not yet git-ignored.
+
 ## 0000000. Update (16 Dec): the collaborator platform (decisions #67–#68)
 
 **Open it:** start the backend (`.venv\Scripts\python -m uvicorn app.main:app --app-dir backend --port 8000`), then go to
