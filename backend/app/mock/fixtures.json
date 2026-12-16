@@ -2038,6 +2038,20 @@
     },
     "status": 200
   },
+  "GET /vision/status": {
+    "response": {
+      "yolo": "ok",
+      "clip": {
+        "engine": "clip-vit-b32-int8-onnx",
+        "status": "ready",
+        "reason": "",
+        "warm_ms": 148,
+        "timeout_s": 2.0,
+        "switch": "auto"
+      }
+    },
+    "status": 200
+  },
   "GET /workers": {
     "response": [
       {
@@ -4958,11 +4972,38 @@
   },
   "POST /vision/classify": {
     "response": {
-      "material": "pet",
-      "confidence": 0.91,
-      "image_phash": "8f0f1e3c3c1e0f8f"
+      "material": "can",
+      "confidence": 0.8369,
+      "image_phash": "c3cbcee6e6676763",
+      "status": "sure",
+      "guesses": [
+        {
+          "material": "can",
+          "confidence": 0.8369,
+          "source": "yolo+clip"
+        }
+      ],
+      "unsure_reasons": [],
+      "count_mode": "items",
+      "model_label": "can",
+      "detections": 1,
+      "second_opinion": {
+        "engine": "clip",
+        "status": "ok",
+        "ms": 151,
+        "reason": "",
+        "probs": {
+          "pet": 0.3021,
+          "can": 0.5167,
+          "glass": 0.1313,
+          "cardboard": 0.0292,
+          "organic": 0.0036
+        }
+      },
+      "elapsed_ms": 461
     },
-    "status": 200
+    "status": 200,
+    "note": "status=sure example; see the unsure example below"
   },
   "POST /vision/detect": {
     "response": {

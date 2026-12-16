@@ -22,3 +22,6 @@ rafiq/eval/voice_smoke/
 start_n8n.ps1
 backend/vision_model/model.onnx
 backend/vision_model/*.onnx
+backend/vision_model/clip/*.onnx
+backend/vision_model/clip/*.part
+backend/vision_model/clip/tokenizer.json

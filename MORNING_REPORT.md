@@ -12,6 +12,16 @@ copy .env.example .env        # then fill in (see "Tasks that need you")
 
 ---
 
+## Workstream D — vision (16 Dec, decision #69)
+
+- `POST /api/v1/vision/classify` uses **Chaima's YOLO11s** unchanged (`pet_plastic -> pet`), checked on the 9 Unity `YoloSamples` photos (same labels as her renders), plus a **local CLIP second opinion** (int8 ONNX, CPU, no torch, no paid API, no new dependency).
+- New answer fields (additions only, see `docs/API_CONTRACT.md` §7): `status` `sure` | `unsure` | `none`, `guesses` (2 when unsure: the game shows 2 buttons), `unsure_reasons`, `count_mode` (`weight_only` for cardboard and every unsure answer), `model_label`, `detections`, `second_opinion`, `elapsed_ms`. New `GET /api/v1/vision/status`.
+- Cardboard is never `sure` (YOLO mAP50 0.04); paper counts as cardboard. YOLO is confidently wrong on some photos (crushed cardboard -> `can` 0.81), so CLIP looks at every photo (~0.15 s).
+- Timings on this laptop: 0.4-1.1 s per request, a 12 MP phone JPEG ~1.5 s (budget < 3 s). CLIP over 2 s -> disabled by itself, YOLO-only answers.
+- **To do on each machine** (model files are git-ignored): `.venv/Scripts/python scripts/install_vision_model.py` (YOLO) and `.venv/Scripts/python scripts/install_clip_model.py` (CLIP, 89 MB download, no key). Check: `curl http://localhost:8000/api/v1/vision/status` -> `"yolo": "ok"`, `"clip": {"status": "ready"}`. Turn CLIP off: `VISION_CLIP_FALLBACK=0` in `.env`.
+- **For the game (Amal / Oussema):** when `status == "unsure"`, show `guesses[0].material` and `guesses[1].material` as 2 buttons and send the chosen one to `POST /scans`; when `none`, ask for another photo.
+- Tests: `backend/tests/test_vision_classify.py` (19: mapping, rule, unsure path, CLIP disabled / not installed / slow warm-up / timeout, real models if installed).
+
 ## 0000000. Update (16 Dec): the collaborator platform (decisions #67–#68)
 
 **Open it:** start the backend (`.venv\Scripts\python -m uvicorn app.main:app --app-dir backend --port 8000`), then go to

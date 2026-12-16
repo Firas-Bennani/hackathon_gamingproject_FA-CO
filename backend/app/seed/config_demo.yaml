@@ -97,3 +97,9 @@ collab:           # DEMO: collaborator platform (decision #67). Demo payments on
   photo_overcount_only: true       # a photo can show FEWER items than delivered (not all visible); only MORE flags review
   recommendation_weights: { distance: 0.35, price: 0.25, capacity: 0.25, rating: 0.15 }
   recommendation_max_km: 40
+vision:           # DEMO: /vision/classify sure/unsure rule (Workstream D). Low-confidence classes: collab.vision_low_confidence
+  sure_min_confidence: 0.50        # YOLO top below this -> unsure (2 buttons in the game)
+  clip_confirm_min: 0.60           # CLIP agreeing with YOLO's top at >= this makes a low YOLO score sure (never cardboard)
+  clip_alone_sure_min: 0.80        # no YOLO box: CLIP alone is sure only at >= this (never cardboard)
+  clip_candidate_min: 0.30         # CLIP cardboard(+paper) prob >= this makes cardboard a candidate -> unsure
+  total_budget_s: 2.8              # whole request budget (< 3 s); CLIP gets min(VISION_CLIP_TIMEOUT_S, what is left)
