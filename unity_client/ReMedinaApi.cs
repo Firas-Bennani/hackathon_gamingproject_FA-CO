@@ -15,8 +15,7 @@ namespace ReMedina
         public const string Classify = "/api/v1/vision/classify";                // multipart field "image"
         public const string Scans = "/api/v1/scans";
         public const string Bags = "/api/v1/bags";
-        public const string GameTask = "/api/v1/game/tasks";                     // POST {citizen_id, mission_id, task_id}
-        public const string GameProgress = "/api/v1/game/progress/";             // GET + citizen_id
+        public static string Progress(string citizenId) => "/api/v1/citizens/" + citizenId + "/progress"; // individual + collective
         public const string Neighbourhood = "/api/v1/neighbourhoods/";           // GET + nb (boss progress)
         public const string Rewards = "/api/v1/rewards";
         public static string Redeem(string citizenId) => "/api/v1/citizens/" + citizenId + "/redeem";
@@ -106,19 +105,37 @@ namespace ReMedina
 
         public void EnsureCitizen(Action<string> next)
         {
-            if (!string.IsNullOrEmpty(RM.S.CitizenId)) { next?.Invoke(RM.S.CitizenId); return; }
-            if (_citizenWaiters != null) { _citizenWaiters.Add(next); return; }   // creation already in flight
+            if (_citizenChecked && !string.IsNullOrEmpty(RM.S.CitizenId)) { next?.Invoke(RM.S.CitizenId); return; }
+            if (_citizenWaiters != null) { _citizenWaiters.Add(next); return; }   // check/creation already in flight
             _citizenWaiters = new List<Action<string>> { next };
             Action done = () =>
             {
                 var w = _citizenWaiters; _citizenWaiters = null;
                 foreach (var cb in w) { try { cb?.Invoke(RM.S.CitizenId); } catch (Exception ex) { Debug.LogException(ex); } }
             };
+            if (!string.IsNullOrEmpty(RM.S.CitizenId))
+            {
+                // configured / saved id: keep it unless the backend says 404 (then create a new citizen)
+                string id = RM.S.CitizenId;
+                Get(ApiPaths.Citizens + "/" + id, r => { _citizenChecked = true; done(); }, e =>
+                {
+                    if (e.StartsWith("HTTP 404")) { RM.S.CitizenId = ""; CreateCitizen(done); }
+                    else done();   // offline: keep the id, check again next time
+                });
+                return;
+            }
+            CreateCitizen(done);
+        }
+
+        private bool _citizenChecked;
+
+        private void CreateCitizen(Action done)
+        {
             var body = new CitizenCreate { display_name = RM.S.DisplayName, neighbourhood_id = RM.NeighbourhoodId };
             PostJson(ApiPaths.Citizens, JsonUtility.ToJson(body), r =>
             {
                 var c = Parse<CitizenDto>(r);
-                if (c != null && !string.IsNullOrEmpty(c.citizen_id)) { RM.S.CitizenId = c.citizen_id; RM.S.Save(); }
+                if (c != null && !string.IsNullOrEmpty(c.citizen_id)) { RM.S.CitizenId = c.citizen_id; RM.S.Save(); _citizenChecked = true; }
                 done();
             }, e => done());
         }
@@ -158,33 +175,15 @@ namespace ReMedina
             // selfieJpg is optional proof; kept for the API shape (not uploaded by the v1 backend).
         }
 
-        /// <summary>Report a finished task (T1..T4). Never blocks: offline -> local points, toast, ok(offline=true).</summary>
+        /// <summary>Report a finished task (T1..T4). The backend has no task endpoint (its points come from scans, sorts
+        /// and bags): the game awards LocalPointsPerTask locally, then refreshes the collective part from
+        /// GET /citizens/{id}/progress. Never blocks: offline -> toast + ok(offline=true).</summary>
         public void ReportTask(string missionId, string taskId, Action<PointsResult> ok, Action<string> err)
         {
-            EnsureCitizen(cid =>
-            {
-                var body = new TaskReport { citizen_id = cid, mission_id = missionId, task_id = taskId, neighbourhood_id = RM.NeighbourhoodId };
-                PostJson(ApiPaths.GameTask, JsonUtility.ToJson(body), r =>
-                {
-                    var p = Parse<PointsResult>(r);
-                    if (p == null) { ok?.Invoke(LocalTask()); return; }
-                    ApplyToSession(p);
-                    ok?.Invoke(p);
-                }, e => ok?.Invoke(LocalTask()));
-            });
-        }
-
-        private PointsResult LocalTask()
-        {
-            UiKit.Toast("Offline — saved locally");
             RM.S.PlayerPoints += LocalPointsPerTask;
-            RM.S.NeighbourhoodPoints += LocalPointsPerTask;
             RM.S.PlayerLevel = 1 + RM.S.PlayerPoints / 100;
-            RM.S.NeighbourhoodLevel = 1 + RM.S.NeighbourhoodPoints / 300;
             RM.S.Save();
-            var p = LocalProgress();
-            p.delta = LocalPointsPerTask;
-            return p;
+            GetProgressInternal(p => { p.delta = LocalPointsPerTask; p.message = taskId; ok?.Invoke(p); }, true);
         }
 
         public static PointsResult LocalProgress() => new PointsResult
@@ -193,39 +192,57 @@ namespace ReMedina
             neighbourhood_points = RM.S.NeighbourhoodPoints, neighbourhood_level = RM.S.NeighbourhoodLevel, offline = true
         };
 
-        private static void ApplyToSession(PointsResult p)
-        {
-            RM.S.PlayerPoints = p.player_points; RM.S.PlayerLevel = Mathf.Max(1, p.player_level);
-            RM.S.NeighbourhoodPoints = p.neighbourhood_points; RM.S.NeighbourhoodLevel = Mathf.Max(1, p.neighbourhood_level);
-            RM.S.Save();
-        }
+        /// <summary>Player (game points, local) + neighbourhood (backend collective). Offline -> local values, never err.</summary>
+        public void GetProgress(Action<PointsResult> ok, Action<string> err) => GetProgressInternal(ok, false);
 
-        /// <summary>Player + neighbourhood progress. Offline -> local Session values (offline=true), never err.</summary>
-        public void GetProgress(Action<PointsResult> ok, Action<string> err)
+        /// <summary>Last raw /citizens/{id}/progress answer (individual + collective + boss), for HUDs that want more.</summary>
+        public ProgressDto LastProgress;
+
+        private void GetProgressInternal(Action<PointsResult> ok, bool addLocalNeighbourhood)
         {
             EnsureCitizen(cid =>
             {
-                if (string.IsNullOrEmpty(cid)) { ok?.Invoke(LocalProgress()); return; }
-                Get(ApiPaths.GameProgress + cid, r =>
+                Action offline = () =>
                 {
-                    var p = Parse<PointsResult>(r);
-                    if (p == null) { ok?.Invoke(LocalProgress()); return; }
-                    ApplyToSession(p); ok?.Invoke(p);
-                }, e =>
-                {
-                    // fallback: plain citizen endpoint
-                    Get(ApiPaths.Citizens + "/" + cid, r2 =>
+                    if (addLocalNeighbourhood)
                     {
-                        var c = Parse<CitizenDto>(r2);
-                        if (c != null) { RM.S.PlayerPoints = c.points; RM.S.PlayerLevel = Mathf.Max(1, c.level); RM.S.Save(); }
-                        var p = LocalProgress(); p.offline = false; ok?.Invoke(p);
-                    }, e2 => ok?.Invoke(LocalProgress()));
-                });
+                        RM.S.NeighbourhoodPoints += LocalPointsPerTask;
+                        RM.S.NeighbourhoodLevel = 1 + RM.S.NeighbourhoodPoints / 500;
+                        RM.S.Save();
+                        UiKit.Toast("Offline — saved locally");
+                    }
+                    ok?.Invoke(LocalProgress());
+                };
+                if (string.IsNullOrEmpty(cid)) { offline(); return; }
+                Get(ApiPaths.Progress(cid), r =>
+                {
+                    var pr = Parse<ProgressDto>(r);
+                    if (pr == null || pr.collective == null) { offline(); return; }
+                    LastProgress = pr;
+                    RM.S.NeighbourhoodPoints = pr.collective.collective_points + RM.S.LocalNeighbourhoodBonus(addLocalNeighbourhood ? LocalPointsPerTask : 0);
+                    RM.S.NeighbourhoodLevel = Mathf.Max(1, pr.collective.collective_level);
+                    if (pr.collective.week_no > 0) RM.S.Week = pr.collective.week_no;
+                    RM.S.Save();
+                    if (pr.individual != null)
+                    {
+                        // RM.S.PlayerPoints is the game wallet (local task points, shop spends). Backend credited points
+                        // are added once, when they grow (worker confirmed a bag); decreases (server-side redeem) are
+                        // already mirrored locally by the scenes, so they are ignored here.
+                        int seen = RM.S.ServerPointsSeen;
+                        if (seen < 0) seen = 0;
+                        if (pr.individual.points > seen) RM.S.PlayerPoints += pr.individual.points - seen;
+                        RM.S.ServerPointsSeen = pr.individual.points;
+                        RM.S.PlayerLevel = Mathf.Max(1 + RM.S.PlayerPoints / 100, pr.individual.level);
+                        RM.S.Save();
+                    }
+                    var p = LocalProgress(); p.offline = false;
+                    ok?.Invoke(p);
+                }, e => offline());
             });
         }
 
         public void GetBossProgress(Action<string> ok, Action<string> err) => Get(ApiPaths.Neighbourhood + RM.NeighbourhoodId, ok, err);
-        public void GetRewards(Action<string> ok, Action<string> err) => Get(ApiPaths.Rewards, ok, err);
+        public void GetRewards(Action<string> ok, Action<string> err) => EnsureCitizen(cid => Get(ApiPaths.Rewards + "?citizen_id=" + cid, ok, err));
 
         public void Redeem(string rewardId, Action<string> ok, Action<string> err)
         {

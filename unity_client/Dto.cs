@@ -26,6 +26,22 @@ namespace ReMedina
         public bool offline;         // true = computed locally (server unreachable)
     }
 
+    // GET /api/v1/citizens/{id}/progress
+    [Serializable] public class BossDto { public float target_kg, current_kg, progress_pct; public bool defeated; }
+    [Serializable] public class IndividualDto
+    {
+        public string citizen_id, display_name;
+        public int points, points_pending, points_week, level, streak_days;
+    }
+    [Serializable] public class CollectiveDto
+    {
+        public string neighbourhood_id, name;
+        public int week_no, collective_points, collective_points_pending, collective_level, next_level_at, citizens;
+        public float street_progress_pct;
+        public BossDto boss;
+    }
+    [Serializable] public class ProgressDto { public IndividualDto individual; public CollectiveDto collective; }
+
     [Serializable] public class CitizenDto
     {
         public string citizen_id, display_name, neighbourhood_id;
