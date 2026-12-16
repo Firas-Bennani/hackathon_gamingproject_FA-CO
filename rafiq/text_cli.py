@@ -3,6 +3,7 @@
   .venv/Scripts/python rafiq/text_cli.py --worker w-am-salah            # needs ANTHROPIC_API_KEY in .env
   .venv/Scripts/python rafiq/text_cli.py --worker w-am-salah --fake     # no API call: scripted fake LLM (tests tools)
   .venv/Scripts/python rafiq/text_cli.py --call-reason delivery_confirmed --mission <id>   # confirmation call
+  .venv/Scripts/python rafiq/text_cli.py --call-reason payment_check --mission <id>        # "did you get the cash?"
 
 Type the worker's words (Darija in Latin or Arabic script). Commands: /quit, /tools (tool call log).
 Each session is saved in UTF-8 to rafiq/logs/<date-time>.md (turns, tools with route n8n/direct, timings, script
@@ -101,8 +102,9 @@ async def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--fake", action="store_true", help="scripted fake LLM, no Anthropic call")
     ap.add_argument("--log-dir", default=str(LOG_DIR), help="where the session .md log is written")
     ap.add_argument("--call-reason", default="inbound_text",
-                    help="inbound_text | morning_offer | delivery_confirmed (outbound confirmation call)")
-    ap.add_argument("--mission", default=None, help="mission id (with --call-reason delivery_confirmed)")
+                    help="inbound_text | morning_offer | delivery_confirmed (outbound confirmation call) | "
+                         "payment_check (collaborator paid cash: Rafiq asks the worker; type yes/no or 1/2)")
+    ap.add_argument("--mission", default=None, help="mission id (with --call-reason delivery_confirmed / payment_check)")
     ap.add_argument("--fast-only", action="store_true", help="disable the deliberate path (every turn fast)")
     a = ap.parse_args(argv)
     if not a.fake:

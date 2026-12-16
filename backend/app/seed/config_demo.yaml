@@ -7,6 +7,7 @@ materials:        # DEMO prices in TND per kg - replace with real partner prices
   cardboard: { base_price: 0.25, middleman_price: 0.15, kg_per_item: 0.20, unit: kg }
   glass:     { base_price: 0.10, middleman_price: 0.05, kg_per_item: 0.35, unit: kg }
   organic:   { base_price: 0.00, middleman_price: 0.00, kg_per_item: 0.30, unit: kg }   # routed to composting partner
+  wood:      { base_price: 0.12, middleman_price: 0.08, kg_per_item: 2.00, unit: kg }   # collaborator platform only (not a game material)
 mission_fees:
   per_km_after_first: 0.40
   medina_difficulty_flat: 1.50     # stairs / narrow streets flag on pickup points
@@ -79,7 +80,7 @@ nearby:
   mission_min_minutes: 60          # arrival + this must still fit before the end of the mission window
   max_suggestions: 2
 esg:              # DEMO kg CO2e avoided per kg recycled - replace with partner/LCA factors (TEAM)
-  co2_avoided_per_kg: { pet: 1.5, can: 9.0, cardboard: 0.9, glass: 0.3, organic: 0.5 }
+  co2_avoided_per_kg: { pet: 1.5, can: 9.0, cardboard: 0.9, glass: 0.3, organic: 0.5, wood: 0.4 }
   pseudonym_salt_env: QR_SECRET    # collector ids are pseudonymised with a salted hash
 demo:             # DEMO: the jury demo must work at any hour (decision #43)
   morning_clock: "07:30"   # the 'morning' step sets the demo clock to this (unless DEMO_CLOCK is set in .env)
@@ -87,3 +88,12 @@ demo:             # DEMO: the jury demo must work at any hour (decision #43)
   homes: 14                # Bab Souika mission offered to Am Salah by the 'morning' step
 supervision:      # DEMO (Parts A4/B4): supervisor alerted by simulated SMS + admin list GET /admin/alerts (TEAM: real number)
   supervisor_phone: "+21600000900"
+collab:           # DEMO: collaborator platform (decision #67). Demo payments only, no real money.
+  default_profile: collab-plastique-ben-arous
+  rider_above_kg: 5                # declared waste / pickup: more than this -> delivery rider (livreur); else barbecha
+  max_kg_per_mission: 50           # one mission carries at most this (= fraud.max_kg_per_deposit); bigger orders are split
+  max_missions_per_order: 20       # 20 x 50 kg = 1000 kg max per order in the demo
+  vision_low_confidence: [cardboard]   # Chaima's model: cardboard mAP50 0.04 -> count shown as low confidence, weight only
+  photo_overcount_only: true       # a photo can show FEWER items than delivered (not all visible); only MORE flags review
+  recommendation_weights: { distance: 0.35, price: 0.25, capacity: 0.25, rating: 0.15 }
+  recommendation_max_km: 40

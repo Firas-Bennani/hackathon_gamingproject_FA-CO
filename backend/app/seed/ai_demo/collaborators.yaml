@@ -1,0 +1,103 @@
+# ReMedina AI demo dataset (decision #67): companies the recommendation agent ranks. ALL FICTIONAL - DEMO.
+# Names are invented; coordinates are rough points in Greater Tunis; prices / capacities / ratings are made up.
+# buys : what the company BUYS  -> "who can buy your waste"  (price = TND per kg it pays, capacity = kg per week)
+# sells: what the company SELLS / gives -> "who can sell you what you need" (price = TND per kg it asks)
+review: DEMO DATA (fictional companies) - TEAM must replace with real partners before any real use
+companies:
+  - id: demo-sotripet-megrine
+    name: "SotriPET Mégrine (DEMO)"
+    city: Mégrine
+    lat: 36.7690
+    lon: 10.2330
+    rating: 4.6
+    buys:  { pet: { price: 0.95, capacity_kg_week: 3000 }, can: { price: 2.10, capacity_kg_week: 400 } }
+    sells: {}
+  - id: demo-centre-tri-ariana
+    name: "Centre de tri Ariana Nord (DEMO)"
+    city: Ariana
+    lat: 36.8700
+    lon: 10.1900
+    rating: 4.2
+    buys:  { cardboard: { price: 0.28, capacity_kg_week: 2000 } }
+    sells: { pet: { price: 0.85, capacity_kg_week: 900 }, glass: { price: 0.10, capacity_kg_week: 1500 } }
+  - id: demo-hypermarche-lac
+    name: "Hypermarché Les Berges du Lac (DEMO)"
+    city: Tunis (Lac 1)
+    lat: 36.8380
+    lon: 10.2420
+    rating: 3.9
+    buys:  {}
+    sells: { cardboard: { price: 0.15, capacity_kg_week: 2500 }, pet: { price: 0.70, capacity_kg_week: 350 } }
+  - id: demo-alu-recycl-rades
+    name: "AluRecycl Radès (DEMO)"
+    city: Radès
+    lat: 36.7680
+    lon: 10.2750
+    rating: 4.4
+    buys:  { can: { price: 2.30, capacity_kg_week: 1200 } }
+    sells: {}
+  - id: demo-verrerie-ben-arous
+    name: "Verrerie du Cap Bon - dépôt Ben Arous (DEMO)"
+    city: Ben Arous
+    lat: 36.7470
+    lon: 10.2280
+    rating: 4.0
+    buys:  { glass: { price: 0.14, capacity_kg_week: 5000 } }
+    sells: {}
+  - id: demo-biochar-manouba
+    name: "BioChar Manouba (DEMO)"
+    city: Manouba
+    lat: 36.8120
+    lon: 10.0880
+    rating: 4.5
+    buys:  { wood: { price: 0.18, capacity_kg_week: 1500 } }
+    sells: {}
+  - id: demo-palettes-oued-ellil
+    name: "Palettes Oued Ellil (DEMO)"
+    city: Oued Ellil
+    lat: 36.8340
+    lon: 10.0400
+    rating: 3.8
+    buys:  { wood: { price: 0.22, capacity_kg_week: 400 } }
+    sells: {}
+  - id: demo-compost-soukra
+    name: "Compost La Soukra (DEMO)"
+    city: La Soukra
+    lat: 36.8760
+    lon: 10.2280
+    rating: 4.3
+    buys:  { organic: { price: 0.03, capacity_kg_week: 4000 }, wood: { price: 0.08, capacity_kg_week: 600 } }
+    sells: {}
+  - id: demo-cafe-medina
+    name: "Cafés de la Médina - collectif (DEMO)"
+    city: Tunis (Médina)
+    lat: 36.7990
+    lon: 10.1700
+    rating: 4.7
+    buys:  {}
+    sells: { pet: { price: 0.75, capacity_kg_week: 200 }, can: { price: 1.90, capacity_kg_week: 120 },
+             glass: { price: 0.05, capacity_kg_week: 600 } }
+  - id: demo-papeterie-ezzahra
+    name: "Papeterie Ezzahra (DEMO)"
+    city: Ezzahra
+    lat: 36.7440
+    lon: 10.3080
+    rating: 4.1
+    buys:  { cardboard: { price: 0.32, capacity_kg_week: 6000 } }
+    sells: {}
+  - id: demo-menuiserie-denden
+    name: "Menuiserie Den Den (DEMO)"
+    city: Den Den
+    lat: 36.8050
+    lon: 10.1150
+    rating: 3.7
+    buys:  {}
+    sells: { wood: { price: 0.05, capacity_kg_week: 800 } }
+  - id: demo-plastirec-bir-kassaa
+    name: "PlastiRec Bir El Kassaa (DEMO)"
+    city: Bir El Kassaa
+    lat: 36.7350
+    lon: 10.2060
+    rating: 4.0
+    buys:  { pet: { price: 1.00, capacity_kg_week: 600 } }
+    sells: {}

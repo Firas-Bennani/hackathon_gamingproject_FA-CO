@@ -161,7 +161,7 @@ async def run_call(transport: SmallWebRTCTransport, worker_id: str | None, reaso
                    handle_sigint: bool = False, level: str | None = None, mission_id: str | None = None) -> None:
     """One voice call. The brain is the SAME RafiqBrain as text mode (voice_brain.BrainProcessor): router, deliberate
     path with thinking lines + fact check, severe safety rules, fixed lines after tools, nearby missions, memory,
-    and the outbound confirmation call (reason=delivery_confirmed, mission_id)."""
+    and the outbound confirmation call (reason=delivery_confirmed, mission_id) or payment check (reason=payment_check)."""
     from brain import RafiqBrain
     from voice_brain import BrainProcessor
 
@@ -225,8 +225,9 @@ async def run_call(transport: SmallWebRTCTransport, worker_id: str | None, reaso
 
     @transport.event_handler("on_client_connected")
     async def on_connected(_transport, _client):
-        if reason == "delivery_confirmed":
-            # greeting + money sentences built from backend numbers (confirmation.py), then "how are you?"
+        if reason in ("delivery_confirmed", "payment_check"):
+            # greeting + money sentences built from backend numbers (confirmation.py), then "how are you?" or, for
+            # payment_check (decision #67), "did you receive X dinars in cash?" (yes/no by voice or keypad 1/2)
             await brain.opening(on_text=brain_proc.speak, on_line=brain_proc.speak_line)
             return
         # Fixed opening lines by id (recording > cache > edge live), then the brain continues.
@@ -266,6 +267,7 @@ async def bot(runner_args: RunnerArguments):
 async def calls_start(payload: dict, x_reloop_key: str | None = Header(default=None)):
     """Outbound call request from n8n / the backend: {worker_id, reason, level?, mission_id?}.
     reason=delivery_confirmed + mission_id = the confirmation call after a verified delivery (Part D5).
+    reason=payment_check + mission_id = after a collaborator declared the cash payment (decision #67).
 
     Demo: there is no phone line, so the call is queued and the next browser connection at http://localhost:7860
     plays it (as that worker, with that reason). Real telephony (SIP) is post-hackathon.

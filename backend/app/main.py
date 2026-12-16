@@ -64,6 +64,9 @@ for r in (game.router, qr.router, worker.router, missions.router, collab.router,
 from .routers import delivery as delivery_router  # noqa: E402  Part D: delivery verification + daily payment
 
 app.include_router(delivery_router.router, prefix=API)
+from .routers import collab_platform  # noqa: E402  collaborator platform (decision #67)
+
+app.include_router(collab_platform.router, prefix=API)
 
 
 @app.websocket("/ws/neighbourhood/{nb_id}")

@@ -12,8 +12,15 @@ facts:
   - id: daily_payment
     topics: [money]
     keywords: [flous, flousi, wa9tech, khlas, 5alas, فلوس, خلاص, وقتاش, paiement, payé, payer]
-    en: "Your share (80%) is paid the same day: in cash by the partner at delivery, after the photo check, or by the micro-point at the end of the day. ReMedina never keeps your money."
-    darija: "حقك يتخلص نفس النهار: كاش من الشريك كي تسلّم وبعد ما يصوّر ويثبت، ولا من الميكرو بوان في آخر النهار. ReMedina عمرها ما تشدّ فلوسك."
+    en: "Your share (80%) is paid the same day, IN CASH: by the collaborator or partner when you deliver, after the photo and weighing check, or by the micro-point at the end of the day. ReMedina never keeps your money."
+    darija: "حقك يتخلص نفس النهار، كاش: الشريك يخلصك كي تسلّم وبعد ما يصوّر ويوزن، ولا الميكرو بوان في آخر النهار. ReMedina عمرها ما تشدّ فلوسك."
+    callback: false
+
+  - id: cash_guarantee
+    topics: [money, conflict]
+    keywords: [ضمان, مضمون, garantie, guarantee, kach, cash, كاش, ma khalesnich, ما خلصنيش, ما وصلنيش, pas payé, not paid]
+    en: "When a collaborator publishes a mission, they pay ReMedina in advance and 80% stays as a guarantee for you. After you deliver, they pay you in cash and Rafiq calls you to check. If you say you were not paid, the cooperative pays you from that guarantee at the micro-point and a supervisor follows up. No penalty for you."
+    darija: "كي الشريك يحط ميسيون، يخلص ReMedina بالقدام، وثمانين في المية تقعد ضمان ليك. كي تسلّم، يخلصك كاش ورفيق يعيطلك باش يتأكد. كان قلت ما خلصكش، الكوبيراتيف تخلصك من الضمان في الميكرو بوان ومسؤول يتبّع. ما فما حتى عقوبة عليك."
     callback: false
 
   - id: advance_policy

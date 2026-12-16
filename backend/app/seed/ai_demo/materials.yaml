@@ -1,0 +1,68 @@
+# ReMedina AI demo dataset (decision #67): what the "ReMedina AI reads it" parser knows. DEMO DATA, not a model.
+# STATUS: synonyms in Arabic / Darija TO REVIEW BY NATIVE SPEAKER; typical prices TO REVIEW BY TEAM (market survey).
+#
+# Per material:
+#   label            : display name per UI language (fr / en / ar)
+#   synonyms         : words that point to this material (lower case; FR, EN, Arabic, Darija in Arabic AND Latin chat
+#                      script). Longest match wins, so "bouteilles en verre" -> glass, not pet.
+#   countable_words  : words that mean "items" of this material (bouteilles, cans, حبة...) -> unit item
+#   typical_price_tnd_per_kg : DEMO market price a buyer pays for the material (shown as information only).
+#                      The MISSION price always comes from backend/app/seed/config_demo.yaml (pricing engine).
+#   worker           : who moves it when it is COLLECTED from citizens (needs): collector (barbecha)
+# Declared waste / pickups use the weight rule of config_demo.yaml collab.rider_above_kg (> 5 kg -> rider).
+review: TO REVIEW BY NATIVE SPEAKER (ar/darija) + TEAM (prices)
+materials:
+  pet:
+    label: { fr: "Bouteilles plastique (PET)", en: "PET plastic bottles", ar: "قوارير بلاستيك (PET)" }
+    synonyms: [pet, "p.e.t", plastique, plastiques, "bouteilles plastique", "bouteilles en plastique", "bouteille plastique",
+               "bouteilles pet", plastic, "plastic bottles", "plastic bottle", "pet bottles", "water bottles",
+               بلاستيك, البلاستيك, "قوارير بلاستيك", "قارورة بلاستيك", قوارير, قرعة, قراعي, "قرعة بلاستيك", "قراعي بلاستيك",
+               plastik, "9ra3i", "9ar3a", "9wareer", "dbabez plastik", "دبابز بلاستيك", دبوزة, دبابز]
+    countable_words: [bouteilles, bouteille, bottles, bottle, قوارير, قارورة, قرعة, قراعي, دبوزة, دبابز, حبة, pièces, pieces, items, "9ra3i", "dbabez"]
+    typical_price_tnd_per_kg: 0.90
+    worker: collector
+  can:
+    label: { fr: "Canettes (alu)", en: "Aluminium cans", ar: "كانيت ألومينيوم" }
+    synonyms: [canette, canettes, cannette, cannettes, "canettes alu", aluminium, alu, cans, "aluminium cans", "soda cans",
+               كانيت, كانات, علب, "علب ألومينيوم", ألومينيوم, ألمنيوم, "kanet", "kanettes", "canet"]
+    countable_words: [canettes, canette, cannettes, cans, can, كانيت, كانات, علب, حبة, pièces, items, "kanet"]
+    typical_price_tnd_per_kg: 2.20
+    worker: collector
+  glass:
+    label: { fr: "Verre", en: "Glass", ar: "بلّار" }
+    synonyms: [verre, "bouteilles en verre", "bouteilles verre", bocaux, glass, "glass bottles", jars,
+               بلار, البلار, بلّار, زجاج, "قوارير بلار", "قوارير زجاج", "blar", "bellar", "9wareer blar"]
+    countable_words: [bouteilles, bocaux, bottles, jars, قوارير, حبة, pièces, items]
+    typical_price_tnd_per_kg: 0.12
+    worker: collector
+  cardboard:
+    label: { fr: "Carton", en: "Cardboard", ar: "كرتون" }
+    synonyms: [carton, cartons, "carton ondulé", "boîtes en carton", cardboard, "cardboard boxes", boxes, paper, papier,
+               كرتون, كارطون, الكرتون, كراتن, "karton", "kartoun", "kraten"]
+    countable_words: [boîtes, boites, boxes, كراتن, صناديق, pièces, items]
+    typical_price_tnd_per_kg: 0.30
+    worker: collector
+  organic:
+    label: { fr: "Déchets organiques", en: "Organic waste", ar: "فضلات عضوية" }
+    synonyms: [organique, organiques, "déchets verts", compost, épluchures, "restes alimentaires", organic, "food waste",
+               "green waste", عضوي, عضوية, "فضلات عضوية", "فضلات الماكلة", خضرة, "قشور", "3odwi", "fadhalet"]
+    countable_words: []
+    typical_price_tnd_per_kg: 0.02
+    worker: collector
+  wood:
+    label: { fr: "Déchets de bois", en: "Wood waste", ar: "فضلات الخشب" }
+    synonyms: [bois, "déchets de bois", "chutes de bois", sciure, palettes, palette, planches, copeaux, wood, "wood waste",
+               "wood scraps", sawdust, pallets, planks, خشب, الخشب, "فضلات الخشب", "بقايا الخشب", نشارة, "نشارة الخشب",
+               "لوح", "ألواح", باليت, باليتات, "5chab", "khchab", "khecheb", "pallete"]
+    countable_words: [palettes, palette, planches, pallets, planks, باليتات, باليت, ألواح, لوح, pièces, items]
+    typical_price_tnd_per_kg: 0.15
+    worker: collector
+units:
+  kg: [kg, kgs, kilo, kilos, kilogramme, kilogrammes, kilogram, kilograms, كغ, "كلغ", كيلو, كيلوات, كيلوغرام, "kg.", "klg"]
+  tonne: [tonne, tonnes, ton, tons, t, طن, أطنان, "ton", "tonna"]
+  g: [g, gramme, grammes, gram, grams, غرام]
+need_words: [besoin, cherche, recherche, acheter, achète, "il me faut", need, needs, "looking for", buy, want, wanted, نحتاج,
+             "نستحق", "نحب نشري", نشري, "محتاج", "nest7a9", "n7eb nechri", "ne7taj", "محتاجين", نطلب]
+waste_words: [déclarer, déclare, déchets, "à donner", "à vendre", vendre, "nous avons", "j'ai", "on a", reste, restes, chutes,
+              sell, selling, waste, "we have", "i have", "to give away", عندي, عندنا, نبيع, فضلات, "بقايا", "3andi", "3anna",
+              "nbi3", "fadhalet"]

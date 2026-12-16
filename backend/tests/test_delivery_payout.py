@@ -197,19 +197,27 @@ def test_count_items_vision_unavailable_returns_none():
 
 
 def test_count_items_with_model_and_photo_mismatch(client, monkeypatch):
+    """Decision #67: a photo showing FEWER items than the scale is normal (not everything is visible); a photo showing
+    MORE than the scale says (here 400 bottles = 12 kg vs ~7 kg weighed) flags review - never a penalty."""
     from PIL import Image
 
     from app.routers import vision
 
-    preds = [{"label": "pet", "confidence": 0.9}] * 3 + [{"label": "can", "confidence": 0.8}] * 2 + \
-        [{"label": "banana", "confidence": 0.7}]
+    preds = [{"label": "pet", "confidence": 0.9}] * 3 + [{"label": "can", "confidence": 0.8}] * 2 +         [{"label": "banana", "confidence": 0.7}]
     monkeypatch.setattr(vision, "_load_model", lambda: {"kind": "predict_py", "predict": lambda img: preds})
     assert vision.count_items(Image.open(PHOTO)) == {"pet": 3, "can": 2}
     m = accepted(client)
     out = deliver(client, m["mission_id"], m["est_kg"]).json()
     v = out["verification"]
     assert v["vision_status"] == "ok" and v["photo_counts"] == {"pet": 3, "can": 2}
-    assert v["status"] == "needs_review" and "photo_mismatch_pet" in v["reasons"]   # 3 bottles != 7 kg of PET
+    assert v["status"] == "delivered_verified" and v["reasons"] == []   # 3 bottles on the photo, 7 kg weighed: fine
+
+    many = [{"label": "pet", "confidence": 0.9}] * 400
+    monkeypatch.setattr(vision, "_load_model", lambda: {"kind": "predict_py", "predict": lambda img: many})
+    client.post(f"{API}/admin/demo/reset")
+    m = accepted(client)
+    v = deliver(client, m["mission_id"], m["est_kg"]).json()["verification"]
+    assert v["status"] == "needs_review" and "photo_mismatch_pet" in v["reasons"]   # photo shows MORE than the scale
 
 
 def test_coherence_rule_with_photo_counts(cfg):
@@ -217,6 +225,12 @@ def test_coherence_rule_with_photo_counts(cfg):
 
     ok, reasons, _ = coherence({"pet": 3.0}, {"pet": 3.0}, {"pet": 100}, cfg)       # 100 x 0.03 = 3 kg
     assert ok and reasons == []
+    ok, reasons, _ = coherence({"pet": 3.0}, {"pet": 3.0}, {"pet": 10}, cfg)        # fewer on the photo: fine
+    assert ok
+    ok, reasons, _ = coherence({"pet": 3.0}, {"pet": 3.0}, {"pet": 300}, cfg)       # 9 kg on the photo > 3 + 1.5
+    assert not ok and reasons == ["photo_mismatch_pet"]
+    ok, reasons, _ = coherence({"cardboard": 3.0}, {"cardboard": 3.0}, {"cardboard": 300}, cfg)  # low-confidence class
+    assert ok
     ok, reasons, _ = coherence({"pet": 3.0}, {"pet": 7.0}, None, cfg)             # ratio 2.33 > 2.0
     assert not ok and reasons == ["kg_above_estimate"]
 

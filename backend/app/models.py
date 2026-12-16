@@ -135,6 +135,7 @@ class Mission(Base):
     start_lon: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     completed_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    collab_order_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)  # collaborator platform order
 
 
 class PriceQuote(Base):
@@ -331,3 +332,58 @@ class NotifyRequest(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     notified_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
     mission_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+
+
+class CollabOrder(Base):
+    """Collaborator platform (decision #67): a published NEED (the collaborator buys) or DECLARED WASTE (sells).
+    Paid online (DEMO, no real money) before its missions are offered to workers."""
+
+    __tablename__ = "collab_orders"
+    id: Mapped[str] = mapped_column(String(64), primary_key=True, default=lambda: new_id("ord"))
+    collab_id: Mapped[str] = mapped_column(String(64))
+    kind: Mapped[str] = mapped_column(String(8))  # need | waste
+    source_text: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    material: Mapped[str] = mapped_column(String(16))
+    quantity: Mapped[float] = mapped_column(Float)
+    unit: Mapped[str] = mapped_column(String(8), default="kg")  # kg | item
+    kg: Mapped[float] = mapped_column(Float)
+    deadline: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
+    worker_type: Mapped[str] = mapped_column(String(12))  # collector | rider
+    from_partner_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    to_partner_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    status: Mapped[str] = mapped_column(String(20), default="awaiting_payment")  # awaiting_payment | published | cancelled
+    plan: Mapped[Any] = mapped_column(JSON, default=dict)        # missions to create (area, kg, estimate) + totals
+    mission_ids: Mapped[list] = mapped_column(JSON, default=list)
+    deposit_total: Mapped[float] = mapped_column(Float, default=0)
+    parsed: Mapped[Any] = mapped_column(JSON, default=dict)      # what "ReMedina AI" understood
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    paid_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+
+
+class CollabEscrow(Base):
+    """One per collaborator mission: the 20% ReMedina keeps and the 80% HELD as the worker's guarantee.
+    held -> awaiting_cash (end of mission) -> cash_declared -> released (worker said yes)
+                                                            -> disputed (worker said no: the hold pays the worker)."""
+
+    __tablename__ = "collab_escrows"
+    id: Mapped[str] = mapped_column(String(64), primary_key=True, default=lambda: new_id("esc"))
+    order_id: Mapped[str] = mapped_column(String(64))
+    mission_id: Mapped[str] = mapped_column(String(64))
+    collab_id: Mapped[str] = mapped_column(String(64))
+    deposit: Mapped[float] = mapped_column(Float)            # = estimate total paid online
+    protection: Mapped[float] = mapped_column(Float)
+    equipment: Mapped[float] = mapped_column(Float)
+    platform: Mapped[float] = mapped_column(Float)
+    held: Mapped[float] = mapped_column(Float)               # 80% of the estimate
+    status: Mapped[str] = mapped_column(String(16), default="held")
+    final_total: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    cash_to_pay: Mapped[Optional[float]] = mapped_column(Float, nullable=True)   # worker share of the final price
+    cash_declared_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    worker_answer: Mapped[Optional[str]] = mapped_column(String(8), nullable=True)  # yes | no
+    answer_via: Mapped[Optional[str]] = mapped_column(String(12), nullable=True)    # voice | keypad | dashboard | demo
+    released_amount: Mapped[float] = mapped_column(Float, default=0)
+    used_for_worker: Mapped[float] = mapped_column(Float, default=0)
+    extra_due: Mapped[float] = mapped_column(Float, default=0)   # final 20% above the estimate's 20% (price went up)
+    alert_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    closed_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)

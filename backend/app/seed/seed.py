@@ -163,6 +163,9 @@ def seed_all(db: Session) -> dict:
         db.add(FundLedger(worker_id=wid, fund="social", amount=pq.social, mission_id=m.id, created_at=done))
         db.add(FundLedger(worker_id=wid, fund="equipment", amount=pq.equipment, mission_id=m.id, created_at=done))
     _seed_micropoint_today(db, cfg, now)
+    from ..services.collab_orders import seed_profiles  # collaborator platform profiles (decision #67)
+
+    seed_profiles(db)
     db.commit()
     return {"ok": True, "neighbourhoods": 2 + len(NEARBY_AREAS), "workers": 4, "citizens": 14 + nearby_bags,
             "bags_waiting": len(BAG_OFFSETS) + nearby_bags,

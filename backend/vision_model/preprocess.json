@@ -1,0 +1,5 @@
+{"source": "remote main: models/reloop_yolo11s.onnx, infer_demo.py detect_onnx, models/evaluation_report.json",
+ "classes": ["pet_plastic", "can", "glass", "cardboard", "organic"],
+ "input_size": 640, "letterbox": true, "pad_value": 114, "scale": 255.0, "channel_order": "RGB", "layout": "NCHW",
+ "conf_threshold": 0.30, "iou_threshold": 0.45,
+ "low_confidence_classes": {"cardboard": "val mAP50 0.039 (precision 0.12, recall 0.045): count not trusted, weight only"}}

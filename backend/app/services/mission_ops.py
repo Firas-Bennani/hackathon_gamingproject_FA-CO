@@ -17,8 +17,9 @@ from .split import display_tnd
 
 
 # A mission is "done" (delivered, worker owed their share) in any of these statuses. needs_review is done too:
-# a partner-side doubt never punishes the worker (price promise holds, share still due).
-DONE_STATUSES = ("completed", "delivered_verified", "needs_review")
+# a partner-side doubt never punishes the worker (price promise holds, share still due). payment_dispute (decision #67):
+# delivered, but the worker told Rafiq the collaborator did not pay the cash -> the held 80% pays them instead.
+DONE_STATUSES = ("completed", "delivered_verified", "needs_review", "payment_dispute")
 
 
 class FlowError(Exception):
@@ -95,6 +96,7 @@ def mission_public(db: Session, m: Mission, cfg: dict[str, Any]) -> dict[str, An
         "est_kg": m.est_kg, "total_tnd": pq.total if pq else None,
         "worker_share_tnd": pq.worker_share if pq else None, "price_quote_id": m.price_quote_id,
         "verification": verification_brief(db, m.id),
+        "collab_order_id": m.collab_order_id,
     }
 
 

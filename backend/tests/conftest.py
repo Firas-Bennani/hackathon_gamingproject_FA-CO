@@ -11,6 +11,9 @@ os.environ["HEAT_LIVE"] = "0"
 os.environ["DEMO_CLOCK"] = ""  # tests control time themselves (a DEMO_CLOCK in the real .env must not leak in)
 os.environ["QR_SECRET"] = "test-secret"
 os.environ["REQUIRE_SERVICE_KEY"] = "0"
+# Chaima's model may be installed in backend/vision_model (git-ignored model.onnx): tests use an EMPTY model dir so
+# results never depend on it; tests that need a model monkeypatch it (or use the real one explicitly, skip if absent).
+os.environ["VISION_MODEL_DIR"] = str(_TMP / "no_vision_model")
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import pytest  # noqa: E402

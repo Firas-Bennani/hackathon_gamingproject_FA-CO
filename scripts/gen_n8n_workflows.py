@@ -139,7 +139,45 @@ TOOLS = [
      {"worker_id": "w-am-salah", "reason": "cart broken"}),
     ("wf_tool_delivery_summary", "rafiq/delivery-summary", "get_delivery_summary", ["mission_id"],
      {"mission_id": "REPLACE_WITH_DELIVERED_MISSION_ID"}),
+    # collaborator platform (decision #67): the worker's yes / no in the payment_check call
+    ("wf_tool_cash_received", "rafiq/cash-received", "confirm_cash_received", ["mission_id"],
+     {"mission_id": "REPLACE_WITH_CASH_DECLARED_MISSION_ID", "worker_id": "w-am-salah", "received": True,
+      "via": "voice"}),
 ]
+
+
+# ------------------------------------------------------------------ wf_event_payment_check (decision #67)
+def payment_check_event() -> dict:
+    """Backend event 'payment_check' (a collaborator declared the cash payment) -> Pipecat /calls/start with
+    reason=payment_check. Answers 502 if Pipecat is unreachable so the backend makes the direct call itself."""
+    wf = "wf_event_payment_check"
+    nodes = [
+        sticky(wf, f"## {wf}  ({VERIFY})\nTrigger: backend event `events/payment_check` {{mission_id, worker_id, amount}} "
+                   "after a collaborator clicked 'I paid the worker in cash'.\n1. Check secret. 2. Ask Pipecat to call "
+                   "the worker (reason=payment_check): Rafiq says the amounts and asks 'did you receive X dinars in "
+                   "cash?' (yes/no or keypad 1/2 -> tool confirm_cash_received).\nPipecat down -> 502 -> the backend "
+                   "calls PIPECAT_CALLS_URL directly (never blocks the collaborator).", w=520, h=300),
+        webhook(wf, "Event payment_check", "events/payment_check", (0, 0)),
+        if_node(wf, "Secret OK?", (220, 0), [cond_equals("={{ $json.headers['x-reloop-key'] }}",
+                                                          "={{ $env.RELOOP_SHARED_SECRET }}")]),
+        node(wf, "Start Rafiq call", "n8n-nodes-base.httpRequest", 4.2, (460, -100), {
+            "method": "POST", "url": "={{ $env.PIPECAT_CALLS_URL }}", "sendBody": True, "specifyBody": "json",
+            "jsonBody": "={{ JSON.stringify({ worker_id: $json.body.worker_id, reason: 'payment_check', "
+                        "mission_id: $json.body.mission_id }) }}",
+            "sendHeaders": True,
+            "headerParameters": {"parameters": [{"name": "X-ReLoop-Key", "value": "={{ $env.RELOOP_SHARED_SECRET }}"}]},
+            "options": {"timeout": 3000}}, onError="continueErrorOutput"),
+        respond(wf, "Respond", (720, -180), '={"ok": true, "via": "n8n", "reason": "payment_check"}'),
+        respond(wf, "Respond fallback", (720, 0),
+                '={"ok": false, "error": "pipecat_unavailable", "fallback": "backend_direct_call"}', 502),
+        respond(wf, "Respond 401", (460, 140), '={"ok": false, "error": "unauthorized"}', 401),
+    ]
+    conns = {
+        "Event payment_check": {"main": [link("Secret OK?")]},
+        "Secret OK?": {"main": [link("Start Rafiq call"), link("Respond 401")]},
+        "Start Rafiq call": {"main": [link("Respond"), link("Respond fallback")]},
+    }
+    return workflow(wf, nodes, conns, ["reloop", "event"], "Payment check call after cash (collaborator platform)")
 
 
 def tool_workflow(fname: str, path: str, tool: str, required: list[str]) -> dict:
@@ -315,7 +353,8 @@ def main() -> None:
                                                          ensure_ascii=False), encoding="utf-8")
         (PAYLOAD_DIR / f"{fname}.json").write_text(json.dumps({"path": f"/webhook/{path}", "body": payload},
                                                               indent=2, ensure_ascii=False), encoding="utf-8")
-    for fname, wf in (("wf_agent_heat_guardian", heat_guardian()), ("wf_agent_wellbeing", wellbeing())):
+    for fname, wf in (("wf_agent_heat_guardian", heat_guardian()), ("wf_agent_wellbeing", wellbeing()),
+                      ("wf_event_payment_check", payment_check_event())):
         (WF_DIR / f"{fname}.json").write_text(json.dumps(wf, indent=2, ensure_ascii=False), encoding="utf-8")
     (PAYLOAD_DIR / "wf_agent_heat_guardian.json").write_text(json.dumps(
         {"path": "/webhook/agents/heat-guardian", "body": {}}, indent=2), encoding="utf-8")
@@ -329,7 +368,11 @@ def main() -> None:
                   "severity": "mild", "worker_words": "nhess rou7i bech nogos, rasi ydour",
                   "shade": [{"name": "Place Bab Souika (arcades)", "minutes": 1}], "contact_alerted": True}},
         indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"wrote {len(TOOLS) + 2} workflows to {WF_DIR}")
+    (PAYLOAD_DIR / "wf_event_payment_check.json").write_text(json.dumps(
+        {"path": "/webhook/events/payment_check",
+         "body": {"event": "payment_check", "mission_id": "REPLACE_WITH_CASH_DECLARED_MISSION_ID",
+                  "worker_id": "w-am-salah", "amount": 37.4}}, indent=2), encoding="utf-8")
+    print(f"wrote {len(TOOLS) + 3} workflows to {WF_DIR}")
 
 
 if __name__ == "__main__":

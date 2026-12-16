@@ -109,6 +109,39 @@ def count_items(img) -> dict[str, int] | None:
     return out
 
 
+def detect_image(raw: bytes) -> dict[str, Any]:
+    """Every detection with its box (collaborator end of mission). Never raises:
+    {"status": "ok" | "model_missing" | "bad_image" | "error", "width", "height", "detections": [...]}"""
+    try:
+        from PIL import Image
+
+        img = Image.open(io.BytesIO(raw))
+        img.load()
+    except Exception:  # noqa: BLE001
+        return {"status": "bad_image", "detections": [], "width": None, "height": None}
+    out = {"width": img.size[0], "height": img.size[1], "detections": []}
+    try:
+        model = _load_model()
+    except Exception as e:  # noqa: BLE001
+        log.warning(f"vision model failed to load: {e}")
+        model = None
+    if model is None:
+        return {**out, "status": "model_missing"}
+    try:
+        preds = predict(model, img)
+    except Exception as e:  # noqa: BLE001
+        log.warning(f"vision predict failed: {e}")
+        return {**out, "status": "error"}
+    dets = [{"label": str(p["label"]), "confidence": round(float(p.get("confidence", 0)), 4), "box": p.get("box")}
+            for p in preds]
+    return {**out, "status": "ok", "detections": dets}
+
+
+@router.post("/detect", summary="All detections with boxes (collaborator end of mission; additive)")
+async def detect(image: UploadFile = File(...)):
+    return detect_image(await image.read())
+
+
 @router.post("/classify", summary="Server-side fallback classification (multipart image)")
 async def classify(image: UploadFile = File(...)):
     try:

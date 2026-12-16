@@ -183,7 +183,7 @@ def demo_reset(db: Session = Depends(get_db)):
     return demo_steps.reset(db)
 
 
-@router.post("/admin/demo/step/{name}", summary="Scripted demo step: morning|scan_live|collect|heat_extreme|unwell|boss_win|reset")
+@router.post("/admin/demo/step/{name}", summary="Scripted demo step: morning|scan_live|collect|heat_extreme|unwell|boss_win|reset|no_mission_here|deliver|confirmation_call|collab_publish_need|collab_end_of_mission|payment_check_yes|payment_check_no")
 def demo_step(name: str, bg: BackgroundTasks, db: Session = Depends(get_db), conf: dict = Depends(cfg)):
     fx = Effects()
     try:

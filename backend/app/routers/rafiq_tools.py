@@ -31,6 +31,7 @@ TOOLS = ["get_worker_profile", "set_availability", "get_heat_status", "list_avai
 TOOLS += ["find_missions_nearby", "notify_when_available"]  # Part F
 TOOLS += ["get_delivery_summary", "get_earnings"]  # Part D: confirmation call after delivery, worker ledger
 TOOLS += ["request_human_callback", "get_worker_context", "pause_my_mission"]  # Part B: honest uncertainty + deliberate-path context
+TOOLS += ["confirm_cash_received"]  # collaborator platform (decision #67): payment_check call
 
 from ..services.money import money_words  # noqa: E402,F401  (moved to a service; still importable from here)
 
@@ -145,6 +146,22 @@ def _dispatch(tool: str, a: dict[str, Any], db: Session, conf: dict, fx: Effects
         from ..services.delivery import delivery_summary
 
         return delivery_summary(db, ops.get_mission(db, a.get("mission_id", "")), conf)
+    if tool == "confirm_cash_received":  # decision #67: the worker's yes / no to "did you receive X dinars in cash?"
+        from ..services.collab_orders import payment_check_result
+
+        m = ops.get_mission(db, a.get("mission_id", ""))
+        if a.get("worker_id") and m.worker_id and a["worker_id"] != m.worker_id:
+            raise ops.FlowError(403, "not_your_mission")
+        received = a.get("received")
+        if isinstance(received, str):
+            received = received.strip().lower() in ("true", "yes", "1", "oui", "نعم")
+        via = a.get("via") if a.get("via") in ("voice", "keypad") else "voice"
+        r = payment_check_result(db, m, bool(received), via, conf, fx)
+        out = {"ok": True, "answer": r["answer"], "mission_id": m.id}
+        if r["answer"] == "no":  # what Rafiq says: the cooperative pays from the guarantee; a supervisor calls
+            out.update({"cooperative_pays": r["amount"], "cooperative_pays_words": r["amount_words"],
+                        "micropoint_name": r["micropoint_name"], "supervisor_alerted": True, "penalty": 0})
+        return out
     if tool == "get_earnings":
         from ..services.earnings import worker_earnings
 

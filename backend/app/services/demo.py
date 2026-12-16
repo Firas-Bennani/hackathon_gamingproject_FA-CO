@@ -20,6 +20,7 @@ from .mission_ops import FlowError, confirm_bag, mission_public
 STEPS = ["morning", "scan_live", "collect", "heat_extreme", "unwell", "boss_win", "reset"]
 STEPS += ["no_mission_here"]  # Part F: nearby missions
 STEPS += ["deliver", "confirmation_call"]  # Part D: delivery verification + daily payment + Rafiq confirmation
+STEPS += ["collab_publish_need", "collab_end_of_mission", "payment_check_yes", "payment_check_no"]  # decision #67
 DEMO = {"area": "bab-souika", "neighbourhood": "bab-souika", "collector": "w-am-salah", "rider": "w-karim",
         "citizen_bag": "bag-yasmine"}
 
@@ -191,3 +192,116 @@ def _step_confirmation_call(db, cfg, fx):
     summary = delivery_summary(db, m, cfg)
     call = calls.delivery_confirmation(m.id, m.worker_id, summary["worker_share"], m.status)
     return {"mission_id": m.id, "summary": summary, "call": call}
+
+
+# ---------- Collaborator platform (decision #67): need -> deposit -> end of mission -> cash -> Rafiq payment check ----------
+
+COLLAB = "collab-plastique-ben-arous"
+
+
+def _normal_heat_morning(db, cfg, fx):
+    """Same as 'morning': demo clock 07:30 (unless DEMO_CLOCK) and normal heat everywhere a mission can be."""
+    from ..seed.seed import NEARBY_AREAS
+
+    set_demo_clock(parse_demo_clock(get_settings().demo_clock) or cfg["demo"]["morning_clock"])
+    fb = cfg["heat"]["offline_fallback"]
+    for area in [DEMO["area"], "medina", *NEARBY_AREAS]:
+        record_and_apply(db, area, "normal", fb["apparent_temp"], "demo", cfg, fx, actor="demo", clear_overrides=True)
+
+
+def _latest_need_order(db):
+    from ..models import CollabOrder
+
+    db.flush()
+    return db.scalars(select(CollabOrder).where(CollabOrder.collab_id == COLLAB, CollabOrder.kind == "need",
+                                                CollabOrder.status == "published")
+                      .order_by(CollabOrder.paid_at.desc())).first()
+
+
+def _step_collab_publish_need(db, cfg, fx):
+    """The plastic recycler types its need, ReMedina AI reads it, the demo checkout is paid -> missions offered."""
+    from . import collab_orders as co
+    from .collab_ai import parse_mission_text
+
+    _normal_heat_morning(db, cfg, fx)
+    collab, prof = co.get_collab(db, COLLAB)
+    text = prof["example_text"]["fr"]
+    parsed = parse_mission_text(text, demo_today(cfg), cfg, default_kind="need")
+    o = co.create_order(db, collab, {"kind": "need", "material": parsed["material"], "quantity": parsed["quantity"],
+                                     "unit": parsed["unit"], "deadline": parsed["deadline"], "text": text,
+                                     "parsed": parsed}, cfg)
+    paid = co.pay_order(db, o, cfg, fx, card_last4="4242")
+    mine = next((m for m in paid["missions"] if m["worker_id"] == DEMO["collector"]), None)
+    return {"text": text, "parsed": parsed, "order": paid["order"], "missions": len(paid["missions"]),
+            "am_salah_mission": mine, "deposit": o.deposit_total,
+            "held_80": co.payments_view(db, COLLAB)["totals"]["held_now"]}
+
+
+def demo_today(cfg):
+    from .clock import local_now
+
+    return local_now(cfg).date()
+
+
+def _end_one(db, cfg, fx, call_now: bool = True):
+    """Accept the next open mission of the latest need (Am Salah first), declare its end with the sample photo and
+    weights = estimate, then 'I paid the worker in cash' (Rafiq payment_check call queued, never fails)."""
+    from . import collab_orders as co
+    from .mission_ops import accept
+
+    o = _latest_need_order(db)
+    if o is None:
+        _step_collab_publish_need(db, cfg, fx)
+        o = _latest_need_order(db)
+    m = co.first_open_order_mission(db, o, ("accepted", "in_progress"))
+    if m is None:
+        m = next((x for x in (db.get(Mission, i) for i in o.mission_ids) if x and x.status == "offered"
+                  and x.worker_id in (None, DEMO["collector"])), None)
+        if m is None:
+            raise FlowError(409, "no_open_collab_mission", "publish a new need first (collab_publish_need)")
+        _normal_heat_morning(db, cfg, fx)
+        accept(db, m, m.worker_id or DEMO["collector"], cfg, fx)
+    collab, _ = co.get_collab(db, COLLAB)
+    photo = SAMPLE_DELIVERY_PHOTO.read_bytes() if SAMPLE_DELIVERY_PHOTO.exists() else None
+    w = db.get(Worker, m.worker_id)
+    end = co.end_of_mission(db, collab, m, dict(m.est_kg or {}), [photo] if photo else [], w.qr_card_id if w else None,
+                            cfg, fx)
+    cash = co.declare_cash_paid(db, collab, m, cfg, fx, call_now=call_now)
+    return m, end, cash
+
+
+def _step_collab_end_of_mission(db, cfg, fx):
+    m, end, cash = _end_one(db, cfg, fx)
+    v = end["vision"]
+    return {"mission_id": m.id, "status": m.status, "verification": end["verification"],
+            "ai_counted": v["counts"], "ai_low_confidence": v["low_confidence_counts"], "vision_status": v["status"],
+            "amount_to_pay_cash": end["amount_to_pay"], "cash_only": True, "escrow": cash["escrow"],
+            "call": cash["call"]}
+
+
+def _awaiting_check(db):
+    from ..models import CollabEscrow
+
+    db.flush()
+    return db.scalars(select(CollabEscrow).where(CollabEscrow.collab_id == COLLAB, CollabEscrow.status == "cash_declared")
+                      .order_by(CollabEscrow.cash_declared_at.desc())).first()
+
+
+def _payment_check(db, cfg, fx, received: bool):
+    from . import collab_orders as co
+
+    e = _awaiting_check(db)
+    if e is None:
+        _end_one(db, cfg, fx)
+        e = _awaiting_check(db)
+    m = db.get(Mission, e.mission_id)
+    out = co.payment_check_result(db, m, received, "demo", cfg, fx)
+    return {"mission_id": m.id, **out, "payments": co.payments_view(db, COLLAB)["totals"]}
+
+
+def _step_payment_check_yes(db, cfg, fx):
+    return _payment_check(db, cfg, fx, True)
+
+
+def _step_payment_check_no(db, cfg, fx):
+    return _payment_check(db, cfg, fx, False)

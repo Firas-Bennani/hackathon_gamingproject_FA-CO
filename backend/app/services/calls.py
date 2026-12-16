@@ -62,3 +62,11 @@ def delivery_confirmation(mission_id: str, worker_id: str | None, worker_share: 
     return queue_call("delivery_verified", {"mission_id": mission_id, "worker_id": worker_id,
                                             "worker_share": worker_share, "status": status},
                       worker_id, mission_id, "delivery_confirmed")
+
+
+def payment_check_call(mission_id: str, worker_id: str | None, amount: float | None) -> dict[str, Any]:
+    """Collaborator platform (decision #67): after 'I paid the worker in cash', Rafiq calls the worker and asks
+    'did you receive X dinars in cash?'. n8n 'payment_check' {mission_id, worker_id, amount}, else direct Pipecat call
+    with reason=payment_check."""
+    return queue_call("payment_check", {"mission_id": mission_id, "worker_id": worker_id, "amount": amount},
+                      worker_id, mission_id, "payment_check")

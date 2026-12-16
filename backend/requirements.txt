@@ -8,7 +8,8 @@ pyyaml>=6.0
 python-multipart>=0.0.9
 psycopg[binary]>=3.1
 pytest>=8.0
-# optional: vision fallback (Chaima's model)
+# vision (Chaima's model, collaborator end of mission + /vision/*): optional, the backend degrades without it.
+# Install: pip install onnxruntime numpy pillow  then  python scripts/install_vision_model.py
 # onnxruntime>=1.17
 # pillow>=10
 # numpy>=1.26

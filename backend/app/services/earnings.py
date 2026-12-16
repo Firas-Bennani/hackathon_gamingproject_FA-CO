@@ -79,7 +79,8 @@ def worker_earnings(db: Session, worker_id: str, cfg: dict[str, Any]) -> dict[st
         "paid_today": msum(p.amount for p in paid if _in(p.paid_at or p.created_at, today)),
         "paid_this_month": msum(p.amount for p in paid if _in(p.paid_at or p.created_at, month)),
         "due_unpaid": msum(p.amount for p in due),
-        "earned_this_month": msum(p.amount for p in pays if _in(p.created_at, month)),
+        # 'disputed' = cash the collaborator claimed but the worker did not get: replaced by a new due row (#67)
+        "earned_this_month": msum(p.amount for p in pays if p.status != "disputed" and _in(p.created_at, month)),
         "protection_saved_this_month": msum(f.amount for f in funds if f.fund == "social" and _in(f.created_at, month)),
         "equipment_saved_this_month": msum(f.amount for f in funds if f.fund == "equipment"
                                            and _in(f.created_at, month)),

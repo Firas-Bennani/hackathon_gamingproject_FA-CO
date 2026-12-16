@@ -142,6 +142,11 @@ TOOLS: list[dict[str, Any]] = [
     {"name": "get_delivery_summary", "description": "After a delivery: per material quantity x unit price = subtotal, "
                                                     "total, cash paid or still due, protection saved, month total.",
      "input_schema": _obj({"mission_id": S}, ["mission_id"])},
+    {"name": "confirm_cash_received", "description": "Payment check call only: record the worker's answer to 'did you "
+                                                     "receive X dinars in cash from the collaborator?'. received=false "
+                                                     "-> the cooperative pays them from the guarantee, no penalty.",
+     "input_schema": _obj({"mission_id": S, "worker_id": S, "received": {"type": "boolean"},
+                           "via": {"type": "string", "enum": ["voice", "keypad"]}}, ["mission_id", "received"])},
     {"name": "end_call", "description": "Call this once at the very end of the call with a one-line English summary "
                                         "and the same summary in Darija (Arabic script): it is your memory for the "
                                         "next call.",
@@ -163,13 +168,14 @@ WEBHOOKS = {
     "find_missions_nearby": "rafiq/nearby", "notify_when_available": "rafiq/notify",
     "request_human_callback": "rafiq/callback", "get_worker_context": "rafiq/context",
     "get_earnings": "rafiq/earnings", "get_delivery_summary": "rafiq/delivery-summary",
-    "pause_my_mission": "rafiq/pause",
+    "pause_my_mission": "rafiq/pause", "confirm_cash_received": "rafiq/cash-received",
 }
 WORKER_SCOPED = {"get_worker_profile", "set_availability", "list_available_missions", "accept_mission",
                  "decline_mission", "contest_price", "report_unwell", "end_call", "find_missions_nearby",
                  "notify_when_available", "request_human_callback", "get_worker_context", "get_earnings",
-                 "pause_my_mission"}
+                 "pause_my_mission", "confirm_cash_received"}
 TOOL_SCHEMAS = {t["name"]: t["input_schema"] for t in TOOLS}
+CALL_WITH_SUMMARY = ("delivery_confirmed", "payment_check")  # outbound calls that open with backend amounts
 LINES_AFTER_TOOL = {"accept_mission": ["protection_reminder", "delivery_instructions"],
                     "decline_mission": ["after_decline"]}
 
@@ -475,6 +481,8 @@ class RafiqBrain:
         self._prepared = False
         self._summary_saved = False
         self.wellbeing_asked = False  # set by the opening line ("لاباس عليك؟") or the first reply that asks it
+        self.payment_check_pending = False  # payment_check call: waiting for the worker's yes / no (decision #67)
+        self.payment_check_unclear = 0
 
     # ------------------------------------------------------------ call start
     def _refresh_context_block(self) -> None:
@@ -494,7 +502,7 @@ class RafiqBrain:
                 self.memory = ctx.get("call_summaries") or []
         except Exception:  # noqa: BLE001 - memory is a bonus, never blocks a call
             self.memory = []
-        if self.reason == "delivery_confirmed" and self.mission_id:
+        if self.reason in CALL_WITH_SUMMARY and self.mission_id:
             summary, _ = await self.executor.execute("get_delivery_summary", {"mission_id": self.mission_id})
             earnings, _ = await self.executor.execute("get_earnings", {"worker_id": self.worker_id})
             self.call_data = {"delivery_summary": summary, "earnings": earnings}
@@ -505,9 +513,9 @@ class RafiqBrain:
         (confirmation.py, numbers from the backend only) + 'how are you?'. Other calls: [] (the caller plays its
         own opening lines). The text is kept in the system context so the model never repeats or recomputes it."""
         await self.prepare()
-        if self.reason != "delivery_confirmed":
+        if self.reason not in CALL_WITH_SUMMARY:
             return []
-        from confirmation import confirmation_sentences
+        from confirmation import confirmation_sentences, payment_check_sentences
         from voice_lines import line_text
         summary = self.call_data.get("delivery_summary") or {}
         said = [await self._say_line("greeting", on_text, on_line)]
@@ -515,6 +523,12 @@ class RafiqBrain:
             text = line_text("not_sure_callback", self.language)
             await _call(on_text, text)
             said.append(text)
+        elif self.reason == "payment_check":  # decision #67: amounts, then "did you receive X in cash?" + keypad
+            for s in payment_check_sentences(summary, self.call_data.get("earnings") or {}):
+                await _call(on_text, s)
+                said.append(s)
+            said.append(await self._say_line("payment_check_keypad", on_text, on_line))
+            self.payment_check_pending = True
         else:
             for s in confirmation_sentences(summary, self.call_data.get("earnings") or {}) + ["كيفاش حالك اليوم؟"]:
                 await _call(on_text, s)
@@ -539,6 +553,10 @@ class RafiqBrain:
         """Route the worker's words, answer, run tools, say the fixed lines that follow tools. Returns all text said
         this turn (holding / fixed lines included). on_text gets checked sentences as soon as they are ready."""
         await self.prepare()
+        if self.payment_check_pending:
+            said_pc = await self._payment_check_turn(user_text, on_text, on_line)
+            if said_pc is not None:
+                return said_pc
         last_rafiq = next((t for who, t in reversed(self.transcript) if who == "Rafiq"), "")
         route = (await self.router.classify(user_text, last_rafiq) if self.deliberate_enabled
                  else Route("scripted", "deliberate path disabled", "flow"))
@@ -563,6 +581,48 @@ class RafiqBrain:
         self.transcript.append(("Rafiq", text))
         if any(is_wellbeing_question(s) for s in said):
             self.wellbeing_asked = True
+        self._refresh_context_block()
+        return text
+
+    async def _payment_check_turn(self, user_text: str, on_text: TextCallback | None,
+                                  on_line: LineCallback | None) -> str | None:
+        """Payment check (decision #67), deterministic: a clear yes / no (voice or keypad 1 / 2) is recorded with
+        confirm_cash_received and answered with fixed lines + a sentence built from the backend amount. Unclear once ->
+        ask again; unclear twice -> the model continues (it has the same tool). Returns None to fall through."""
+        from confirmation import dispute_sentence, yes_no
+        ans = yes_no(user_text)
+        self.transcript.append(("Worker", user_text))
+        if ans is None:
+            self.payment_check_unclear += 1
+            if self.payment_check_unclear >= 2:
+                self.transcript.pop()
+                self.payment_check_pending = False
+                return None
+            self.routes.append({"route": "scripted", "reason": "payment_check unclear", "text": user_text})
+            text = await self._say_line("payment_check_repeat", on_text, on_line)
+            self.transcript.append(("Rafiq", text))
+            return text
+        self.routes.append({"route": "scripted", "reason": f"payment_check {ans}", "text": user_text})
+        via = "keypad" if "[dtmf" in user_text.lower() or user_text.strip() in ("1", "2") else "voice"
+        result, _ = await self.executor.execute("confirm_cash_received", {"mission_id": self.mission_id,
+                                                                          "received": ans == "yes", "via": via},
+                                                worker_id=self.worker_id)
+        self.payment_check_pending = False
+        said: list[str] = []
+        if isinstance(result, dict) and result.get("ok") is False:
+            said.append(await self._say_line("not_sure_callback", on_text, on_line))
+            self.events.append({"type": "payment_check_failed", "error": result.get("error")})
+        elif ans == "yes":
+            said.append(await self._say_line("payment_check_thanks", on_text, on_line))
+        else:
+            said.append(await self._say_line("payment_check_dispute", on_text, on_line))
+            if isinstance(result, dict) and result.get("cooperative_pays") is not None:
+                s = dispute_sentence(result)
+                await _call(on_text, s)
+                said.append(s)
+        self.call_data["payment_check"] = result
+        text = " ".join(said)
+        self.transcript.append(("Rafiq", text))
         self._refresh_context_block()
         return text
 

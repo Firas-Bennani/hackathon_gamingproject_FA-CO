@@ -47,6 +47,7 @@ def test_full_demo_at_any_real_hour(client, real):
     client.post(f"{API}/admin/demo/step/reset")
     assert client.get("/health").json()["demo_clock"] is None  # reset clears the runtime demo clock
 
+    clock.set_local_now(datetime(2026, 12, 15, h, m))  # reset went back to the real clock (the test pins it again)
     again = client.post(f"{API}/admin/demo/step/morning").json()  # morning can be re-run after a reset
     assert again["mission"]["homes"] == 14 and again["mission"]["scheduled_start"].startswith("2026-12-15T07:30")
 

@@ -158,6 +158,46 @@ with TestClient(app) as c:
     rec("POST /workers/{worker_id}/notify-when-available", c.post(
         f"{API}/workers/w-am-salah/notify-when-available", json={"area": "bab-souika", "until": "18:00"}))
     rec("GET /admin/notify-requests", c.get(f"{API}/admin/notify-requests"))
+    # Collaborator platform (decision #67): profiles, AI parse, recommendations, order + DEMO deposit, end of mission
+    # with photos, cash, Rafiq payment check (yes), payments, history, reports
+    c.post(f"{API}/admin/demo/reset")
+    c.post(f"{API}/admin/demo/step/morning")
+    CO = "collab-plastique-ben-arous"
+    rec("GET /collab/profiles", c.get(f"{API}/collab/profiles"))
+    rec("GET /collab/profiles/{collab_id}", c.get(f"{API}/collab/profiles/{CO}"))
+    rec("GET /collab/{collab_id}/available-supply", c.get(f"{API}/collab/{CO}/available-supply"))
+    rec("POST /collab/ai/parse", c.post(f"{API}/collab/ai/parse", json={
+        "text": "J'ai besoin de 500 kg de bouteilles PET avant vendredi", "kind": "need", "collab_id": CO}))
+    rec("GET /collab/{collab_id}/recommendations", c.get(f"{API}/collab/collab-bois-manouba/recommendations",
+                                                         params={"material": "wood", "kind": "waste", "kg": 300}))
+    rec("POST /collab/{collab_id}/recommendations/{company_id}/use",
+        c.post(f"{API}/collab/collab-bois-manouba/recommendations/demo-biochar-manouba/use"))
+    o = c.post(f"{API}/collab/{CO}/orders", json={"kind": "need", "material": "pet", "quantity": 100, "unit": "kg",
+                                                  "text": "J'ai besoin de 100 kg de bouteilles PET"})
+    rec("POST /collab/{collab_id}/orders", o)
+    oid = o.json()["order_id"]
+    rec("POST /collab/orders/{order_id}/pay", c.post(f"{API}/collab/orders/{oid}/pay", json={"card_last4": "4242"}))
+    rec("GET /collab/orders/{order_id}", c.get(f"{API}/collab/orders/{oid}"))
+    rec("GET /collab/{collab_id}/orders", c.get(f"{API}/collab/{CO}/orders"))
+    cmid = next(m["mission_id"] for m in c.get(f"{API}/collab/orders/{oid}").json()["missions"]
+                if m["worker_id"] == "w-am-salah")
+    c.post(f"{API}/missions/{cmid}/accept", json={"worker_id": "w-am-salah"})
+    rec("GET /collab/{collab_id}/arriving", c.get(f"{API}/collab/{CO}/arriving", params={"worker_qr": "CARD-0001"}))
+    photo = (ROOT / "backend/app/seed/sample_delivery.jpg").read_bytes()
+    rec("POST /collab/{collab_id}/missions/{mission_id}/end", c.post(
+        f"{API}/collab/{CO}/missions/{cmid}/end", data={"weights": json.dumps({"pet": 50}), "worker_qr": "CARD-0001"},
+        files=[("photos", ("d.jpg", photo, "image/jpeg"))]))
+    rec("POST /collab/{collab_id}/missions/{mission_id}/cash-paid", c.post(f"{API}/collab/{CO}/missions/{cmid}/cash-paid"))
+    rec("POST /collab/missions/{mission_id}/payment-check", c.post(
+        f"{API}/collab/missions/{cmid}/payment-check", json={"received": True, "via": "voice"}))
+    rec("GET /collab/{collab_id}/payments", c.get(f"{API}/collab/{CO}/payments"))
+    rec("GET /collab/{collab_id}/missions", c.get(f"{API}/collab/{CO}/missions"))
+    rec("GET /collab/{collab_id}/reports/esg", c.get(f"{API}/collab/{CO}/reports/esg"))
+    rec("GET /collab/{collab_id}/reports/esg.csv", c.get(f"{API}/collab/{CO}/reports/esg.csv"))
+    rec("GET /collab/{collab_id}/reports/missions.csv", c.get(f"{API}/collab/{CO}/reports/missions.csv"))
+    fx["POST /vision/detect"] = {"response": {"width": 320, "height": 240, "status": "ok", "detections": [
+        {"label": "pet", "confidence": 0.6968, "box": [19, 40, 292, 145]},
+        {"label": "pet", "confidence": 0.4385, "box": [208, 168, 242, 202]}]}, "status": 200}
     # demo steps
     c.post(f"{API}/admin/demo/reset")
     rec("POST /admin/demo/step/{name}", c.post(f"{API}/admin/demo/step/morning"), note="example for name=morning")

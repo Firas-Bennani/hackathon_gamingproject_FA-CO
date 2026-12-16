@@ -20,3 +20,5 @@ rafiq/logs/
 rafiq/audio/pron_check/
 rafiq/eval/voice_smoke/
 start_n8n.ps1
+backend/vision_model/model.onnx
+backend/vision_model/*.onnx

@@ -168,3 +168,32 @@ cooperative_will_call:
   latin: "Wa7ed men el coopérative bech y3aytlek."
   en: "Someone from the cooperative will call you."
   fr: "Quelqu'un de la coopérative va vous appeler."
+
+# ---- payment check call (collaborator platform, decision #67) ----
+payment_check_keypad:
+  review: TO REVIEW BY NATIVE SPEAKER
+  darija: "قول إيه ولا لا. ولا انزل واحد كان وصلك، واثنين كان ما وصلكش."
+  latin: "Goul eyh walla le. Walla anzel wa7ed ken wselek, w thnin ken ma wselekch."
+  en: "Say yes or no. Or press 1 if you received it, 2 if you did not."
+  fr: "Dites oui ou non. Ou appuyez sur 1 si vous l'avez reçu, 2 sinon."
+
+payment_check_thanks:
+  review: TO REVIEW BY NATIVE SPEAKER
+  darija: "يعطيك الصحة. الحساب صحيح والكل مسكّر. ردّ بالك على روحك."
+  latin: "Y3ateek es-sa7a. El 7seb s7i7 w el kol msakker. Rodd belek 3la rou7ek."
+  en: "Thank you. The account is right and everything is closed. Take care of yourself."
+  fr: "Merci. Le compte est juste et tout est réglé. Prenez soin de vous."
+
+payment_check_dispute:
+  review: TO REVIEW BY NATIVE SPEAKER
+  darija: "سامحني على هالمشكلة. فلوسك مضمونة: ما تتعاركش مع حد، ومسؤول من الكوبيراتيف باش يعيطلك."
+  latin: "Sam7ni 3la hal-mochkla. Flousek madhmouna: ma tet3arekch m3a 7ad, w mas2oul men el cooperative bech y3aytlek."
+  en: "I'm sorry about this problem. Your money is guaranteed: don't argue with anyone, a supervisor from the cooperative will call you."
+  fr: "Désolé pour ce problème. Votre argent est garanti : ne vous disputez avec personne, un responsable de la coopérative va vous appeler."
+
+payment_check_repeat:
+  review: TO REVIEW BY NATIVE SPEAKER
+  darija: "ما فهمتكش مليح. الفلوس وصلتك كاش ولا لا؟"
+  latin: "Ma fhemtekch mli7. El flous wsoltek cash walla le?"
+  en: "I didn't understand well. Did you receive the money in cash or not?"
+  fr: "Je n'ai pas bien compris. Avez-vous reçu l'argent en espèces, oui ou non ?"

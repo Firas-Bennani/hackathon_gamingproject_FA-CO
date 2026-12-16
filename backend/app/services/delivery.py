@@ -63,8 +63,14 @@ def _store_photo(mission_id: str, photo: bytes) -> tuple[str, Any]:
 
 def coherence(est_kg: dict[str, float], weights: dict[str, float], counts: dict[str, int] | None,
               cfg: dict[str, Any]) -> tuple[bool, list[str], dict[str, Any]]:
-    """Pure rule (thresholds in config_demo.yaml `delivery:`). Returns (coherent, reasons, details)."""
+    """Pure rule (thresholds in config_demo.yaml `delivery:`). Returns (coherent, reasons, details).
+    Photo counts (decision #67): a photo rarely shows every item, so FEWER items than the weight is normal; only a
+    photo showing MORE than the scale says flags review (collab.photo_overcount_only, default true). Classes the model
+    is bad at (collab.vision_low_confidence: cardboard) are never compared (weight only)."""
     dc = cfg.get("delivery", {})
+    cc = cfg.get("collab", {})
+    overcount_only = cc.get("photo_overcount_only", True)
+    low = set(cc.get("vision_low_confidence", []))
     reasons: list[str] = []
     est_total, real_total = sum(est_kg.values()), sum(weights.values())
     details: dict[str, Any] = {"est_kg_total": round(est_total, 3), "real_kg_total": round(real_total, 3)}
@@ -79,22 +85,26 @@ def coherence(est_kg: dict[str, float], weights: dict[str, float], counts: dict[
         mats = cfg["materials"]
         per: dict[str, Any] = {}
         for mat in sorted(set(weights) | set(counts)):
-            if mat not in mats:
+            if mat not in mats or mat in low:
                 continue
             photo_kg = counts.get(mat, 0) * mats[mat]["kg_per_item"]
             weighed = weights.get(mat, 0.0)
             tol = max(dc.get("photo_tolerance_ratio", 0.5) * weighed, dc.get("photo_tolerance_min_kg", 1.0))
             per[mat] = {"photo_kg": round(photo_kg, 3), "weighed_kg": weighed, "tolerance_kg": round(tol, 3)}
-            if abs(photo_kg - weighed) > tol:
+            diff = photo_kg - weighed if overcount_only else abs(photo_kg - weighed)
+            if diff > tol:
                 reasons.append(f"photo_mismatch_{mat}")
         details["photo_vs_weights"] = per
+        details["photo_rule"] = "overcount_only" if overcount_only else "both_ways"
     return not reasons, reasons, details
 
 
 def verify_delivery(db: Session, m: Mission, partner_id: str, weights: dict[str, Any], photo: bytes | None,
                     worker_qr: str | None, cfg: dict[str, Any], effects, actor: str | None = None,
-                    notify: bool = True) -> dict[str, Any]:
-    """notify=False: no automatic confirmation call (the demo queues it in its own step)."""
+                    notify: bool = True, vision: dict[str, Any] | None = None) -> dict[str, Any]:
+    """notify=False: no automatic confirmation call (the demo queues it in its own step).
+    vision: photos already stored and counted by the caller (collaborator end of mission, several photos):
+    {"counts": {...} | None, "photo_path": str | None, "status": "ok" | "unavailable"}."""
     if m.status not in ("accepted", "in_progress"):
         raise FlowError(409, f"cannot_deliver_{m.status}")
     partner = db.get(Partner, partner_id) if partner_id else None
@@ -116,7 +126,9 @@ def verify_delivery(db: Session, m: Mission, partner_id: str, weights: dict[str,
     qr_kind = check_worker_qr(m, worker, worker_qr)
 
     photo_path, counts = None, None
-    if photo:
+    if vision is not None:
+        photo_path, counts = vision.get("photo_path"), vision.get("counts")
+    elif photo:
         photo_path, img = _store_photo(m.id, photo)
         if img is not None:
             from ..routers.vision import count_items
