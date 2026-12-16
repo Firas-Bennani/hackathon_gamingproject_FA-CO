@@ -1,3 +1,30 @@
+# ReMedina — read this first (16 Dec, 09:50)
+1. **Branch:** https://github.com/Firas-Bennani/hackathon_gamingproject_FA-CO/tree/integration (game + backend + rafiq + n8n + dashboard + unity_client + submission). In `C:\ReMedina\repo`, `git checkout integration`. Unity Hub > Add > `C:\ReMedina\repo\game` (6000.7.0f1). Open `Assets/ReMedina/Scenes/S1_RoleSelect.unity`, then Play. Every scene also starts alone.
+2. **Start:**
+   - Backend: `powershell -ExecutionPolicy Bypass -File scripts\start_backend.ps1` (0.0.0.0:8000, prints the LAN IP).
+   - n8n: `start_n8n.ps1`.
+   - Voice: `.venv-voice\Scripts\python rafiq\bot.py`.
+   - Dashboard: http://localhost:8000/dashboard/
+   - Before the demo: `POST /api/v1/admin/demo/reset` (done at 09:45: boss 820/1000 kg).
+   - Backend (pid 4068) and n8n (pid 34024) are running now.
+3. **Works and tested in editor play mode, with no console errors:**
+   - S1 roles: Citizen, Worker (male or female), Collaborator (opens /dashboard/).
+   - S2 intro with the ad; S3 tasks T1–T4 (camera → YOLO+CLIP classify, unsure gives 2 buttons, selfie+GPS → bag, walk, bin); S4 with 2 spirits; S5 shop + boss weakened by backend kg; S6 victory; S7 rewards (1 GB redeemed online) → New week.
+   - Worker mode. Music + mute button, settings gear (server URL).
+   - 334 backend/rafiq tests pass. n8n receives `bag_created` (execution #636).
+4. **No APK and no Windows build:** the Android module is missing, and Unity crashed (GPU reset) after the Windows build was cancelled. To build: Unity Hub > Installs > 6000.7.0f1 > Add modules > Android Build Support + OpenJDK + Android SDK & NDK Tools, then menu **ReMedina > Build Android APK** (gives `builds/ReMedina.apk`, git-ignored). Phone: same Wi-Fi as the laptop; in the game's gear set `http://<LAN IP>:8000`. Firewall rule command: see Workstream A below.
+5. **Known issues:**
+   - Only the player and worker avatars swing their limbs. The static GLB NPCs and Pollueurs bob and breathe procedurally.
+   - The female headscarf is a primitive. The S1 artwork says "ReMadina".
+   - Game task points (+10) are local; points the backend credited are added to the wallet on each scene load.
+   - Not tested on a real phone: camera, GPS and permissions.
+   - "New week" resets the boss, so run `demo/reset` after rehearsals.
+6. **Amal:** your scenes and scripts are untouched. Ours are copies under `Assets/ReMedina` (comments say "ReMedina"). Unity re-serialised some of your materials locally; that is not committed.
+   **Oussema:** please review the Darija lines and record the `payment_check` lines.
+   **Chaima:** your YOLO runs in `/vision/classify` and on the platform. CLIP now gives a second opinion for cardboard (unsure gives 2 guesses), see decision #69.
+
+---
+
 # Morning report — overnight build (15 Dec 2026)
 
 All 8 overnight tasks were done. 7 local commits (nothing pushed). **68 tests pass. `scripts/run_demo.py` passes 14/14 against a running server.**
