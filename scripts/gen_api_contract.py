@@ -36,6 +36,24 @@ SECTIONS: list[tuple[str, list[tuple]]] = [
         ("GET /bags/{bag_id}", "game", "Bag status: `waiting` → `assigned` → `collected`.", "/bags/BAG_ID", None, ""),
         ("GET /neighbourhoods/{nb_id}", "game", "Street progress %, weekly boss, heroes (workers who collected here).",
          "/neighbourhoods/bab-souika", None, ""),
+        ("GET /server-info", "game settings screen", "**Added** (decision #70). Public, no secrets: the laptop LAN IPs and "
+         "the URLs a phone on the same Wi-Fi must use. Example below with the demo laptop IPs.", "/server-info", None, ""),
+        ("GET /citizens/{citizen_id}/progress", "game", "**Added** (decision #70). Individual points (credited, pending, "
+         "this week, level) + collective neighbourhood points/level for the current week + boss progress.",
+         "/citizens/cit-yasmine/progress", None, ""),
+        ("GET /neighbourhoods/{nb_id}/progress", "game", "**Added** (decision #70). Collective points/level, week number, "
+         "street progress, boss with `progress_pct`.", "/neighbourhoods/bab-souika/progress", None, ""),
+        ("GET /rewards", "game", "**Added** (decision #70). DEMO rewards catalogue (`individual`: costs credited points; "
+         "`collective`: free once per week per citizen after the boss is defeated). With `?citizen_id=` each item has "
+         "`can_redeem` + `reason` (`not_enough_points` | `boss_not_defeated` | `already_claimed_this_week`).",
+         "/rewards", None, "?citizen_id=cit-yasmine"),
+        ("POST /citizens/{citizen_id}/redeem", "game", "**Added** (decision #70). Spend credited points on a reward; "
+         "returns a DEMO voucher code. 409 with `reason` above (+ `needed`, `have`), 404 `reward_not_found`. Audited.",
+         "/citizens/cit-yasmine/redeem", {"reward_id": "data-1gb"}, ""),
+        ("POST /neighbourhoods/{nb_id}/new-week", "game / demo button", "**Added** (decision #70). New week: boss back to "
+         "0 kg and not defeated, week number +1, weekly collective points restart. Optional body "
+         "`{\"reset_street\": true}` also resets the street progress. Broadcasts `new_week`. Audited.",
+         "/neighbourhoods/bab-souika/new-week", None, ""),
     ]),
     ("2. QR (bag ↔ worker card)", [
         ("POST /qr/issue", "game / collector page", "`subject_type`: `bag` | `worker`. Token = HMAC-SHA256, `exp` = now + 60 s.",
@@ -180,6 +198,7 @@ WS_EVENTS = [
     ("street_progress", "after each collected bag (+3 % DEMO)", {"type": "street_progress", "neighbourhood_id": "bab-souika", "progress_pct": 37}),
     ("boss_progress", "kg added to the weekly boss", {"type": "boss_progress", "current_kg": 820.84, "target_kg": 1000}),
     ("boss_defeated", "boss reaches 100 % (once)", {"type": "boss_defeated", "reward": "collective_mobile_data"}),
+    ("new_week", "after `POST /neighbourhoods/{nb_id}/new-week` (added, decision #70)", {"type": "new_week", "neighbourhood_id": "bab-souika", "week_no": 2, "boss": {"target_kg": 1000.0, "current_kg": 0.0, "defeated": False, "progress_pct": 0.0}, "progress_pct": 37.0}),
     ("heat_alert", "heat level changed (sent to EVERY neighbourhood socket)", {"type": "heat_alert", "level": "extreme", "area": "bab-souika"}),
     ("worker_hero", "after a collected bag", {"type": "worker_hero", "worker_display": "Am Salah", "message_key": "helped_revive_street"}),
     ("hello", "first message after connecting (extra)", {"type": "hello", "neighbourhood_id": "bab-souika", "mock_mode": False}),
