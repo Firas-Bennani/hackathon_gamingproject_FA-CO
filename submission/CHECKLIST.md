@@ -1,3 +1,6 @@
+> **Everything is submitted on GitHub:** https://github.com/Firas-Bennani/hackathon_gamingproject_FA-CO/tree/integration
+> (branch `integration`: Unity game, backend, Rafiq, n8n, collaborator platform, docs and this submission folder).
+
 # ReMedina — submission checklist
 
 Tick each box on the demo laptop. Paths are from the backend repo root unless marked *game repo* (`C:/ReMedina/repo`).

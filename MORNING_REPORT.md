@@ -1,3 +1,6 @@
+> **Everything is submitted on GitHub:** https://github.com/Firas-Bennani/hackathon_gamingproject_FA-CO/tree/integration
+> (branch `integration`: Unity game, backend, Rafiq, n8n, collaborator platform, docs and this submission folder).
+
 # ReMedina — read this first (16 Dec, 09:50)
 1. **Branch:** https://github.com/Firas-Bennani/hackathon_gamingproject_FA-CO/tree/integration (game + backend + rafiq + n8n + dashboard + unity_client + submission). In `C:\ReMedina\repo`, `git checkout integration`. Unity Hub > Add > `C:\ReMedina\repo\game` (6000.7.0f1). Open `Assets/ReMedina/Scenes/S1_RoleSelect.unity`, then Play. Every scene also starts alone.
 2. **Start:**

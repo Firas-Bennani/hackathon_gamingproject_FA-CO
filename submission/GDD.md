@@ -1,3 +1,6 @@
+> **Everything is submitted on GitHub:** https://github.com/Firas-Bennani/hackathon_gamingproject_FA-CO/tree/integration
+> (branch `integration`: Unity game, backend, Rafiq, n8n, collaborator platform, docs and this submission folder).
+
 # ReMedina — Game Design Document
 
 Hackathon, Tunis, 15–17 December 2026. Tagline: **"You sort, they are protected, the medina revives."**

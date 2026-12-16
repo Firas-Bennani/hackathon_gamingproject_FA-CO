@@ -1,3 +1,6 @@
+> **Everything is submitted on GitHub:** https://github.com/Firas-Bennani/hackathon_gamingproject_FA-CO/tree/integration
+> (branch `integration`: Unity game, backend, Rafiq, n8n, collaborator platform, docs and this submission folder).
+
 # ReMedina — 3-minute demo script
 
 ## Cast and devices
