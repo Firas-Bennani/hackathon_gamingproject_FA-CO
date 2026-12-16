@@ -56,7 +56,13 @@ def boss_public(nb: Neighbourhood) -> dict[str, Any]:
 def collective(db: Session, nb: Neighbourhood, conf: dict[str, Any]) -> dict[str, Any]:
     week_no, since = week_start(db, nb.id)
     members = select(Citizen.id).where(Citizen.neighbourhood_id == nb.id)
-    pts = _points_sum(db, members, True, since)
+    if since is None:  # week 1: seeded balances have no ledger rows -> balances + what was spent on rewards
+        spent = sum(int((a.payload or {}).get("cost_points", 0)) for a in db.scalars(select(AuditLog).where(
+            AuditLog.action == "reward_redeemed", AuditLog.actor.in_(members))))
+        pts = int(db.scalar(select(func.coalesce(func.sum(Citizen.points), 0)).where(
+            Citizen.neighbourhood_id == nb.id)) or 0) + spent
+    else:
+        pts = _points_sum(db, members, True, since)
     step = conf["neighbourhood"].get("collective_points_per_level", 500)
     level = 1 + pts // step
     return {"neighbourhood_id": nb.id, "name": nb.name, "week_no": week_no,

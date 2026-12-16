@@ -12,6 +12,34 @@ copy .env.example .env        # then fill in (see "Tasks that need you")
 
 ---
 
+## Workstream A — backend (16 Dec, final sprint; decisions #69–#71)
+
+**Phone → laptop.** Start the backend with `powershell -ExecutionPolicy Bypass -File .\scripts\start_backend.ps1`
+(uvicorn on **0.0.0.0:8000**; it prints the LAN IPs). On the phone (same Wi-Fi): **http://192.168.100.3:8000/dashboard/**
+(Ethernet: 192.168.1.29). Game settings → server URL `http://192.168.100.3:8000`; the game can check it with
+`GET /api/v1/server-info`. The startup log also prints these URLs. If the phone cannot connect, run ONCE in an
+**admin** PowerShell (not run by us) and make the Wi-Fi profile "Private":
+
+```powershell
+New-NetFirewallRule -DisplayName "ReMedina backend 8000" -Direction Inbound -Protocol TCP -LocalPort 8000 -Action Allow -Profile Private
+```
+
+- `/dashboard/`, `/dashboard`, `/dashboard/index.html` and `/collector` all open (before, `/dashboard/` was a 404). The
+  assets are relative and resolved from an absolute path (CWD does not matter); checked via `192.168.100.3`, `127.0.0.1`, `localhost`.
+- CORS: all origins (demo).
+- **Game endpoints (additions only, contract regenerated):** `GET /citizens/{id}/progress` (individual + collective),
+  `GET /neighbourhoods/{id}/progress`, `GET /rewards`, `POST /citizens/{id}/redeem` (e.g. `data-5gb` for 400 points;
+  collective 5 GB after the boss), `POST /neighbourhoods/{id}/new-week`, `GET /server-info`; `boss.progress_pct` in
+  `GET /neighbourhoods/{id}`; WebSocket `new_week`. Full list for the game team: **`docs/GAME_ENDPOINTS.md`**.
+- **n8n really receives backend events (proof, 16 Dec 07:13 local):** n8n started with `start_n8n.ps1`; new workflow
+  `wf_event_bag_created` (`events/bag_created`, secret check, 200 ack) imported and published (id `rmdn6eddc053df16`).
+  A game bag created on the branch backend (`bag_fe56f837b1`) → `GET /api/v1/admin/n8n-events` shows `bag_created`
+  **`http 200`** (the bag before the workflow existed shows `http 404`) → n8n execution **#636**, `success`, mode `webhook`,
+  and its data contains `bag_fe56f837b1`. 3 executions of this workflow in total (2 manual probes: with the secret 200,
+  without 401). The backend reads `N8N_BASE_URL` / `N8N_SHARED_SECRET` from `.env` (shared loader); `/health` says `"n8n": true`.
+- A pickup bag becomes a worker mission at the next `POST /dispatch/run` (checked: 15 stops, Am Salah).
+- Tests: **314 passed, 10 skipped** (8 new in `backend/tests/test_game_server.py`) (`.venv`, backend + rafiq). `run_demo.py` against the branch on port 8001: **26/26**.
+
 ## 0000000. Update (16 Dec): the collaborator platform (decisions #67–#68)
 
 **Open it:** start the backend (`.venv\Scripts\python -m uvicorn app.main:app --app-dir backend --port 8000`), then go to

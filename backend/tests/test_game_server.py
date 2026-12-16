@@ -65,6 +65,9 @@ def test_progress_individual_and_collective(client):
     nb = client.get(f"{API}/neighbourhoods/bab-souika/progress").json()
     assert nb["collective_points"] == before + 18 and nb["collective_level"] >= 1
     assert "progress_pct" in client.get(f"{API}/neighbourhoods/bab-souika").json()["boss"]
+    # spending points on a reward never lowers the neighbourhood score
+    client.post(f"{API}/citizens/cit-yasmine/redeem", json={"reward_id": "data-1gb"})
+    assert client.get(f"{API}/neighbourhoods/bab-souika/progress").json()["collective_points"] == before + 18
 
 
 def test_rewards_catalogue_and_redeem(client):
