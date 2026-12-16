@@ -22,40 +22,27 @@ namespace ReMedina.Scenes2
             else { Debug.LogWarning("[ReMedina] scene not in build list, loading directly: " + scene); SceneManager.LoadScene(scene); }
         }
 
-        /// Reports a game bonus (S4 villain win, S5 boss win) to POST /api/v1/game/tasks with a "points" hint.
-        /// The server is the source of truth when it answers; whatever it did not credit is added locally,
-        /// and offline the whole bonus is local. done(online) always runs.
+        /// Game bonus (S4 villain win, S5 boss win). The backend has no game-task endpoint (Core decision): player
+        /// points are game points kept in Session; the neighbourhood share goes into Session.TaskBonusNeighbourhood so
+        /// it survives the collective refresh. Then GET progress; done(online) always runs.
         public static void ReportBonus(string missionId, string taskId, int player, int neighbourhood, Action<bool> done)
         {
-            var s = S; var api = Api;
-            if (api == null || s == null || string.IsNullOrEmpty(s.CitizenId))
-            { AddLocalPoints(player, neighbourhood); done?.Invoke(false); return; }
-            string body = "{\"citizen_id\":\"" + s.CitizenId + "\",\"mission_id\":\"" + missionId + "\",\"task_id\":\"" + taskId +
-                          "\",\"neighbourhood_id\":\"" + RM.NeighbourhoodId + "\",\"points\":" + player + "}";
-            api.PostJson(ApiPaths.GameTask, body, json =>
-            {
-                if (TryNumber(json, "player_points", out var pp))
-                {
-                    TryNumber(json, "neighbourhood_points", out var np);
-                    TryNumber(json, "delta", out var d);
-                    s.PlayerPoints = (int)pp; s.NeighbourhoodPoints = Math.Max(s.NeighbourhoodPoints, (int)np);
-                    int missing = player - (int)d;
-                    AddLocalPoints(Math.Max(0, missing), Math.Max(0, neighbourhood - (int)d));
-                    done?.Invoke(true);
-                }
-                else { AddLocalPoints(player, neighbourhood); done?.Invoke(false); }
-            }, e => { AddLocalPoints(player, neighbourhood); done?.Invoke(false); });
+            AddLocalPoints(player, neighbourhood);
+            var api = Api;
+            if (api == null) { done?.Invoke(false); return; }
+            api.GetProgress(p => done?.Invoke(p != null && !p.offline), e => done?.Invoke(false));
         }
 
-        /// Adds points locally (always) and saves. Server sync is best effort, done by the caller.
+        /// Adds (or with negative values spends) points locally and saves. Neighbourhood changes are tracked in
+        /// TaskBonusNeighbourhood, which Core adds on top of the backend collective points.
         public static void AddLocalPoints(int player, int neighbourhood)
         {
             var s = S;
             if (s == null) return;
             s.PlayerPoints = Mathf.Max(0, s.PlayerPoints + player);
             s.NeighbourhoodPoints = Mathf.Max(0, s.NeighbourhoodPoints + neighbourhood);
+            s.TaskBonusNeighbourhood += neighbourhood;
             s.PlayerLevel = 1 + s.PlayerPoints / 100;
-            s.NeighbourhoodLevel = 1 + s.NeighbourhoodPoints / 500;
             s.Save();
         }
 

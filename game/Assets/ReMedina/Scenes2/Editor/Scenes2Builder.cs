@@ -131,15 +131,20 @@ namespace ReMedina.Scenes2.EditorTools
             go.AddComponent<RewardsSceneController>();
         }
 
+        /// Adds S4–S7 (keeps existing order; game-systems sets the final order) and refreshes their GUIDs.
+        /// Unity ignores an update that only changes the GUID of an existing path, so clear our entries first.
         public static void AddToBuildSettings()
         {
-            var list = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
-            foreach (var p in ScenePaths)
-            {
-                int i = list.FindIndex(s => s.path == p);
-                var entry = new EditorBuildSettingsScene(p, true); // refreshes the GUID
-                if (i >= 0) { entry.enabled = list[i].enabled; list[i] = entry; } else list.Add(entry);
-            }
+            var order = new List<string>();
+            foreach (var s in EditorBuildSettings.scenes) order.Add(s.path);
+            foreach (var p in ScenePaths) if (!order.Contains(p)) order.Add(p);
+            var others = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
+            others.RemoveAll(s => System.Array.IndexOf(ScenePaths, s.path) >= 0);
+            EditorBuildSettings.scenes = others.ToArray();
+            var enabled = new Dictionary<string, bool>();
+            foreach (var s in others) enabled[s.path] = s.enabled;
+            var list = new List<EditorBuildSettingsScene>();
+            foreach (var p in order) list.Add(new EditorBuildSettingsScene(p, !enabled.ContainsKey(p) || enabled[p]));
             EditorBuildSettings.scenes = list.ToArray();
         }
     }

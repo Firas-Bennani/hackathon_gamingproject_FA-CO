@@ -126,9 +126,8 @@ namespace ReMedina.Scenes2
             if (Total < cost) { _shopStatus.text = "Pas assez de points."; return false; }
             int fromPlayer = Mathf.Min(cost, s.PlayerPoints);
             int fromNb = cost - fromPlayer;
-            s.PlayerPoints -= fromPlayer; s.NeighbourhoodPoints -= fromNb;
+            S2Net.AddLocalPoints(-fromPlayer, -fromNb);
             Loadout.SpentPlayer += fromPlayer; Loadout.SpentNeighbourhood += fromNb;
-            s.Save();
             _shopStatus.text = "Payé : " + fromPlayer + " de tes points" + (fromNb > 0 ? " + " + fromNb + " du quartier" : "") + ".";
             GameplayVfxSpawner.SpawnBurst(_player.transform.position + Vector3.up, new Color(1f, 0.85f, 0.3f), 20, 3f, 0.1f);
             return true;

@@ -9,14 +9,13 @@ namespace ReMedina.Scenes2
     {
         public class Reward { public string id, title, partner; public int cost; }
 
-        // Local catalogue used when the backend has none / is offline (ids match the planned backend seed).
+        // Local catalogue used when the backend is offline (same ids/costs as the backend seed of GET /rewards).
         static readonly Reward[] Fallback =
         {
-            new Reward { id = "data-5gb", title = "5 Go de données mobiles", partner = "Opérateur partenaire", cost = 300 },
-            new Reward { id = "data-1gb", title = "1 Go de données mobiles", partner = "Opérateur partenaire", cost = 80 },
-            new Reward { id = "cafe-medina", title = "Thé + bambalouni au café du souk", partner = "Café partenaire", cost = 60 },
-            new Reward { id = "hammam", title = "Entrée au hammam du quartier", partner = "Hammam partenaire", cost = 150 },
-            new Reward { id = "tree", title = "Un arbre planté au nom du quartier", partner = "Association partenaire", cost = 120 },
+            new Reward { id = "data-5gb", title = "5 Go de data mobile", partner = "Opérateur partenaire (démo)", cost = 400 },
+            new Reward { id = "data-1gb", title = "1 Go de data mobile", partner = "Opérateur partenaire (démo)", cost = 100 },
+            new Reward { id = "metro-ticket", title = "Ticket métro/bus", partner = "Transport partenaire (démo)", cost = 150 },
+            new Reward { id = "collective-data-5gb", title = "5 Go offerts au quartier (boss vaincu)", partner = "Pour tout le quartier", cost = 0 },
         };
 
         Canvas _c; Text _points, _status, _source;
@@ -67,12 +66,14 @@ namespace ReMedina.Scenes2
             foreach (var o in S2Net.FlatObjects(json))
             {
                 string id = S2Net.Str(o, "reward_id", S2Net.Str(o, "id"));
-                string title = S2Net.Str(o, "title", S2Net.Str(o, "name", S2Net.Str(o, "label")));
+                string title = S2Net.Str(o, "title_fr", S2Net.Str(o, "title", S2Net.Str(o, "name", S2Net.Str(o, "label"))));
                 double cost = -1;
                 if (!S2Net.TryNumber(o, "cost_points", out cost) && !S2Net.TryNumber(o, "points", out cost) &&
                     !S2Net.TryNumber(o, "cost", out cost) && !S2Net.TryNumber(o, "price_points", out cost)) cost = -1;
                 if (string.IsNullOrEmpty(id) || string.IsNullOrEmpty(title) || cost < 0) continue;
-                res.Add(new Reward { id = id, title = title, partner = S2Net.Str(o, "partner", S2Net.Str(o, "partner_name")), cost = (int)cost });
+                string partner = S2Net.Str(o, "partner", S2Net.Str(o, "partner_name"));
+                if (S2Net.Str(o, "kind") == "collective") partner = "Pour tout le quartier · " + partner;
+                res.Add(new Reward { id = id, title = title, partner = partner, cost = (int)cost });
             }
             return res;
         }
@@ -87,7 +88,7 @@ namespace ReMedina.Scenes2
                 var row = S2Ui.Panel(_list, "Reward_" + r.id, new Vector2(0.5f, 1), new Vector2(1500, 82), new Vector2(0, y), new Color(1, 1, 1, 0.1f));
                 S2Ui.Label(row.transform, r.title, 34, new Vector2(0, 0.5f), new Vector2(900, 80), new Vector2(30, 0), TextAnchor.MiddleLeft);
                 S2Ui.Label(row.transform, r.partner, 24, new Vector2(0, 0.5f), new Vector2(300, 80), new Vector2(900, 0), TextAnchor.MiddleLeft, new Color(1, 1, 1, 0.65f));
-                var b = S2Ui.Button(row.transform, r.cost + " pts", new Vector2(1, 0.5f), new Vector2(260, 75), new Vector2(-10, 0), S2Ui.Ochre, () => Redeem(r), 32);
+                var b = S2Ui.Button(row.transform, r.cost > 0 ? r.cost + " pts" : "OFFERT", new Vector2(1, 0.5f), new Vector2(260, 75), new Vector2(-10, 0), S2Ui.Ochre, () => Redeem(r), 32);
                 _rows.Add((r, b));
             }
             RefreshPoints();
@@ -112,10 +113,11 @@ namespace ReMedina.Scenes2
             if (api == null) { local(); return; }
             api.Redeem(r.id, json =>
             {
-                if (S2Net.TryNumber(json, "points", out var bal) || S2Net.TryNumber(json, "balance", out bal) ||
-                    S2Net.TryNumber(json, "player_points", out bal)) s.PlayerPoints = (int)bal;
-                else s.PlayerPoints -= r.cost;
-                s.Save();
+                // The backend spends its own (credited) points; game points stay local. Only when the server did not
+                // say what it charged do we spend the game points here.
+                bool serverCharged = S2Net.TryNumber(json, "points", out _) || S2Net.TryNumber(json, "balance", out _) ||
+                                     S2Net.TryNumber(json, "points_left", out _);
+                if (!serverCharged) { s.PlayerPoints = Mathf.Max(0, s.PlayerPoints - r.cost); s.Save(); }
                 string code = S2Net.Str(json, "code", S2Net.Str(json, "voucher_code"));
                 _status.text = "Échangé : « " + r.title + " »" + (code.Length > 0 ? "  code " + code : "") + " !";
                 MusicPlayer.Upgrade();
