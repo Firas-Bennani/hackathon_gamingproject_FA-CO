@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &6120276427961402964
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 480998925159756062}
+  - component: {fileID: 9191237139878545528}
+  m_Layer: 0
+  m_Name: ReMedina.PlayerRig
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &480998925159756062
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6120276427961402964}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &9191237139878545528
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6120276427961402964}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c71a66bffde0ec4d991f0e04fe92d06, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ReMedina.PlayerRig
+  citizenMale: {fileID: 1297818651530142813, guid: 4e32d7f19da62044883f4bf9d24fd3fc, type: 3}
+  citizenFemale: {fileID: 4816100838834417636, guid: bc609f58ff2e38647b22eaea53509108, type: 3}
+  workerMale: {fileID: 8342643141218896735, guid: 36ccafd1244ebe04e88921803cdda593, type: 3}
+  workerFemale: {fileID: 4500946107527399560, guid: d8b9f7541f498364dbc540b9cd6da0f3, type: 3}
+  forceAvatar: 
+  createJoystick: 1
+  createLookPad: 1
+  cameraDistance: 4.2

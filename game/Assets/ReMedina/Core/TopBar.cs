@@ -25,7 +25,8 @@ namespace ReMedina
             var mute = UiKit.Button(_canvas.transform, "", ToggleMute, new Vector2(1, 1), new Vector2(-150, -24), new Vector2(110, 110), UiKit.Dark);
             mute.name = "Btn_Mute";
             _muteLabel = mute.GetComponentInChildren<Text>();
-            _muteLabel.fontSize = 30;
+            _muteLabel.fontSize = 26;
+            _muteLabel.rectTransform.offsetMin = new Vector2(2, 4); _muteLabel.rectTransform.offsetMax = new Vector2(-2, -4);
             RefreshMute();
             SceneManager.sceneLoaded += (s, m) => FixEventSystems();
         }
